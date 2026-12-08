@@ -49,7 +49,7 @@ class KnowledgeToolTests(unittest.TestCase):
                 create_knowledge_search_tool(session_id="s", top_k=value)
 
     @patch("backend.rag.service.settings")
-    @patch("backend.rag.categories.active_category_exists", return_value=True)
+    @patch("backend.modules.document_categories.repository.active_category_exists", return_value=True)
     @patch("backend.rag.service.retrieve_keyword_chunks")
     @patch("backend.rag.service.retrieve_similar_chunks")
     def test_vector_and_keyword_fallback(self, vector, keyword, category_exists, settings):

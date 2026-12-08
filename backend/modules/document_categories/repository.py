@@ -1,4 +1,4 @@
-"""Persist optional document categories with stable IDs."""
+"""Read and write document categories in SQLite."""
 
 from contextlib import closing
 from uuid import uuid4
@@ -7,9 +7,13 @@ from backend.db.connection import get_connection
 
 CUSTOM_CATEGORY_PREFIX = "cat_"
 
-
+# 通过自定义异常，程序可以区分不同的业务错误，而不必通过错误字符串来判断错误类型。
 class CategoryConflict(ValueError):
-    """The category name or its document references prevent the operation."""
+    """分类名称或文档引用发生冲突。"""
+
+
+class CategoryNotFound(LookupError):
+    """分类不存在或已经被删除。"""
 
 
 def seed_builtin_categories(connection, categories):
@@ -55,7 +59,7 @@ def save_category(label, description, category_id=None):
                 (label, label_key, description, category_id),
             )
             if not updated.rowcount:
-                raise LookupError("分类不存在或已删除。")
+                raise CategoryNotFound("分类不存在或已删除。")
     return dict(category_id=category_id, knowledge_base_type=category_id, label=label, description=description)
 
 
@@ -67,4 +71,4 @@ def delete_category(category_id, *, keep_record: bool):
         statement = ("UPDATE document_categories SET enabled = 0 WHERE id = ? AND enabled = 1"
                      if keep_record else "DELETE FROM document_categories WHERE id = ?")
         if not connection.execute(statement, (category_id,)).rowcount:
-            raise LookupError("分类不存在或已删除。")
+            raise CategoryNotFound("分类不存在或已删除。")

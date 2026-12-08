@@ -43,7 +43,7 @@ from backend.db.repository import (
     filter_active_chunks,
 )
 # 数据库文档状态查询函数，用于保存历史消息中的引用模块状态
-from backend.db.category_repository import active_category_exists
+from backend.modules.document_categories.repository import active_category_exists
 from backend.rag.store import get_document_status
 # RAG 服务函数，用于检索、组装引用上下文和生成来源标识
 from backend.rag.service import (

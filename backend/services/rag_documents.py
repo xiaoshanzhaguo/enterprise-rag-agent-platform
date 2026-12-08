@@ -8,8 +8,9 @@ from backend.config import settings
 from backend.db import index_repository as repository
 from backend.db import version_repository
 from backend.db.repository import get_document_management_snapshot
-from backend.rag.categories import DEFAULT_KNOWLEDGE_BASE_TYPE, normalize_knowledge_base_type, get_department_for_knowledge_base_type
-from backend.db.category_repository import active_category_exists
+from backend.modules.document_categories.defaults import DEFAULT_KNOWLEDGE_BASE_TYPE
+from backend.modules.document_categories.repository import active_category_exists
+from backend.modules.document_categories.service import get_department_for_knowledge_base_type, normalize_knowledge_base_type
 from backend.rag.chunker import split_text_into_chunks
 from backend.rag.index_adapters import build_index_target_profile
 from backend.rag.knowledge_bases import (

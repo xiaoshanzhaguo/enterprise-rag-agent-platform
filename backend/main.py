@@ -9,7 +9,7 @@ FastAPI 后端应用入口模块。
 说明：
 - 当前模块是后端服务启动入口
 - 不直接编写具体业务逻辑
-- 业务接口由 backend.api.chat 中的 router 统一注册
+- 在此集中挂载各业务路由
 - 数据库初始化逻辑由 backend.db.init_database 负责
 """
 
@@ -34,6 +34,7 @@ from backend.api.feedback import router as feedback_router
 from backend.api.rag_index import router as rag_index_router
 from backend.api.document_deletion import router as document_deletion_router
 from backend.api.document_versions import router as document_versions_router
+from backend.modules.document_categories.router import router as document_categories_router
 from backend.db import init_database
 from backend.db.init_db import check_database_connection, get_database_location
 from backend.rag.vector_store import resolve_vector_store_dir
@@ -47,6 +48,7 @@ app = FastAPI(
 
 # 注册聊天、工作流、RAG 相关接口
 app.include_router(chat_router)
+app.include_router(document_categories_router)
 app.include_router(submission_router, dependencies=[Depends(require_module('workflow'))])
 app.include_router(logs_router, dependencies=[Depends(require_module('logs'))])
 app.include_router(process_ticket_router)

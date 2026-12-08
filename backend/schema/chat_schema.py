@@ -125,29 +125,6 @@ class IndexDocumentResponse(BaseModel):
     status_url: str | None = None
 
 
-class KnowledgeBaseCategory(BaseModel):
-    """
-    前端可选择的知识库分类模型。
-
-    当前项目里 category_id 和 knowledge_base_type 暂时使用同一个值，
-    例如 finance 表示“财务”分类。后续如果新增独立分类表，可以继续保留
-    category_id 作为前后端交互字段，再在后端映射到数据库主键。
-    """
-    category_id: str  # 前端选择后提交的分类 ID
-    label: str  # 前端下拉框展示名
-    knowledge_base_type: str  # 当前文档入库和检索过滤使用的分类值
-    department: Optional[str] = None  # 分类对应的部门展示名
-    description: str = ""  # 分类说明，便于以后前端 tooltip 或说明面板使用
-    builtin: bool = False
-
-
-class KnowledgeBaseCategoryListResponse(BaseModel):
-    """
-    知识库分类列表响应模型。
-    """
-    categories: List[KnowledgeBaseCategory]  # 可上传、可检索过滤的分类列表
-
-
 class KnowledgeBaseItem(BaseModel):
     """
     企业知识库列表项。

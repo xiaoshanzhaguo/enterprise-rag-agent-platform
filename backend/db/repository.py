@@ -32,8 +32,8 @@ from typing import Any
 
 # 导入数据库连接工具，获取SQLite连接
 from backend.db.connection import get_connection
-from backend.db.category_repository import CUSTOM_CATEGORY_PREFIX, category_exists
-from backend.rag.categories import CATEGORY_BY_TYPE
+from backend.modules.document_categories.defaults import CATEGORY_BY_TYPE
+from backend.modules.document_categories.repository import CUSTOM_CATEGORY_PREFIX, category_exists
 from backend.rag.knowledge_bases import (
     DEFAULT_KNOWLEDGE_BASE,
     DEFAULT_KNOWLEDGE_BASE_ID,

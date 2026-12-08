@@ -21,7 +21,7 @@ from typing import Any
 
 from backend.config import settings
 from backend.db.repository import save_rag_query_with_hits, filter_active_chunks
-from backend.rag.categories import normalize_knowledge_base_type
+from backend.modules.document_categories.service import normalize_knowledge_base_type
 from backend.rag.retriever import retrieve_top_chunks
 from backend.rag.store import get_document_chunks
 from backend.rag.vector_store import retrieve_similar_chunks

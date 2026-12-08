@@ -56,13 +56,7 @@ from backend.services.rag_documents import IndexManagementService, infer_documen
 from backend.llm.client import get_client
 from backend.rag.store import clear_document_chunks
 from backend.rag.document_text import MAX_DOCUMENT_BYTES, DocumentExtractionError, extract_document_text
-from backend.rag.categories import (
-    CATEGORY_BY_TYPE,
-    DEFAULT_KNOWLEDGE_BASE_TYPE,
-    list_knowledge_base_categories,
-    normalize_knowledge_base_type,
-)
-from backend.db.category_repository import CategoryConflict, delete_category, save_category
+from backend.modules.document_categories.service import normalize_knowledge_base_type
 from backend.rag.knowledge_bases import (
     normalize_knowledge_base_id,
 )
@@ -95,9 +89,7 @@ from backend.schema.chat_schema import (
     ChatSessionRenameRequest,
     IndexDocumentRequest,
     IndexDocumentResponse,
-    KnowledgeBaseCategory,
     KnowledgeBaseItem,
-    KnowledgeBaseCategoryListResponse,
     KnowledgeBaseListResponse,
     RagPreviewRequest,
     RagPreviewResponse,
@@ -282,62 +274,6 @@ def agent_stream(request: ChatRequest = Depends(authorize_chat_request)):
     """
     client = get_client()  # 创建统一的 LangChain ChatModel，路由和 SSE 返回结构保持不变
     return run_agent_stream(request, client)  # 将请求交给轻量 Agent 服务处理
-
-
-@router.get("/knowledge_base_categories", response_model=KnowledgeBaseCategoryListResponse, dependencies=[Depends(require_module('chat', 'knowledge'))])
-def knowledge_base_categories():
-    """
-    返回前端可选的知识库分类列表。
-
-    当前项目还没有独立的分类表，因此后端常量是唯一可信来源。
-    前端上传文档、检索过滤都应该优先使用这里返回的 category_id /
-    knowledge_base_type，避免前后端分类值不一致。
-    """
-    return {
-        "categories": list_knowledge_base_categories()
-    }
-
-
-class CategoryDetails(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-    label: str = Field(min_length=1, max_length=48)
-    description: str = Field(default="", max_length=200)
-
-
-def save_document_category(details: CategoryDetails, category_id: str | None = None):
-    try:
-        category = save_category(details.label, details.description, category_id)
-        defaults = CATEGORY_BY_TYPE.get(category["category_id"])
-        return dict(category, builtin=bool(defaults), department=defaults["department"] if defaults else None)
-    except CategoryConflict as exc:
-        raise HTTPException(409, str(exc)) from exc
-    except LookupError as exc:
-        raise HTTPException(404, str(exc)) from exc
-
-
-@router.post("/knowledge_base_categories", status_code=201, response_model=KnowledgeBaseCategory,
-             dependencies=[Depends(require_module('knowledge'))])
-def create_category(details: CategoryDetails):
-    return save_document_category(details)
-
-
-@router.patch("/knowledge_base_categories/{category_id}", response_model=KnowledgeBaseCategory,
-              dependencies=[Depends(require_module('knowledge'))])
-def edit_category(category_id: str, details: CategoryDetails):
-    return save_document_category(details, category_id)
-
-
-@router.delete("/knowledge_base_categories/{category_id}", dependencies=[Depends(require_module('knowledge'))])
-def remove_category(category_id: str):
-    if category_id == DEFAULT_KNOWLEDGE_BASE_TYPE:
-        raise HTTPException(409, "默认兜底分类可以编辑，无法删除。")
-    try:
-        delete_category(category_id, keep_record=category_id in CATEGORY_BY_TYPE)
-    except CategoryConflict as exc:
-        raise HTTPException(409, str(exc)) from exc
-    except LookupError as exc:
-        raise HTTPException(404, str(exc)) from exc
-    return {"deleted": True}
 
 
 @router.get("/knowledge_bases", response_model=KnowledgeBaseListResponse, dependencies=[Depends(require_module('chat', 'knowledge'))])

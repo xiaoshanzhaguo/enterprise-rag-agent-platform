@@ -18,6 +18,7 @@ from backend.config import settings
 from backend.db import index_repository as repository
 from backend.db.connection import get_connection
 from backend.db.init_db import init_database
+from backend.modules.document_categories.router import router as category_router
 from backend.db.repository import ensure_chat_session, save_document_with_chunks
 from backend.services.rag_documents import IndexManagementService
 from backend.services.agent_router import AgentRouteType
@@ -44,6 +45,7 @@ class RagIndexApiTests(unittest.TestCase):
         self.manager = IndexManagementService(indexing=self.engine, mode="vector", profile_factory=self.profile_factory)
         app = FastAPI()
         app.include_router(chat_router)
+        app.include_router(category_router)
         app.include_router(router)
         app.dependency_overrides[get_index_management_service] = lambda: self.manager
         self.client = TestClient(app)
