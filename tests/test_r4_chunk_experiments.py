@@ -6,7 +6,8 @@ from backend.rag.chunker import split_text_into_chunks
 from eval.r4.chunk_experiments import (CONFIGURATIONS, build_chunks, heading_prefix,
     paragraph_pack, run_configuration, selection_key)
 from eval.r4.dataset import DIRECTORY, canonical, map_evidence, sha256
-from eval.r4.gold import load_gold, verify_files
+from eval.r4.gold import load_gold
+from eval.r4.snapshot import verify_snapshot
 
 
 class ChunkExperimentTests(unittest.TestCase):
@@ -60,7 +61,7 @@ class ChunkExperimentTests(unittest.TestCase):
     def test_report_recomputation_and_frozen_files_unchanged(self):
         _, _, cases = load_gold()
         checksums = json.loads((DIRECTORY / 'gold_v1_checksums.json').read_text(encoding='utf-8'))
-        verify_files(checksums['files_sha256'])
+        verify_snapshot(checksums['files_sha256'])
         report = json.loads((DIRECTORY / 'chunk_experiments_gold_v1.json').read_text(encoding='utf-8'))
         self.assertFalse(report['holdout_evaluated'])
         self.assertEqual(report['configuration_grid_predeclared'], CONFIGURATIONS)
@@ -78,7 +79,7 @@ class ChunkExperimentTests(unittest.TestCase):
                 for key, value in expected.items():
                     self.assertEqual(row[key], value)
                 self.assertFalse(row['unmapped_evidence'])
-        verify_files(report['file_sha256'])
+        verify_snapshot(report['file_sha256'])
 
 
 if __name__ == '__main__':

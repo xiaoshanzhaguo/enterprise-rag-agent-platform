@@ -8,7 +8,8 @@ from contextlib import closing
 from eval.r4.context_experiments import (BUDGETS, CANDIDATE_COUNT, context_metrics,
     boundary_prefix, pack_context, run_experiments, summarize)
 from eval.r4.dataset import DIRECTORY
-from eval.r4.gold import load_gold, verify_files
+from eval.r4.gold import load_gold
+from eval.r4.snapshot import verify_snapshot
 
 
 def chunk(key='c', body='first evidence. later evidence.', headings=None):
@@ -121,9 +122,9 @@ class ContextExperimentTests(unittest.TestCase):
                     original = next(c for c in candidates if c['chunk_key']==retained['chunk_key'])
                     self.assertTrue(original['text'].startswith(retained['visible_body']))
             self.assertEqual(experiment['summary'],summarize(experiment['results']))
-        verify_files(report['file_sha256'])
+        verify_snapshot(report['file_sha256'])
         frozen = json.loads((DIRECTORY/'gold_v1_checksums.json').read_text(encoding='utf-8'))
-        verify_files(frozen['files_sha256'])
+        verify_snapshot(frozen['files_sha256'])
         self.assertEqual(report['safety']['model_or_chroma_attempts'],0)
         self.assertEqual(report['safety']['non_test_sqlite_attempts'],0)
 

@@ -23,6 +23,7 @@ from unittest.mock import patch
 
 from eval.r4.dataset import DIRECTORY, ROOT, sha256
 from eval.r4.gold import load_gold, verify_files
+from eval.r4.snapshot import verify_snapshot
 from eval.r4.metrics import macro_average
 from eval.r4.run_baseline import configure_isolation, prepare_corpus, score_query
 from eval.r4.context_experiments import context_metrics, pack_context, renderer_adapter
@@ -46,7 +47,7 @@ def write(name, value):
 
 def frozen_inputs():
     _, documents, all_cases = load_gold()
-    verify_files(read('gold_v1_checksums.json')['files_sha256'])
+    verify_snapshot(read('gold_v1_checksums.json')['files_sha256'])
     baseline = read('baseline_gold_v1_keyword.json')
     cases = [c for c in all_cases if c['split']=='development']
     if len(cases)!=30 or len(baseline['chunk_catalog'])!=79:
@@ -440,7 +441,7 @@ def evaluate(output_dir=DIRECTORY):
             gc.collect()
         finally:
             sys.setprofile(None)
-    verify_files(read('gold_v1_checksums.json')['files_sha256'])
+    verify_snapshot(read('gold_v1_checksums.json')['files_sha256'])
     info['temporary_directory_removed']=not Path(folder).exists()
     metadata=dict(schema_version=1,head=subprocess.check_output(['git','-c','safe.directory='+ROOT.as_posix(),'rev-parse','HEAD'],text=True).strip(),
         split='development',holdout_evaluated=False,profile=manifest['profile'],storage=info,query_rewrite=False,

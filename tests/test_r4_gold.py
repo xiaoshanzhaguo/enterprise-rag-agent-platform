@@ -8,6 +8,7 @@ import unittest
 
 from eval.r4.dataset import DIRECTORY, ROOT
 from eval.r4.gold import load_gold, verify_files
+from eval.r4.snapshot import verify_snapshot
 from eval.r4.run_baseline import reviewed, score_query, summarize
 
 
@@ -108,7 +109,7 @@ class FrozenGoldTests(unittest.TestCase):
 
     def test_delivery_checksum_index_matches_all_artifacts(self):
         checksums = json.loads((DIRECTORY / 'gold_v1_checksums.json').read_text(encoding='utf-8'))
-        verify_files(checksums['files_sha256'])
+        verify_snapshot(checksums['files_sha256'])
         self.assertIn('eval/r4/gold_v1_manifest.json', checksums['files_sha256'])
         self.assertIn('eval/r4/gold_v1_freeze_report.md', checksums['files_sha256'])
         self.assertIn('eval/r4/baseline_gold_v1_keyword.json', checksums['files_sha256'])
