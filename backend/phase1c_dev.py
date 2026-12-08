@@ -1,0 +1,111 @@
+"""在本机 PostgreSQL 与持久 Milvus 上运行隔离的开发入口。"""
+from contextlib import asynccontextmanager
+import json
+import os
+from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.engine import make_url
+
+from backend.config import settings as model_settings
+from backend.db.postgres import PostgresSettings
+from backend.modules.documents.models import IndexTask
+from backend.modules.documents.router import Runtime
+from backend.rag.milvus_adapter import EmbeddingProfile, MilvusChunkStore
+from backend.workspace_pilot import create_workspace_pilot
+
+
+def create_phase1c_dev_app():
+    from pymilvus import MilvusClient
+
+    settings = PostgresSettings()
+    url = make_url(settings.url.get_secret_value())
+    if url.host not in ('127.0.0.1', 'localhost') or not url.database.startswith('rag_migration_'):
+        raise ValueError('开发入口仅允许使用本机迁移数据库')
+    mode = os.getenv('RAG_PHASE1C_MODEL_MODE', '')
+    if mode not in ('fixture', 'live'):
+        raise ValueError('请明确设置 RAG_PHASE1C_MODEL_MODE=fixture 或 live')
+
+    if mode == 'fixture':
+        if url.database == 'rag_migration_catalog':
+            raise ValueError('固定模型请使用独立开发库，保留历史数据导入库')
+        profile = EmbeddingProfile('synthetic', 'fixture', 2, False)
+
+        def embed(texts):
+            return [[1., 0.] for _ in texts]
+
+        def answer(prompt, evidence, question):
+            yield '这是固定模型的'
+            yield '验收回答，请核对引用。'
+    else:
+        from backend.phase1c_models import live_model_adapters
+
+        profile, embed, answer = live_model_adapters()
+
+    location = os.environ['RAG_PHASE1C_MILVUS_URI']
+    database = os.getenv('RAG_PHASE1C_MILVUS_DATABASE', 'default')
+    token = os.getenv('RAG_PHASE1C_MILVUS_TOKEN')
+    if location.startswith(('http://', 'https://')):
+        if database == 'default':
+            raise ValueError('Standalone 必须使用独立数据库')
+    else:
+        path = Path(location)
+        if not path.is_absolute() or path.suffix != '.db':
+            raise ValueError('Lite 需要独立的 .db 绝对路径')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        location = str(path)
+    client = MilvusClient(uri=location, db_name=database, token=token or '', timeout=10)
+    try:
+        store = MilvusChunkStore(client, os.environ['RAG_PHASE1C_MILVUS_COLLECTION'], profile)
+        if not client.has_collection(collection_name=store.collection, timeout=10):
+            if mode == 'live':
+                raise ValueError('真实模型必须使用已单独导入并核对的向量集合')
+            store.provision()
+        store._check_collection(profile)
+        client.load_collection(collection_name=store.collection, timeout=30)
+    except Exception:
+        client.close()
+        raise
+
+    runtime = Runtime(store, embed, answer=None, stream_answer=answer, allow_writes=mode == 'fixture')
+    app = create_workspace_pilot(settings, rag_runtime=runtime, mount_tickets=False)
+    from starlette.exceptions import HTTPException as StarletteHTTPException
+    from fastapi.responses import JSONResponse
+
+    @app.get('/phase1c/model_mode')
+    async def model_mode():
+        return {'mode': mode, 'embedding_model': profile.model, 'chat_model': model_settings.llm_model if mode == 'live' else 'fixture'}
+
+    @app.exception_handler(StarletteHTTPException)
+    async def unavailable(request, error):
+        if error.status_code == 404 and request.scope.get('route') is None:
+            return JSONResponse({'detail': '此接口尚未接入新栈开发入口。'}, status_code=501)
+        return JSONResponse({'detail': error.detail}, status_code=error.status_code, headers=error.headers)
+
+    lifespan = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def dev_lifespan(application):
+        try:
+            async with lifespan(application):
+                if mode == 'live':
+                    from backend.rag.index_adapters import _embedding_profile
+
+                    live = _embedding_profile()
+                    async with application.state.postgres_sessions() as session:
+                        saved = await session.scalars(select(IndexTask.target_profile_json)
+                                                       .where(IndexTask.status == 'ready').distinct())
+                        historical = [row for raw in saved if (row := json.loads(raw)).get('collection_name') == 'rag_chunks']
+                    for row in historical:
+                        if (row.get('endpoint_fingerprint') != live['endpoint_fingerprint']
+                                or row.get('provider') != profile.provider or row.get('model') != profile.model
+                                or row.get('embedding_dimension') != profile.dimension
+                                or row.get('normalize_embeddings') != profile.normalize
+                                or row.get('distance_metric') != 'l2'):
+                            raise ValueError('真实查询配置与历史向量 Profile 不一致')
+                yield
+        finally:
+            client.close()
+
+    app.router.lifespan_context = dev_lifespan
+    return app

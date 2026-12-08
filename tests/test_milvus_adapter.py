@@ -1,0 +1,43 @@
+import unittest
+from unittest.mock import Mock
+
+from backend.rag.milvus_adapter import ChunkVector, EmbeddingProfile, MilvusChunkStore
+
+
+class MilvusAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.client = Mock()
+        self.profile = EmbeddingProfile('provider', 'test-model', 2, False)
+        self.store = MilvusChunkStore(self.client, 'rag_migration_test', self.profile)
+        self.client.describe_collection.return_value = {
+            'description': self.store.description, 'fields': [{'name': 'embedding', 'params': {'dim': 2}}]}
+        self.client.describe_index.return_value = {'field_name': 'embedding', 'metric_type': 'L2'}
+
+    def test_stable_upsert_and_profile_error(self):
+        row = ChunkVector('session', 'kb', 7, 4, [0., 1.])
+        self.store.upsert([row], profile=self.profile)
+        self.store.upsert([row], profile=self.profile)
+        calls = self.client.upsert.call_args_list
+        self.assertEqual(calls[0], calls[1])
+        self.assertEqual(calls[0].kwargs['data'][0]['id'], 'session:4')
+        with self.assertRaisesRegex(ValueError, 'profile'):
+            self.store.upsert([row], profile=EmbeddingProfile('provider', 'other', 2, False))
+
+    def test_whitelist_scope_and_score(self):
+        def hit(doc, kb, chunk, distance):
+            return {'id': f'session:{chunk}', 'distance': distance, 'entity': {
+                'session_id': 'session', 'knowledge_base_id': kb, 'document_id': doc, 'chunk_id': chunk}}
+        self.client.search.return_value = [[hit(2, 'kb', 3, 0), hit(7, 'other', 4, 0), hit(7, 'kb', 5, 1)]]
+        rows = self.store.search([0., 1.], profile=self.profile, active_document_ids=[7], knowledge_base_id='kb')
+        self.assertEqual([(row.chunk_id, row.score) for row in rows], [(5, .5)])
+        self.assertEqual(self.client.search.call_args.kwargs['filter'], 'knowledge_base_id == "kb" and document_id in [7]')
+        self.client.search.reset_mock()
+        self.assertEqual(self.store.search([0., 1.], profile=self.profile, active_document_ids=[]), [])
+        self.client.search.assert_not_called()
+
+    def test_delete_failure_remains_retryable(self):
+        self.client.get.side_effect = [[{'id': 'session:4'}], []]
+        with self.assertRaises(RuntimeError):
+            self.store.delete(['session:4'], profile=self.profile)
+        self.store.delete(['session:4', 'session:4'], profile=self.profile)
+        self.assertEqual(self.client.delete.call_args_list[0], self.client.delete.call_args_list[1])

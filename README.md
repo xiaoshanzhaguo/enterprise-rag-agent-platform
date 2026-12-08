@@ -1,5 +1,7 @@
 # 知行工作台 · 企业知识与流程助手
 
+`master` 使用 SQLite + ChromaDB 进行稳定演示。`dev` 另提供 PostgreSQL + Milvus Lite 的核心 RAG 开发入口、回归命令和两项手写练习。详见[开发指南](docs/phase1-dev.md)。
+
 一个面向企业内部资料查询和轻量流程辅助的 RAG + Agent 项目。以 React 工作台为主要入口，用 FastAPI、LangChain、SQLite 与可选 ChromaDB 串起文档入库、引用回答、字段提取、n8n 模拟流程和执行记录；另用 Dify 复刻简化知识问答，比较代码实现与低代码交付。
 
 ![蓝色工作台与执行日志](docs/screenshots/blue-theme-desktop.png)

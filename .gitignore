@@ -11,9 +11,13 @@ __pycache__/
 data/chat_history_backup.json
 data/*.db
 data/*.db-journal
+data/*.db-wal
+data/*.db-shm
 data/chroma/
 eval/*.db
 eval/*.db-journal
+eval/*.db-wal
+eval/*.db-shm
 eval/chroma/
 eval/report.md
 eval/local/

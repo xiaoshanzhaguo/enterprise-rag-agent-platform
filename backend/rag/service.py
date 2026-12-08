@@ -268,6 +268,11 @@ def build_rag_context_from_chunks(matched_chunks: list[dict[str, Any]]) -> str:
     """
     if any(chunk.get('document_id') is not None for chunk in matched_chunks):
         matched_chunks = filter_active_chunks(matched_chunks)
+    return render_rag_context(matched_chunks)
+
+
+def render_rag_context(matched_chunks: list[dict[str, Any]]) -> str:
+    """格式化调用方已按自身数据源校验过的证据。"""
     # 如果没有命中任何文本块，则返回明确的无依据提示，避免模型绕开知识库凭空回答
     if not matched_chunks:
         return (
