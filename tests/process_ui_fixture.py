@@ -1,4 +1,4 @@
-"""仅供浏览器离线验收：真实 API/SQLite，模拟模型和 n8n；不用于部署。"""
+"""仅供浏览器离线验收：真实 API/SQLite，模拟模型和 Dify；不用于部署。"""
 
 from contextlib import ExitStack
 import json
@@ -29,9 +29,9 @@ def model_reply(*, client, messages, temperature):
     return json.dumps({"fields": fields}, ensure_ascii=False)
 
 
-def webhook_reply(request):
+def dify_reply(request):
     if "超时" in (request.fields.additional_info or ""):
-        raise ProcessSubmissionError(504, "流程服务响应超时，执行状态未知，请先在 n8n 核对申请编号。")
+        raise ProcessSubmissionError(504, "流程服务响应超时，执行状态未知，请先在 Dify 核对申请编号。")
     return ProcessSubmissionResponse(
         request_id=request.request_id, status="simulated",
         ticket_id=f"SIM-{request.request_id}", actions=["ticket_simulated"],
@@ -43,7 +43,7 @@ if __name__ == "__main__":
         stack.enter_context(patch("backend.db.connection.settings", SimpleNamespace(database_url="sqlite:///" + str(Path(directory) / "ui.db"))))
         stack.enter_context(patch("backend.api.processes.get_client", return_value=object()))
         stack.enter_context(patch("backend.services.process_extraction.invoke_chat_model", side_effect=model_reply))
-        stack.enter_context(patch("backend.services.process_submission._call_n8n_webhook", side_effect=webhook_reply))
+        stack.enter_context(patch("backend.services.process_submission._call_dify_application", side_effect=dify_reply))
         init_database()
         app = FastAPI()
         app.include_router(router)

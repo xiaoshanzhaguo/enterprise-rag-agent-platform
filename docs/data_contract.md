@@ -1,6 +1,6 @@
 # 数据表与接口字段设计
 
-本文档记录企业内部知识与流程自动化助手当前的数据字段边界，覆盖知识库分类、流程信息、Agent 路由、n8n 执行记录及 R1/R2/R3 文档生命周期。
+本文档记录企业内部知识与流程自动化助手当前的数据字段边界，覆盖知识库分类、流程信息、Agent 路由、流程执行记录及 R1/R2/R3 文档生命周期。
 
 ## 1. 文档业务标签
 
@@ -62,36 +62,17 @@
 | `process_type` | 来源文档流程类型 |
 | `process_status` | 来源文档流程状态 |
 
-## 4. n8n 执行记录
+## 4. 流程执行记录
 
-落库位置：`n8n_execution_records`
+旧的模拟申请以 `request_id` 去重，状态为 `running`、`simulated`、`failed` 或 `timeout`。SQLite 沿用历史物理表名 `n8n_execution_records`，旧纪录可通过现有列表或详情接口读取。Dify 返回的模拟回执经校验后才写入 `output_json`，应用 API Key 不落库。
 
-当前项目还没有真正调用 n8n，因此先预留执行记录表和 Repository 写入函数，后续接入 n8n Webhook 时可以直接复用。
+## 5. 工单与 Dify 投递
 
-| 字段 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `session_id` | `TEXT` | `NULL` | 关联聊天会话 |
-| `message_id` | `INTEGER` | `NULL` | 关联 assistant 消息 |
-| `workflow_name` | `TEXT` | 无 | n8n 工作流名称 |
-| `workflow_url` | `TEXT` | `NULL` | Webhook 或工作流地址 |
-| `trigger_source` | `TEXT` | `agent` | 触发来源，例如 `agent`、`manual`、`webhook` |
-| `execution_id` | `TEXT` | `NULL` | n8n 返回的执行 ID |
-| `status` | `TEXT` | `planned` | 执行状态，例如 `planned`、`running`、`success`、`failed` |
-| `input_json` | `TEXT` | `{}` | 传给 n8n 的输入参数 |
-| `output_json` | `TEXT` | `{}` | n8n 返回的结果 |
-| `error_message` | `TEXT` | `NULL` | 执行失败时的错误信息 |
-| `started_at` | `TEXT` | `NULL` | 执行开始时间 |
-| `finished_at` | `TEXT` | `NULL` | 执行结束时间 |
-
-## 5. 当前实现边界
-
-- 已实现：新库初始化时创建完整数据库字段、上传分类选择、文档索引接口字段、RAG 状态透出、检索结果来源分类展示、Agent 路由结果持久化、n8n 执行记录表和写入函数。
-- 暂未实现：按部门/流程筛选检索、真实 n8n Webhook 调用。
-- 后续可扩展：在知识库管理页增加部门/流程筛选，在 Agent 判断到流程执行类意图时触发 n8n，并把执行状态回写到 `n8n_execution_records`。
+工单创建与审批在 FastAPI 持久化。通知事件存入 `process_ticket_events`，以 `event_id` 唯一标识。投递状态为 `pending`、`sending`、`sent` 或 `failed`，并记录尝试次数和失败原因。只有 Dify 工作流运行成功且输出精确匹配本事件编号与布尔 `accepted: true`，才记为 `sent`。详见 [Dify 部署说明](deployment.md#dify-工单工作流)。
 
 ## 6. R1 索引任务与管理接口
 
-本节记录 2026-11-03 的 R1 实现；前文第 4、5 节中关于 n8n 尚未接入的描述是早期记录，不代表当前状态。现有流程接口另见 [第 20 天说明](day20_n8n_sqlite.md)，本次 R1 不变更该链路。
+本节记录 R1 文档索引状态与管理接口。
 
 ### 持久化与状态
 

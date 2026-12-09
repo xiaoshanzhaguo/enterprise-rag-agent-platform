@@ -2,7 +2,7 @@
 
 `master` 使用 SQLite + ChromaDB 进行稳定演示。`dev` 另提供 PostgreSQL + Milvus Lite 的核心 RAG 开发入口。启动与回归命令见[开发指南](docs/phase1-dev.md)，代码结构和阅读顺序见[项目架构学习指南](docs/PROJECT_ARCHITECTURE.md)。
 
-一个面向企业内部资料查询和轻量流程辅助的 RAG + Agent 项目。以 React 工作台为主要入口，用 FastAPI、LangChain、SQLite 与可选 ChromaDB 串起文档入库、引用回答、字段提取、n8n 模拟流程和执行记录；另用 Dify 复刻简化知识问答，比较代码实现与低代码交付。
+一个面向企业内部资料查询和轻量流程辅助的 RAG + Agent 项目。以 React 工作台为主要入口，用 FastAPI、LangChain、SQLite 与可选 ChromaDB 串起文档入库、引用回答、工单审批和执行记录；通过 Dify 投递工单通知，另用独立 Dify 应用复刻简化知识问答，比较代码实现与低代码交付。
 
 ![蓝色工作台与执行日志](docs/screenshots/blue-theme-desktop.png)
 
@@ -10,7 +10,7 @@
 
 - **知识问答**：上传分类文档，进行意图判断与 Query Rewrite，通过知识库 Tool 检索，展示回答、来源片段和实际检索方式。
 - **执行摘要**：每条完整回答保留追踪编号、业务路由、检索结果和阶段耗时，刷新后可核对；跳过检索、拒答与模型回答分别展示。
-- **流程申请**：提取六字段，允许修改与补充；确认后调用 n8n Webhook，先保存申请、校验回执再记录结果，按申请编号防止重复提交。
+- **工单中心**：提交工单后按部门和申请类型分配审批人。审批和通知事件先保存，Dify 根据事件发送提醒。管理员可核对并重试失败事件。
 - **无依据拒答**：资料没有所问事实时明确说明缺少依据；不把“未找到”解释为“未披露”或“不存在”。
 - **执行记录**：从 SQLite 读取真实申请，支持状态筛选、编号查询、分页、详情与超时提示。
 - **可复核评测**：30 题覆盖 HR、财务、IT、产品、流程申请和无依据拒答，区分离线检索基线与真实模型输出。
@@ -19,7 +19,7 @@
 - **单文档删除（R2）**：确认后立即退出正常检索范围，精确清理稳定 Vector ID；独立删除任务支持查询、显式重试与受控人工恢复，正在索引的文档拒绝删除。
 - **文档版本管理（R3）**：显式选择逻辑文档上传新版本，索引成功后通过 CAS 自动发布；支持历史回退、停用及历史版本删除，正常检索只使用当前生效版本。
 
-当前为本机演示项目：n8n 生成模拟表格、通知和工单，不执行真实审批、通知或授权。React 的知识库上传入口支持 `.md` / `.txt`，单文件上限 2MB；旧版 Streamlit 入口保留附加文本处理及会话界面。
+审批结果由 FastAPI 保存。配置并发布 Dify 邮件分支后，提交时可通知审批人，审批通过或驳回时可通知发起人。审批结果可在工单中心查看。
 
 ## 架构
 
@@ -36,8 +36,9 @@ flowchart LR
   Extract --> Confirm[用户核对并确认]
   Confirm --> Submit[申请服务 / 编号去重]
   Submit --> DB[(SQLite)]
-  Submit --> N8N[n8n 模拟流程]
-  N8N --> Receipt[校验回执并落库]
+  Submit --> Events[保存工单与通知事件]
+  Events --> Workflow[Dify 工单工作流]
+  Workflow --> Receipt[校验回执并记录投递状态]
   Receipt --> DB
   DB --> Logs[执行日志 API]
   Logs --> UI
@@ -45,11 +46,11 @@ flowchart LR
   Eval[独立评测库 / 30 题] --> Router
 ```
 
-这是逻辑架构；原生运行、可选容器代理、数据流与持久化说明见 [架构说明](docs/architecture.md)。R1 索引链路采用 API → Service → Repository / Adapter：Repository 管理 SQLite 事务与任务状态，Service 编排领取、绑定与执行，Adapter 复用现有 Embedding 和 ChromaDB。Dify 是独立对照应用，原系统不通过 Dify 回答问题。
+这是逻辑架构；原生运行、可选容器代理、数据流与持久化说明见 [架构说明](docs/architecture.md)。R1 索引链路采用 API → Service → Repository / Adapter：Repository 管理 SQLite 事务与任务状态，Service 编排领取、绑定与执行，Adapter 复用现有 Embedding 和 ChromaDB。Dify 工单工作流与简化问答应用分别发布，项目内问答继续走 FastAPI。
 
 ## 本地开发启动
 
-默认采用本机原生运行，知识库与 R1/R2/R3 管理不依赖 Docker、n8n 或 Dify。SQLite 和 ChromaDB 使用本地文件存储，无需单独启动数据库服务。
+默认采用本机原生运行，知识库与 R1/R2/R3 管理可在本机直接运行。SQLite 和 ChromaDB 使用本地文件存储，无需单独启动数据库服务。
 
 在项目根目录操作。后端建议使用 Python 3.11；本机既有 Python 3.13 虚拟环境也已完成单元测试。前端使用 Node.js 22.12+ 的 22.x 版本及 npm。已有可用 `.venv` 时跳过创建步骤。
 
@@ -92,27 +93,22 @@ docker compose up -d --build backend web
 | --- | --- | --- |
 | React 工作台 | [localhost:8080](http://localhost:8080) | Nginx 提供静态页面并代理 `/api` |
 | FastAPI | [127.0.0.1:18000/docs](http://127.0.0.1:18000/docs) | 容器内部仍监听 8000 |
-| n8n（可选） | [localhost:5678](http://localhost:5678) | 需导入模板、绑定 Header Auth 并发布 |
 | Dify（独立部署） | [localhost:18080](http://localhost:18080) | 见独立部署说明 |
 
 默认 Compose 启动 React 与后端；旧版 Streamlit 使用 `legacy-streamlit` profile，可通过 `docker compose --profile legacy-streamlit up -d --build frontend` 启动，端口 8501。端口覆盖、数据保存、SSE 代理、升级和排错见 [部署说明](docs/deployment.md)。
 
 本机第 27 天检查中 React 镜像构建成功，但后端构建期间 Docker containerd 崩溃，CPU 后端与整套容器联调尚未验证。实际通过项和受阻项见 [交付记录](docs/day27_delivery.md)。
 
-## 接入 n8n 与 Dify
+## 接入 Dify
 
-```powershell
-docker compose --profile automation up -d n8n
-```
+工单事件使用已发布的 Dify Workflow。在后端 `.env` 填写 `DIFY_TICKET_API_BASE_URL` 与 `DIFY_TICKET_API_KEY`，按需开启审批人和发起人邮件。现有 Dify 工单工作流、API Key 和输入契约可以继续使用。具体步骤见[部署说明](docs/deployment.md#dify-工单工作流)。
 
-按 [n8n 配置说明](docs/day19_n8n_webhook.md) 导入 [工作流模板](integrations/n8n/process_application.json)，设置 `X-Webhook-Token` Header Auth 并发布。宿主机 FastAPI 使用 `http://127.0.0.1:5678/webhook/process-application`；同一 Compose 内的 FastAPI 使用 `http://n8n:5678/webhook/process-application`。`.env` 的 Token 必须与凭据一致，修改后重启后端使其生效。
-
-Dify 不随根 Compose 启动。按 [Dify 部署与导入说明](integrations/dify/README.md) 创建独立实例、知识库与模型配置，使用已导出的应用 DSL。对比见 [FastAPI vs Dify](docs/day23_fastapi_vs_dify.md)。
+Dify 不随根 Compose 启动。简化问答对照应用独立部署，见 [Dify 部署与导入说明](integrations/dify/README.md)。
 
 ## 测试与效果记录
 
 ```powershell
-# 单元测试：模拟外部模型与 n8n，不触发真实申请
+# 单元测试：模拟外部模型与 Dify，不触发真实申请
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 
 # 离线规则路由 + 真实检索

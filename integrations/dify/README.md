@@ -1,6 +1,6 @@
 # Dify 简化知识库问答
 
-本目录对应第 22 天：在独立 Dify 实例中复刻小规模企业制度问答，不替换原 FastAPI 系统，也不调用原系统检索接口。
+本目录对应第 22 天：在独立 Dify 实例中复刻小规模企业制度问答，独立于 FastAPI 的检索接口。工单通知需要单独发布 Dify Workflow，步骤见[部署说明](../../docs/deployment.md#dify-工单工作流)。
 
 ## 本机部署
 
@@ -12,7 +12,7 @@
 
 脚本固定使用官方 Dify **1.18.0**，下载官方 Docker 部署文件并核对 Git blob 哈希，创建随机本机秘密，使用独立 Compose 项目 `enterprise-dify-day22`。官方文件、PostgreSQL 等绑定数据和本机配置保存在 `.runtime` 中，不提交 Git；插件数据使用项目内独立 Docker 命名卷，以支持 Windows 下的 Linux 文件重命名操作。
 
-需要 Docker Desktop 的 Linux 引擎及 Docker Compose 2.24.4+。默认入口为 `http://localhost:18080`，只绑定本机，不占用原系统的 18000 或 n8n 的 5678。仅配置原生知识库问答所需组件，未启用新版 Agent 执行环境。重复运行脚本不会重置现有随机秘密。
+需要 Docker Desktop 的 Linux 引擎及 Docker Compose 2.24.4+。默认入口为 `http://localhost:18080`，只绑定本机，与 FastAPI 服务端口分开。仅配置原生知识库问答所需组件，未启用新版 Agent 执行环境。重复运行脚本不会重置现有随机秘密。
 
 镜像启动后还需等待 API 完成初始化，`/console/api/setup` 返回 200 后再打开页面。停止时不要使用 `down -v`，以免清空命名卷；本任务不要求删除任何现有数据。
 
@@ -57,7 +57,7 @@
 
 报告是上次成功执行的快照：本次执行失败时旧报告仍会保留，判断当前运行结果应同时查看退出码和报告时间。当前 5 条用例覆盖年假、报销、GitLab 权限、VPN 排错和无依据拒答；它们用于第 22 天功能验收，不代表完整评测指标。Economy 检索可能附带不相关来源，不能将“正确来源在结果中”直接解释为所有引用均准确。
 
-页面验收记录见 [第 22 天验收说明](../../docs/day22_dify_acceptance.md)。本次应用只做知识问答；流程申请继续通过原系统与 n8n 完成。
+页面验收记录见 [第 22 天验收说明](../../docs/day22_dify_acceptance.md)。这个应用负责知识问答。工单审批和通知使用单独发布的 Workflow。
 
 两种实现的适用场景与差异见 [第 23 天：FastAPI 版与 Dify 版对比](../../docs/day23_fastapi_vs_dify.md)。
 

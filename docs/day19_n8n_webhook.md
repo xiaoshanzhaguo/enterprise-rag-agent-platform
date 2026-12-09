@@ -1,5 +1,7 @@
 # 第 19 天：FastAPI → n8n Webhook 模拟申请
 
+> 历史记录。本文保留当时的验收环境与结果。当前配置见 [Dify 工单工作流](deployment.md#dify-工单工作流)。
+
 ## 已交付
 
 - `POST /process_applications`：显式提交确认后的申请字段，不在第 18 天字段提取成功后自动提交。

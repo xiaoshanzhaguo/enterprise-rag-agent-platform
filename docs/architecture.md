@@ -1,6 +1,6 @@
 # 项目架构与数据流
 
-当前主要入口是 React“知行工作台”。FastAPI 提供知识库、Agent、字段提取、流程提交与执行日志接口；Streamlit 是保留的旧版入口。Dify 单独部署，不参与原系统的请求处理。
+当前主要入口是 React“知行工作台”。FastAPI 提供知识库、Agent、字段提取、流程提交与执行日志接口；Streamlit 是保留的旧版入口。Dify 工单工作流独立部署，FastAPI 负责审批状态及投递记录。
 
 ## 部署视图
 
@@ -13,9 +13,8 @@ flowchart TB
   API --> LLM[配置的 ChatModel 服务]
   API --> SQL[(data/app.db / SQLite)]
   API --> Vector[(可选 data/chroma)]
-  API -->|Header Auth| N8N[n8n / 5678]
-  N8N --> Sim[模拟表格 / 通知 / 工单]
-  N8N --> NV[(n8n_data 命名卷)]
+  API -->|Bearer API Key| Flow[Dify 工单工作流]
+  Flow --> Mail[审批提醒与结果通知]
   DifyUI[独立 Dify / 18080] --> DifyKB[Dify 原生知识库与模型]
 ```
 
@@ -149,20 +148,20 @@ flowchart LR
 
 每次对照独立输出报告，记录 HEAD/工作区摘要、语料与金标哈希、Embedding/距离度量、K 和阈值、切块与改写配置、逐题候选和失败差异；同题同库只改变一个因素，不能将历史文件命中 100% 直接当作 Hybrid/Rerank 的收益证据。离线检索阶段不推断答案质量，生成及拒答验证另行显式安排。预计改动集中在 `eval`、`rag/service.py`、`retriever.py`、`vector_store.py`、`chunker.py`、配置/请求 Schema 与相应测试；保留 R1/R2/R3 的生命周期过滤，不为技术栈展示增加组件。
 
-## 流程申请
+## 兼容模拟申请
 
 ```mermaid
 sequenceDiagram
   participant U as 用户 / React
   participant A as FastAPI
   participant D as SQLite
-  participant N as n8n
+  participant N as Dify 模拟工作流
   U->>A: 提取申请字段
   A-->>U: 六字段 JSON，缺失值为 null
   U->>U: 补充、修改并确认
   U->>A: POST process_applications + request_id
   A->>D: 创建 running 记录，唯一编号去重
-  A->>N: Webhook + X-Webhook-Token
+  A->>N: Workflow API + Bearer API Key
   N-->>A: 模拟回执 + 同一申请编号 + SIM 工单
   A->>A: 校验回执协议与编号
   A->>D: 保存 simulated 与回执
@@ -172,11 +171,11 @@ sequenceDiagram
   A-->>U: 已持久化状态与字段
 ```
 
-只有明确办理请求进入 `PROCESS_APPLY` 字段提取；财务制度咨询走知识问答。提取接口不创建申请、不触发 Webhook。提交必填申请类型、申请人和部门；其余字段可为空，不能凭制度默认值补造用户信息。
+只有明确办理请求进入 `PROCESS_APPLY` 字段提取；财务制度咨询走知识问答。提取接口不创建申请或调用 Dify。提交必填申请类型、申请人和部门；其余字段可为空，不能凭制度默认值补造用户信息。
 
-重复编号返回 409。超时记为 timeout，其他调用或回执异常记为 failed；这些状态不保证下游没有执行。回执成功但保存失败时不向前端报告成功，保留编号要求核对。服务、代理和前端都不自动重新提交流程。后端去重不等于跨系统 exactly-once，n8n 或实际业务系统仍需独立幂等设计。
+重复编号返回 409。超时记为 timeout，其他调用或回执异常记为 failed；这些状态不保证下游没有执行。回执成功但保存失败时不向前端报告成功，保留编号要求核对。服务、代理和前端都不自动重新提交流程。后端去重不等于跨系统 exactly-once，Dify 工作流需要按编号去重。
 
-前端在发送前将编号存入当前标签页 sessionStorage，离开页面或刷新后可恢复并查询；关闭标签页或清除存储会丢失本地恢复信息。日志页只聚合流程申请，未把全部 Agent/RAG 过程串成统一业务 Trace。
+当前 React 工单中心使用 `/process_tickets`。FastAPI 在工单事务内写入通知事件，提交后调用 Dify 并以事件编号校验回执。模拟申请日志仍可单独按编号查询。
 
 ## 数据与代码归属
 
@@ -187,7 +186,7 @@ sequenceDiagram
 | 检索与知识库 Tool | `backend/rag` | SQLite 片段与可选 Chroma 向量 |
 | 数据库与流程记录 | `backend/db` | `data/app.db` |
 | 回答反馈 | `backend/api/feedback.py`、`backend/db/feedback_repository.py` | 按 assistant 消息编号保存最新反馈；React 评测页只读汇总 |
-| n8n 模板 | `integrations/n8n` | 模板无凭据；运行数据在命名卷 |
+| Dify 工单自动化 | `backend/services/process_ticket_events.py` | 工单及事件保存在 SQLite，工作流及邮件投递在 Dify 侧配置 |
 | Dify 复刻 | `integrations/dify` | 独立运行目录与插件卷，未打进应用镜像 |
 | 评测 | `eval` | 独立临时数据库、语料哈希和逐题报告 |
 

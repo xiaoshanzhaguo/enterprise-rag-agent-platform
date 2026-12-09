@@ -43,7 +43,7 @@ class ProcessExecutionTests(unittest.TestCase):
     def record(self):
         return get_process_execution(str(self.request.request_id))
 
-    @patch("backend.services.process_submission._call_n8n_webhook")
+    @patch("backend.services.process_submission._call_dify_application")
     def test_success_saved_before_return_and_queryable(self, call):
         def execute(request):
             record = self.record()
@@ -73,7 +73,7 @@ class ProcessExecutionTests(unittest.TestCase):
         self.assertIsNone(self.record()["session_id"])
         self.assertEqual(self.record()["input"]["session_id"], "s")
 
-    @patch("backend.services.process_submission._call_n8n_webhook")
+    @patch("backend.services.process_submission._call_dify_application")
     def test_failure_and_timeout_saved(self, call):
         for code, state in ((502, "failed"), (503, "failed"), (504, "timeout")):
             with self.subTest(code=code):
@@ -88,7 +88,7 @@ class ProcessExecutionTests(unittest.TestCase):
                 self.assertIsNone(record["output"])
                 self.assertTrue(record["finished_at"])
 
-    @patch("backend.services.process_submission._call_n8n_webhook")
+    @patch("backend.services.process_submission._call_dify_application")
     def test_concurrent_duplicate_does_not_send_twice(self, call):
         call.return_value = self.ack
         barrier = Barrier(2)
@@ -107,15 +107,15 @@ class ProcessExecutionTests(unittest.TestCase):
         call.assert_called_once()
         self.assertEqual(self.record()["status"], "simulated")
 
-    @patch("backend.services.process_submission._call_n8n_webhook")
-    def test_start_storage_failure_never_calls_webhook(self, call):
+    @patch("backend.services.process_submission._call_dify_application")
+    def test_start_storage_failure_never_calls_workflow(self, call):
         with patch("backend.services.process_submission.start_process_execution", side_effect=sqlite3.OperationalError("private")):
             with self.assertRaises(ProcessSubmissionError) as error:
                 submit_process_application(self.request)
         self.assertEqual(error.exception.status_code, 503)
         call.assert_not_called()
 
-    @patch("backend.services.process_submission._call_n8n_webhook")
+    @patch("backend.services.process_submission._call_dify_application")
     def test_finish_storage_failure_keeps_running_record(self, call):
         call.return_value = self.ack
         with patch("backend.services.process_submission.finish_process_execution", side_effect=sqlite3.OperationalError("private")):

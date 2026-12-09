@@ -28,7 +28,7 @@ def main():
     project = 'enterprise-day27-smoke-' + uuid4().hex[:8]
     report = {'executed_at_utc': datetime.now(timezone.utc).isoformat(), 'passed': False,
               'project': project, 'backend_image': args.backend_image, 'web_image': args.web_image,
-              'scope': 'isolated_docker_no_external_model_or_webhook', 'checks': {}}
+              'scope': 'isolated_docker_no_external_model_or_workflow', 'checks': {}}
     with tempfile.TemporaryDirectory(prefix=project) as directory:
         folder = Path(directory)
         application = folder / 'smoke_app.py'
@@ -55,8 +55,8 @@ async def stream_probe():
       DEEPSEEK_API_KEY: ""
       BASE_URL: ""
       RAG_RETRIEVAL_MODE: keyword
-      N8N_WEBHOOK_URL: ""
-      N8N_WEBHOOK_TOKEN: ""
+      DIFY_TICKET_API_KEY: ""
+      DIFY_APPLICATION_API_KEY: ""
     volumes: !override
       - smoke_data:/app/data
       - {json.dumps(application.as_posix() + ':/app/smoke_app.py:ro')}

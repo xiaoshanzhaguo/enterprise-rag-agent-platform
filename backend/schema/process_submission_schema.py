@@ -1,4 +1,4 @@
-"""FastAPI 与 n8n 模拟申请流程的数据契约。"""
+"""模拟申请与执行记录的数据契约。"""
 
 from typing import Literal
 from uuid import UUID, uuid4

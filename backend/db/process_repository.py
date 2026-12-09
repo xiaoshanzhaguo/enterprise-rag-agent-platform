@@ -9,7 +9,7 @@ from backend.db.connection import get_connection
 
 
 class DuplicateProcessRequest(Exception):
-    """申请编号已存在，禁止再次调用 Webhook。"""
+    """申请编号已存在，禁止再次调用 Dify。"""
 
 
 def start_process_execution(payload: dict[str, Any]) -> int:

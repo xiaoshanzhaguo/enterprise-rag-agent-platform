@@ -28,7 +28,7 @@ backend/
 alembic/                PostgreSQL Schema 历史迁移
 frontend-react/         React 工作台，页面、API 和样式
 frontend/               旧 Streamlit 入口，仍由独立镜像使用
-integrations/           Dify 和 n8n 集成配置与模板
+integrations/           Dify 简化知识问答的部署、DSL 和评测
 tests/                  业务回归、真实服务集成、故障注入和浏览器脚本
 eval/                   第四周离线评测及 R4 Gold、指标和检索实验
 docs/                   架构、开发、部署和历史交付记录

@@ -26,7 +26,8 @@ from backend.services.process_ticket_events import _deliver
 class WorkspaceAccessTests(TestCase):
     def setUp(self):
         self.enterContext(patch('backend.services.process_ticket_events.settings',
-                                replace(settings, ticket_automation_provider='n8n')))
+                                replace(settings, dify_ticket_api_key=None, dify_ticket_approver_email_enabled=False,
+                                        dify_ticket_applicant_email_enabled=False)))
         directory = self.enterContext(TemporaryDirectory())
         config = SimpleNamespace(database_url="sqlite:///" + str(Path(directory) / "workspace.db"))
         self.enterContext(patch("backend.db.connection.settings", config))
@@ -402,7 +403,7 @@ class WorkspaceAccessTests(TestCase):
         self.assertEqual(route['routes'][0]['approver_id'], self.reviewer_id)
         self.assertEqual(self.client.get(f'/process_tickets/{ticket_id}').json()['fields']['department'], 'IT')
 
-    def test_n8n_failure_and_retry_do_not_change_ticket_or_duplicate_events(self):
+    def test_dify_failure_and_retry_do_not_change_ticket_or_duplicate_events(self):
         self.sign_in(self.approver, 'reviewer')
         request_id = str(uuid4())
         payload = self.ticket_payload(request_id)
@@ -432,23 +433,6 @@ class WorkspaceAccessTests(TestCase):
         self.assertEqual(self.client.get(path).json()['status'], 'approved')
         self.assertEqual(self.deliver_event.call_args.args[0]['event_id'], event['event_id'])
 
-    def test_ticket_webhook_requires_the_matching_event_receipt(self):
-        payload = {'event_id': 'event-1', 'event': 'process_ticket.approved'}
-        url = 'http://test-n8n.invalid/webhook/process-ticket-events'
-        with patch.dict('os.environ', {'N8N_TICKET_WEBHOOK_URL': url}), patch('backend.services.process_ticket_events.settings',
-                SimpleNamespace(ticket_automation_provider='n8n', n8n_webhook_token='test-token', n8n_webhook_timeout_seconds=2.0)):
-            def mock_response(request):
-                self.assertEqual(str(request.url), url)
-                self.assertEqual(request.headers['X-Webhook-Token'], 'test-token')
-                self.assertEqual(json.loads(request.content), payload)
-                return httpx.Response(200, json={'event_id': 'event-1', 'accepted': True})
-
-            with patch('httpx.Client', return_value=httpx.Client(transport=httpx.MockTransport(mock_response))):
-                self.assertIsNone(_deliver(payload))
-            with patch('httpx.Client', return_value=httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(
-                    200, json={'event_id': 'another-event', 'accepted': True})))):
-                self.assertIn('回执无效', _deliver(payload))
-
     def test_dify_ticket_events_use_workflow_api_and_record_sent_after_approval(self):
         self.sign_in(self.approver, 'reviewer')
         request_id = str(uuid4())
@@ -472,7 +456,7 @@ class WorkspaceAccessTests(TestCase):
                 'event_id': inputs['event_id'], 'accepted': True,
             }}})
 
-        config = SimpleNamespace(ticket_automation_provider='dify', dify_ticket_api_base_url='https://dify.invalid/v1/',
+        config = SimpleNamespace(dify_ticket_api_base_url='https://dify.invalid/v1/',
                                  dify_ticket_api_key='test-app-key', dify_ticket_timeout_seconds=2.0,
                                  dify_ticket_approver_email_enabled=False, dify_ticket_applicant_email_enabled=False)
         httpx_client = httpx.Client
@@ -508,7 +492,7 @@ class WorkspaceAccessTests(TestCase):
                 'event_id': inputs['event_id'], 'accepted': True,
             }}})
 
-        config = SimpleNamespace(ticket_automation_provider='dify', dify_ticket_api_base_url='https://dify.invalid/v1',
+        config = SimpleNamespace(dify_ticket_api_base_url='https://dify.invalid/v1',
                                  dify_ticket_api_key='test-app-key', dify_ticket_timeout_seconds=2.0,
                                  dify_ticket_approver_email_enabled=True, dify_ticket_applicant_email_enabled=False)
         httpx_client = httpx.Client
@@ -582,7 +566,7 @@ class WorkspaceAccessTests(TestCase):
             self.assertEqual(response.status_code, 200, response.text)
 
         set_email('reviewer', recipients['reviewer'])
-        config = SimpleNamespace(ticket_automation_provider='dify', dify_ticket_api_base_url='https://dify.invalid/v1',
+        config = SimpleNamespace(dify_ticket_api_base_url='https://dify.invalid/v1',
                                  dify_ticket_api_key='test-app-key', dify_ticket_timeout_seconds=2.0,
                                  dify_ticket_approver_email_enabled=True, dify_ticket_applicant_email_enabled=True)
         requests = []
@@ -652,7 +636,7 @@ class WorkspaceAccessTests(TestCase):
     def test_dify_requires_a_successful_run_and_matching_boolean_receipt(self):
         payload = {'request_id': 'req', 'event': 'process_ticket.approved',
                    'event_id': 'req:process_ticket.approved', 'ticket_number': 'WO-000001'}
-        config = SimpleNamespace(ticket_automation_provider='dify', dify_ticket_api_base_url='https://dify.invalid/v1',
+        config = SimpleNamespace(dify_ticket_api_base_url='https://dify.invalid/v1',
                                  dify_ticket_api_key='test-app-key', dify_ticket_timeout_seconds=2.0,
                                  dify_ticket_approver_email_enabled=False, dify_ticket_applicant_email_enabled=False)
         accepted = {'accepted': True, 'event_id': payload['event_id']}

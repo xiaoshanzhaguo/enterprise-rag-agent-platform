@@ -17,7 +17,7 @@
 2. 消息历史和消息展示元数据
 3. 文档管理和企业知识库业务标签
 4. RAG 检索和 Agent 路由记录
-5. n8n 流程申请执行记录
+5. 流程申请执行记录
 6. Prompt 评测
 """
 CREATE_TABLE_SQL = [
@@ -185,7 +185,7 @@ CREATE_TABLE_SQL = [
         FOREIGN KEY (document_chunk_id) REFERENCES document_chunks(id) ON DELETE CASCADE
     )
     """,
-    # 保存 n8n 调用前的申请数据和调用后的执行结果。
+    # 沿用历史表名，保留旧申请编号和执行记录。
     """
     CREATE TABLE IF NOT EXISTS n8n_execution_records (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

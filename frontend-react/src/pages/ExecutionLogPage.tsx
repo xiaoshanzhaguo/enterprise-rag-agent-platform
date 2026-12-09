@@ -12,7 +12,7 @@ const fieldLabels = { application_type: '申请类型', applicant: '申请人', 
 const statusHelp: Record<ProcessStatus, string> = {
   simulated: '已收到模拟流程回执并保存记录。此状态不表示真实审批通过或权限已授予。',
   running: '记录已创建，尚无最终回执。请按申请编号核对执行情况，勿重复提交。',
-  timeout: '请求超时，对方可能已执行。请先核对 n8n，勿直接重复提交。',
+  timeout: '请求超时，对方可能已执行。请先核对 Dify，勿直接重复提交。',
   failed: '未取得有效成功回执。请核对错误与执行记录后再处理。',
 }
 

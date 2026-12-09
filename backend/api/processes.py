@@ -1,4 +1,4 @@
-"""流程申请提交接口；仅在显式请求时触发 n8n。"""
+"""流程申请提交接口；显式提交才调用 Dify。"""
 
 import sqlite3
 from typing import Literal
@@ -33,7 +33,7 @@ def extract_application_fields(request: ProcessExtractionRequest):
 
 @submission_router.post("/process_applications", response_model=ProcessSubmissionResponse)
 def submit_application(request: ProcessSubmissionRequest):
-    """提交已经确认的申请字段到 n8n 模拟流程。"""
+    """提交已经确认的申请字段到独立的 Dify 模拟流程。"""
     try:
         return submit_process_application(request)
     except ProcessSubmissionError as exc:
@@ -49,7 +49,7 @@ def list_application_executions(
     status: Literal['running', 'simulated', 'failed', 'timeout'] | None = None,
     request_id: UUID | None = None,
 ):
-    """读取真实申请记录；筛选与翻页均不触发 Webhook。"""
+    """读取真实申请记录；筛选与翻页均不调用 Dify。"""
     try:
         return list_process_executions(page=page, page_size=page_size, status=status,
                                        request_id=str(request_id) if request_id else None)

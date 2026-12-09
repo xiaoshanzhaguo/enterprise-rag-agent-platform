@@ -26,7 +26,7 @@ class ProcessLogApiTests(unittest.TestCase):
         self.config_patch.start()
         self.addCleanup(self.config_patch.stop)
         init_database(config.database_url)
-        self.webhook = patch('backend.services.process_submission._call_n8n_webhook').start()
+        self.workflow = patch('backend.services.process_submission._call_dify_application').start()
         self.addCleanup(patch.stopall)
         app = FastAPI()
         app.include_router(router)
@@ -47,7 +47,7 @@ class ProcessLogApiTests(unittest.TestCase):
         self.assertEqual(body['items'], [])
         self.assertEqual(body['total'], 0)
         self.assertEqual(sum(body['status_counts'].values()), 0)
-        self.webhook.assert_not_called()
+        self.workflow.assert_not_called()
 
     def test_pagination_filter_counts_and_detail_agree(self):
         ids = [self.seed(s) for s in ('simulated', 'failed', 'timeout', 'running')]
@@ -68,7 +68,7 @@ class ProcessLogApiTests(unittest.TestCase):
         self.assertEqual(self.client.get(f'/process_applications?request_id={ids[1]}').json()['total'], 1)
         self.assertEqual(self.client.get(f'/process_applications?request_id={ids[1]}&status=simulated').json()['items'], [])
         self.assertEqual(self.client.get('/process_applications?page=10').json()['items'], [])
-        self.webhook.assert_not_called()
+        self.workflow.assert_not_called()
 
     def test_invalid_filters_and_storage_error(self):
         for query in ('page=0', 'page_size=101', 'status=success', "request_id=' OR 1=1"):
@@ -78,7 +78,7 @@ class ProcessLogApiTests(unittest.TestCase):
             response = self.client.get('/process_applications')
         self.assertEqual(response.status_code, 503)
         self.assertNotIn('private', response.text)
-        self.webhook.assert_not_called()
+        self.workflow.assert_not_called()
 
 
 if __name__ == '__main__':

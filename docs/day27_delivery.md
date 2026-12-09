@@ -1,11 +1,13 @@
 # 第 27 天交付记录
 
+> 下文保留各阶段的部署与验收记录。当前工单自动化配置见 [Dify 工单工作流](deployment.md#dify-工单工作流)。
+
 日期：2026-10-27。README、架构与演示资料已整理；**当时完整 Docker 部署验收未完成，受本机 Docker 引擎故障阻塞**。以下原记录保留；2026-11-03 的 R1 原生验收见文末，不能与历史 Docker 结论混用。
 
 ## 已交付
 
 - [README](../README.md)：以 React 为主入口，说明知识问答、流程申请、拒答、记录与评测边界。
-- [部署说明](deployment.md)：本地与 Docker 两种方式，端口、可选 profile、n8n 地址、持久化、停止与排错。
+- [部署说明](deployment.md)：本地与 Docker 两种方式，端口、可选 profile、Dify 配置、持久化、停止与排错。
 - [架构与数据流](architecture.md)：部署视图、问答链路、提取/确认/提交/回执时序及当前限制。
 - [3 分钟演示脚本](demo_script_3min.md)：三条演示链路、准备材料和异常处理。原有忽略文件 `docs/demo_script.md` 保留，未覆盖个人笔记。
 - `Dockerfile.web` 与 Nginx 配置：构建 React，代理同源 `/api`，支持 SPA 刷新和 POST SSE，不自动重试上游请求。

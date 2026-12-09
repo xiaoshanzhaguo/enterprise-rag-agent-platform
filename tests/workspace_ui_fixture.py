@@ -32,7 +32,7 @@ from backend.db.init_db import init_database
 from backend.db.process_repository import start_process_execution, finish_process_execution
 from backend.rag.chunker import split_text_into_chunks
 from backend.rag.store import save_document_chunks
-from tests.process_ui_fixture import model_reply, webhook_reply
+from tests.process_ui_fixture import model_reply, dify_reply
 
 availability = {'mode': 'normal'}
 
@@ -80,7 +80,7 @@ if __name__ == '__main__':
     with runtime, ExitStack() as stack:
         stack.enter_context(patch('backend.api.processes.get_client', return_value=object()))
         stack.enter_context(patch('backend.services.process_extraction.invoke_chat_model', side_effect=model_reply))
-        stack.enter_context(patch('backend.services.process_submission._call_n8n_webhook', side_effect=webhook_reply))
+        stack.enter_context(patch('backend.services.process_submission._call_dify_application', side_effect=dify_reply))
         stack.enter_context(patch('backend.services.process_ticket_events._deliver', return_value='模拟自动化超时'))
         init_database()
         with closing(get_connection()) as connection, connection:

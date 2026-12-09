@@ -1,9 +1,7 @@
-"""Webhook HTTP 契约、API 和 n8n Code 节点的离线验证。"""
+"""离线验证 Dify 模拟申请契约和 FastAPI 错误映射。"""
 
 import json
 from pathlib import Path
-import shutil
-import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -40,9 +38,9 @@ class ProcessSubmissionTests(unittest.TestCase):
         self.settings_patch = patch("backend.services.process_submission.settings")
         self.settings = self.settings_patch.start()
         self.addCleanup(self.settings_patch.stop)
-        self.settings.n8n_webhook_url = "http://n8n:5678/webhook/process-application"
-        self.settings.n8n_webhook_token = "test-token"
-        self.settings.n8n_webhook_timeout_seconds = 10
+        self.settings.dify_ticket_api_base_url = "https://dify.invalid/v1"
+        self.settings.dify_application_api_key = "test-token"
+        self.settings.dify_ticket_timeout_seconds = 10
 
     def run_with_transport(self, handler):
         # 每个传输故障场景使用独立数据库，避免相同编号触发重复提交保护。
@@ -50,33 +48,38 @@ class ProcessSubmissionTests(unittest.TestCase):
         database_url = "sqlite:///" + str(Path(self.database_directory.name) / f"transport-{self.transport_calls}.db")
         init_database(database_url)
         client = httpx.Client(transport=httpx.MockTransport(handler))
-        with patch.object(self.database_settings, "database_url", database_url), patch("backend.services.process_submission.httpx.Client", return_value=client):
+        with patch.object(self.database_settings, "database_url", database_url), patch("backend.services.dify_workflow.httpx.Client", return_value=client):
             return submit_process_application(self.request)
 
-    def test_webhook_body_header_and_ack(self):
+    def test_workflow_inputs_and_successful_matching_outputs(self):
         calls = []
 
         def handle(request):
             calls.append(request)
-            self.assertEqual(request.headers["X-Webhook-Token"], "test-token")
+            self.assertEqual(str(request.url), "https://dify.invalid/v1/workflows/run")
+            self.assertEqual(request.headers["Authorization"], "Bearer test-token")
             body = json.loads(request.content)
-            self.assertEqual(body["event"], "process_application.submitted")
-            self.assertEqual(body["fields"]["applicant"], "张三")
-            self.assertEqual(body["request_id"], str(self.request.request_id))
-            return httpx.Response(200, json=self.ack)
+            self.assertEqual(body["response_mode"], "blocking")
+            self.assertEqual(body["user"], "zhixing-process-application")
+            inputs = body["inputs"]
+            self.assertEqual(inputs["event"], "process_application.submitted")
+            self.assertEqual(json.loads(inputs["fields_json"])["applicant"], "张三")
+            self.assertEqual(inputs["request_id"], str(self.request.request_id))
+            return httpx.Response(200, json={"data": {"status": "succeeded", "outputs": self.ack}})
 
         result = self.run_with_transport(handle)
         self.assertEqual(result.status, "simulated")
         self.assertEqual(len(calls), 1)
 
     def test_config_missing_or_invalid_does_not_send(self):
-        cases = [("n8n_webhook_url", None), ("n8n_webhook_url", "file:///secret"),
-                 ("n8n_webhook_token", ""), ("n8n_webhook_timeout_seconds", -1),
-                 ("n8n_webhook_timeout_seconds", float("nan"))]
+        cases = [("dify_ticket_api_base_url", None), ("dify_ticket_api_base_url", "file:///secret"),
+                 ("dify_ticket_api_base_url", "https://dify.invalid"),
+                 ("dify_application_api_key", ""), ("dify_ticket_timeout_seconds", -1),
+                 ("dify_ticket_timeout_seconds", float("nan"))]
         for name, value in cases:
             self.request.request_id = uuid4()
             original = getattr(self.settings, name)
-            with self.subTest(name=name), patch("backend.services.process_submission.httpx.Client") as client:
+            with self.subTest(name=name), patch("backend.services.dify_workflow.httpx.Client") as client:
                 setattr(self.settings, name, value)
                 with self.assertRaises(ProcessSubmissionError) as error:
                     submit_process_application(self.request)
@@ -89,8 +92,12 @@ class ProcessSubmissionTests(unittest.TestCase):
                      httpx.Response(302, headers={"Location": "http://other"}),
                      httpx.Response(200, text="Workflow was started"),
                      httpx.Response(200, json={}),
-                     httpx.Response(200, json={**self.ack, "request_id": str(uuid4())}),
-                     httpx.Response(200, json={**self.ack, "status": "approved"})]
+                     httpx.Response(200, json={"data": {"status": "failed", "outputs": self.ack}}),
+                     httpx.Response(200, json={"data": {"status": "succeeded", "outputs": []}}),
+                     httpx.Response(200, json={"data": {"status": "succeeded", "outputs": {
+                         **self.ack, "request_id": str(uuid4())}}}),
+                     httpx.Response(200, json={"data": {"status": "succeeded", "outputs": {
+                         **self.ack, "status": "approved"}}})]
         for response in responses:
             with self.subTest(response=response), self.assertRaises(ProcessSubmissionError) as error:
                 self.run_with_transport(lambda request: response)
@@ -125,26 +132,6 @@ class ProcessSubmissionTests(unittest.TestCase):
             for code in (502, 503, 504):
                 submit.side_effect = ProcessSubmissionError(code, "流程异常")
                 self.assertEqual(client.post("/process_applications", json=self.request.model_dump(mode="json")).status_code, code)
-
-    @unittest.skipUnless(shutil.which("node"), "需要 Node.js 来验证 n8n Code 节点")
-    def test_n8n_workflow_code_nodes_and_connections(self):
-        workflow = json.loads((Path(__file__).resolve().parents[1] / "integrations/n8n/process_application.json").read_text(encoding="utf-8"))
-        nodes = workflow["nodes"]
-        self.assertFalse(workflow["active"])
-        self.assertEqual(nodes[0]["parameters"]["authentication"], "headerAuth")
-        self.assertEqual(nodes[0]["parameters"]["responseMode"], "responseNode")
-        for current, following in zip(nodes, nodes[1:]):
-            self.assertEqual(workflow["connections"][current["name"]]["main"][0][0]["node"], following["name"])
-        payload = {"event": "process_application.submitted", **self.request.model_dump(mode="json")}
-        # 在 Node 中逐个执行工作流内的原始 JS，模拟 n8n 的 $input.first()。
-        script = "const workflow = " + json.dumps(workflow) + ";\n"
-        script += "let items = [{json:{body:" + json.dumps(payload) + "}}];\n"
-        script += "for (const node of workflow.nodes.filter(n => n.type === 'n8n-nodes-base.code')) { items = new Function('$input', node.parameters.jsCode)({first: () => items[0]}); }\n"
-        script += "process.stdout.write(JSON.stringify(items[0].json));"
-        result = subprocess.run([shutil.which("node"), "-"], input=script, capture_output=True, text=True, encoding="utf-8", check=True)
-        ack = ProcessSubmissionResponse.model_validate_json(result.stdout)
-        self.assertEqual(ack.request_id, self.request.request_id)
-        self.assertEqual(ack.actions, ["table_row_simulated", "notification_simulated", "ticket_simulated"])
 
 
 if __name__ == "__main__":

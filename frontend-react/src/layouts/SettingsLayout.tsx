@@ -5,7 +5,7 @@ import { useWorkspaceAccount } from '../components/WorkspaceAccount'
 const sections = [
   { slug: 'users', title: '用户管理', description: '创建工作台账号，查看部门与角色，管理启停状态。', icon: Users },
   { slug: 'departments', title: '部门管理', description: '维护用户归属和审批规则共用的部门列表。', icon: Building2 },
-  { slug: 'approvals', title: '审批与自动化', description: '配置审批人分配规则，查看和重试 n8n 自动化事件。', icon: ClipboardCheck },
+  { slug: 'approvals', title: '审批与自动化', description: '配置审批人分配规则，查看和重试 Dify 自动化事件。', icon: ClipboardCheck },
 ]
 
 export function SettingsLayout() {

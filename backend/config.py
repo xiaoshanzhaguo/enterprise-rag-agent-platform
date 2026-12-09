@@ -122,13 +122,10 @@ class Settings:
     base_url: str | None = os.getenv("BASE_URL")
     # 最大重试次数
     max_retries: int = _get_int_env("LLM_MAX_RETRIES", 2)
-    # n8n 流程申请 Webhook；未配置时提交接口返回 503。
-    n8n_webhook_url: str | None = _get_optional_str_env("N8N_WEBHOOK_URL")
-    n8n_webhook_token: str | None = _get_optional_str_env("N8N_WEBHOOK_TOKEN")
-    n8n_webhook_timeout_seconds: float = _get_float_env("N8N_WEBHOOK_TIMEOUT_SECONDS", 10.0)
-    ticket_automation_provider: str = _get_str_env("TICKET_AUTOMATION_PROVIDER", "n8n").lower()
     dify_ticket_api_base_url: str = _get_str_env("DIFY_TICKET_API_BASE_URL", "https://api.dify.ai/v1")
     dify_ticket_api_key: str | None = _get_optional_str_env("DIFY_TICKET_API_KEY")
+    # 旧模拟申请接口使用独立工作流密钥，避免触发真实工单通知。
+    dify_application_api_key: str | None = _get_optional_str_env("DIFY_APPLICATION_API_KEY")
     dify_ticket_timeout_seconds: float = _get_float_env("DIFY_TICKET_TIMEOUT_SECONDS", 10.0)
     dify_ticket_approver_email_enabled: bool = _get_bool_env("DIFY_TICKET_APPROVER_EMAIL_ENABLED", False)
     dify_ticket_applicant_email_enabled: bool = _get_bool_env("DIFY_TICKET_APPLICANT_EMAIL_ENABLED", False)
