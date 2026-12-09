@@ -9,7 +9,7 @@ from sqlalchemy.engine import make_url
 from backend.db.postgres import PostgresSettings
 from backend.modules.documents.router import Runtime
 from backend.rag.milvus_adapter import EmbeddingProfile, MilvusChunkStore
-from backend.workspace_pilot import create_workspace_pilot
+from backend.postgres_app import create_postgres_app
 
 
 def create_phase1c_smoke_app():
@@ -30,7 +30,7 @@ def create_phase1c_smoke_app():
     def test_answer(prompt, evidence, question):
         return '验收用固定回答。请通过引用检查当前生效版本。'
 
-    app = create_workspace_pilot(settings, rag_runtime=Runtime(store, test_embeddings, test_answer))
+    app = create_postgres_app(settings, rag_runtime=Runtime(store, test_embeddings, test_answer), mount_tickets=True)
     lifespan = app.router.lifespan_context
 
     @asynccontextmanager

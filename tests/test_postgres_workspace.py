@@ -70,9 +70,9 @@ class WorkspacePostgresTests(unittest.TestCase):
             await engine.dispose()
 
     def test_cookie_session_ownership_and_logout(self):
-        from backend.workspace_pilot import create_workspace_pilot
+        from backend.postgres_app import create_postgres_app
 
-        with TestClient(create_workspace_pilot(self.settings)) as client:
+        with TestClient(create_postgres_app(self.settings, mount_tickets=True)) as client:
             endpoint = f'/chat_session/{self.code}'
             self.assertEqual(client.get(endpoint).status_code, 401)
             wrong = client.post('/workspace/login', json={'username': self.code + 'owner', 'password': 'wrong'})

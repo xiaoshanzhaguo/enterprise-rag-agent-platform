@@ -3,7 +3,6 @@ import asyncio
 from datetime import datetime
 import os
 import unittest
-from unittest.mock import patch
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -55,9 +54,9 @@ class PostgresCatalogTests(unittest.TestCase):
 
     def open_client(self, *, allowed=True):
         from backend.api.workspace_auth import current_user
-        from backend.catalog_pilot import create_catalog_pilot
+        from backend.postgres_app import create_postgres_app
 
-        app = create_catalog_pilot(self.settings)
+        app = create_postgres_app(self.settings)
         app.dependency_overrides[current_user] = lambda: {
             'id': 1, 'role': 'admin' if allowed else 'employee',
             'module_permissions': ['knowledge'] if allowed else ['chat'],
@@ -132,16 +131,3 @@ class PostgresCatalogTests(unittest.TestCase):
                 await engine.dispose()
 
         self.assertEqual(sorted(asyncio.run(exercise())), [False, True])
-
-
-@unittest.skipUnless(TEST_URL and os.getenv('RAG_RUN_RENAME_EXERCISE') == '1', 'Opt-in personal exercise')
-class RenameExerciseTests(PostgresCatalogTests):
-    def setUp(self):
-        super().setUp()
-        from backend.modules.knowledge_bases.service import KnowledgeBaseService
-        from practice.rename_knowledge_base import rename_knowledge_base
-
-        async def use_exercise(service, knowledge_base_id, request):
-            return await rename_knowledge_base(service.session, knowledge_base_id, request)
-
-        self.enterContext(patch.object(KnowledgeBaseService, 'rename', use_exercise))

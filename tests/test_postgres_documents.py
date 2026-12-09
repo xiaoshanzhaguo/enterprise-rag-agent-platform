@@ -150,7 +150,7 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
         from pydantic import SecretStr
         from backend.api.workspace_auth import password_digest
         from backend.modules.documents.router import Runtime
-        from backend.workspace_pilot import create_workspace_pilot
+        from backend.postgres_app import create_postgres_app
 
         salt = uuid4().bytes
         password = uuid4().hex
@@ -167,7 +167,7 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
             yield '[来'
             yield '源: example.txt#chunk-1]' if question != '坏引用' else '源: other.txt#chunk-1]'
 
-        app = create_workspace_pilot(PostgresSettings(url=os.environ['RAG_MIGRATION_TEST_PG_URL']),
+        app = create_postgres_app(PostgresSettings(url=os.environ['RAG_MIGRATION_TEST_PG_URL']),
                                      rag_runtime=Runtime(store, embed, None, stream_answer=generate))
         # 验收请求一旦意外访问 SQLite 就应失败。
         with patch('sqlite3.connect', side_effect=AssertionError('试点不得访问 SQLite')):

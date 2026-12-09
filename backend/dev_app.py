@@ -12,10 +12,10 @@ from backend.db.postgres import PostgresSettings
 from backend.modules.documents.models import IndexTask
 from backend.modules.documents.router import Runtime
 from backend.rag.milvus_adapter import EmbeddingProfile, MilvusChunkStore
-from backend.workspace_pilot import create_workspace_pilot
+from backend.postgres_app import create_postgres_app
 
 
-def create_phase1c_dev_app():
+def create_app():
     from pymilvus import MilvusClient
 
     settings = PostgresSettings()
@@ -68,7 +68,7 @@ def create_phase1c_dev_app():
         raise
 
     runtime = Runtime(store, embed, answer=None, stream_answer=answer, allow_writes=mode == 'fixture')
-    app = create_workspace_pilot(settings, rag_runtime=runtime, mount_tickets=False)
+    app = create_postgres_app(settings, rag_runtime=runtime)
     from starlette.exceptions import HTTPException as StarletteHTTPException
     from fastapi.responses import JSONResponse
 

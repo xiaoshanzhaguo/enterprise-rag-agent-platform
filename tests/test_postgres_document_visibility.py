@@ -1,14 +1,14 @@
-"""直接调用练习文件的实现，使用独立导入库执行学生编写的 SQL。"""
+"""使用独立导入库核验生产检索的当前版本过滤。"""
 import os
 import unittest
 
 
-@unittest.skipUnless(os.getenv('RAG_RUN_DOCUMENT_FILTER_EXERCISE') == '1', '仅在完成手写练习后运行')
-class DocumentFilterExerciseTests(unittest.IsolatedAsyncioTestCase):
+@unittest.skipUnless(os.getenv('RAG_VERIFY_IMPORTED_DOCUMENT_VISIBILITY') == '1', '需要本机独立历史导入库')
+class PostgresDocumentVisibilityTests(unittest.IsolatedAsyncioTestCase):
     async def test_scope_and_published_pointer(self):
         from sqlalchemy import text
         from backend.db.postgres import PostgresSettings, create_engine
-        from practice.current_document_filter import current_document_filter
+        from backend.modules.documents.repository import visible_documents
 
         engine = create_engine(PostgresSettings())
         self.addAsyncCleanup(engine.dispose)
@@ -28,5 +28,5 @@ class DocumentFilterExerciseTests(unittest.IsolatedAsyncioTestCase):
                         AND d.session_id=l.storage_session_id AND l.enabled=1
                         AND d.lifecycle_state='active' AND t.status='ready'
                 """), {'scope': scope}))
-                self.assertEqual(set(await connection.scalars(current_document_filter(scope))), expected)
-            self.assertEqual(list(await connection.scalars(current_document_filter('missing_scope_fixture'))), [])
+                self.assertEqual(set(await connection.scalars(visible_documents(scope))), expected)
+            self.assertEqual(list(await connection.scalars(visible_documents('missing_scope_fixture'))), [])
