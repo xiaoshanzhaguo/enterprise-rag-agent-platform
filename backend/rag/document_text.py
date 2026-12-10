@@ -1,6 +1,7 @@
-"""Extract searchable text from supported binary knowledge-base uploads."""
+"""读取知识库上传内容，并从支持的文档格式提取正文。"""
 
 import logging
+from collections.abc import AsyncIterable
 from functools import lru_cache
 from io import BytesIO
 from pathlib import PurePath
@@ -25,6 +26,25 @@ class DocumentExtractionError(ValueError):
     def __init__(self, message: str, *, status: int = 422):
         super().__init__(message)
         self.status = status
+
+
+async def read_document_bytes(stream: AsyncIterable[bytes], *, size_error: str) -> bytes:
+    """按块读取上传内容，在累积超过限制前拒绝请求。"""
+    data = bytearray()
+    async for chunk in stream:
+        if len(data) + len(chunk) > MAX_DOCUMENT_BYTES:
+            raise DocumentExtractionError(size_error, status=413)
+        data.extend(chunk)
+    return bytes(data)
+
+
+def read_index_text(file_name: str, data: bytes, *, extracted_text: bool = False) -> str:
+    """读取待索引正文，保留原有文本规范与文档摘要的计算口径。"""
+    if not extracted_text and PurePath(file_name).suffix.lower() not in (".md", ".txt"):
+        return extract_document_text(file_name, data)
+    if not data or len(data) > MAX_DOCUMENT_BYTES:
+        raise ValueError("文本文件为空或超过大小限制")
+    return data.decode("utf-8-sig").replace("\x00", "").strip()
 
 
 class WordTreeBuilder(ElementTree.TreeBuilder):

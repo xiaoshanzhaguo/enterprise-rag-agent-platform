@@ -3,21 +3,22 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 import hashlib
 import json
-from pathlib import PurePath
+import logging
 from uuid import uuid4
 
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
+from backend.modules.conversations.models import Conversation
 from backend.modules.document_categories.models import DocumentCategory
 from backend.modules.knowledge_bases.models import KnowledgeBase
 from backend.rag.chunker import split_text_into_chunks
-from backend.rag.document_text import MAX_DOCUMENT_BYTES, extract_document_text
+from backend.rag.document_text import read_index_text
 from backend.rag.milvus_adapter import ChunkVector
 from .models import Chunk, Document, IndexTask, LogicalDocument
 from .service import VersionConflict, _lock_version
 
-from backend.modules.conversations.models import Conversation
+logger = logging.getLogger(__name__)
 
 
 def timestamp():
@@ -32,18 +33,19 @@ def _digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
-async def stage_version(factory, *, knowledge_base_id, category_id, logical_id, filename, content, store,
-                        extracted_text=False):
-    """解析放在事务外，版本号和片段在逻辑文档行锁内分配。"""
-    if extracted_text or PurePath(filename).suffix.lower() in ('.md', '.txt'):
-        if not content or len(content) > MAX_DOCUMENT_BYTES:
-            raise ValueError('文本文件为空或超过大小限制')
-        text = content.decode('utf-8-sig').replace('\x00', '').strip()
-    else:
-        text = await run_in_threadpool(extract_document_text, filename, content)
+def _prepare_text(filename: str, content: bytes, extracted_text: bool) -> tuple[str, list[str]]:
+    """在线程池中完成解析和切分，并保留切分前的正文用于版本去重。"""
+    text = read_index_text(filename, content, extracted_text=extracted_text)
     parts = split_text_into_chunks(text)
     if not parts:
         raise ValueError('文档没有可索引的正文')
+    return text, parts
+
+
+async def stage_version(factory, *, knowledge_base_id, category_id, logical_id, filename, content, store,
+                        extracted_text=False):
+    """解析放在事务外，版本号和片段在逻辑文档行锁内分配。"""
+    text, parts = await run_in_threadpool(_prepare_text, filename, content, extracted_text)
     now = timestamp()
     digest = _digest(text)
     target = _json(dict(profile=asdict(store.profile), collection=store.collection, metric='L2'))
@@ -128,12 +130,17 @@ async def execute_index(factory, *, knowledge_base_id, logical_id, document_id, 
         task.state_version += 1
         storage_scope = version.session_id
     error = None
+    phase = 'embedding'
     try:
         vectors = await run_in_threadpool(embed, tuple(chunk.chunk_text for chunk in chunks))
         rows = [ChunkVector(storage_scope, knowledge_base_id, document_id, chunk.id, vector)
                 for chunk, vector in zip(chunks, vectors, strict=True)]
+        phase = 'milvus_upsert'
         await run_in_threadpool(store.upsert, rows, profile=store.profile)
-    except Exception:
+    except Exception as exc:
+        # 记录故障阶段，避免外部 SDK 异常携带正文、凭据或请求详情。
+        logger.warning('文档索引失败 document_id=%s phase=%s error_type=%s',
+                       document_id, phase, type(exc).__name__)
         error = 'vector_index_failed'
     async with factory.begin() as session:
         logical, version, task = await _lock_version(session, knowledge_base_id, logical_id, document_id)

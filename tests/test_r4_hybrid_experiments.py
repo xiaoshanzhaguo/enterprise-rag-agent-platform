@@ -9,7 +9,7 @@ import copy
 from eval.r4.hybrid_experiments import (decode_wire_embedding, fuse_rrf, validate_vectors,
     validate_cache, frozen_inputs, summarize)
 from eval.r4.dataset import DIRECTORY,sha256
-from eval.r4.gold import verify_files
+from eval.r4.snapshot import verify_snapshot
 from eval.r4.context_experiments import context_metrics
 from eval.r4.run_baseline import score_query
 
@@ -148,7 +148,7 @@ class HybridArtifactTests(unittest.TestCase):
             self.assertEqual(report['safety']['blocked_embedding_attempts'],0)
             self.assertEqual(report['safety']['real_embedding_calls_during_evaluation'],0)
             self.assertEqual(report['cache_manifest_sha256'],sha256((DIRECTORY/'embedding_cache_manifest.json').read_bytes()))
-            verify_files(report['source_sha256'])
+            verify_snapshot(report['source_sha256'])
         self.assertEqual(self.hybrid['vector_report_sha256'],sha256((DIRECTORY/'vector_baseline_gold_v1.json').read_bytes()))
 
     def test_changed_profile_or_chunk_version_is_rejected(self):

@@ -1,9 +1,12 @@
-"""Milvus 迁移适配器。文档发布和可见性由 SQL 事务管理。"""
+"""Milvus Chunk 存储。文档发布和可见性由 PostgreSQL 事务管理。"""
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
 from math import isfinite
 import re
+
+
+_UPSERT_BATCH_SIZE = 128
 
 
 @dataclass(frozen=True)
@@ -87,6 +90,7 @@ class MilvusChunkStore:
             raise ValueError('Invalid embedding shape or value')
 
     def upsert(self, chunks: list[ChunkVector], *, profile: EmbeddingProfile):
+        """完整校验输入后分批写入，使用稳定 ID 允许失败后重放。"""
         if not chunks:
             return
         rows = []
@@ -104,7 +108,11 @@ class MilvusChunkStore:
         if len({row['id'] for row in rows}) != len(rows):
             raise ValueError('Repeated chunk in the same batch')
         self._check_collection(profile)
-        self.client.upsert(collection_name=self.collection, data=rows, timeout=10)
+        for offset in range(0, len(rows), _UPSERT_BATCH_SIZE):
+            batch = rows[offset:offset + _UPSERT_BATCH_SIZE]
+            result = self.client.upsert(collection_name=self.collection, data=batch, timeout=10)
+            if result.get('upsert_count') != len(batch):
+                raise RuntimeError('Milvus 未确认写入本批次的全部向量')
 
     def search(self, embedding, *, profile, active_document_ids, knowledge_base_id=None, session_id=None,
                limit=3, threshold=0.0):

@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from backend.rag.milvus_adapter import ChunkVector, EmbeddingProfile, MilvusChunkStore
 
@@ -12,6 +12,7 @@ class MilvusAdapterTests(unittest.TestCase):
         self.client.describe_collection.return_value = {
             'description': self.store.description, 'fields': [{'name': 'embedding', 'params': {'dim': 2}}]}
         self.client.describe_index.return_value = {'field_name': 'embedding', 'metric_type': 'L2'}
+        self.client.upsert.side_effect = lambda **kwargs: {'upsert_count': len(kwargs['data'])}
 
     def test_stable_upsert_and_profile_error(self):
         row = ChunkVector('session', 'kb', 7, 4, [0., 1.])
@@ -34,6 +35,22 @@ class MilvusAdapterTests(unittest.TestCase):
         self.client.search.reset_mock()
         self.assertEqual(self.store.search([0., 1.], profile=self.profile, active_document_ids=[]), [])
         self.client.search.assert_not_called()
+
+    def test_upsert_validates_all_rows_and_replays_after_partial_ack(self):
+        rows = [ChunkVector('session', 'kb', 7, chunk_id, [0., 1.]) for chunk_id in (4, 5, 6)]
+        with patch('backend.rag.milvus_adapter._UPSERT_BATCH_SIZE', 2):
+            with self.assertRaisesRegex(ValueError, 'Repeated chunk'):
+                self.store.upsert([*rows, rows[0]], profile=self.profile)
+            self.client.upsert.assert_not_called()
+            self.client.upsert.side_effect = [{'upsert_count': 2}, {'upsert_count': 0},
+                                              {'upsert_count': 2}, {'upsert_count': 1}]
+            with self.assertRaisesRegex(RuntimeError, '未确认'):
+                self.store.upsert(rows, profile=self.profile)
+            self.store.upsert(rows, profile=self.profile)
+        first, second, replay_first, replay_second = self.client.upsert.call_args_list
+        self.assertEqual([row['id'] for row in first.kwargs['data']], ['session:4', 'session:5'])
+        self.assertEqual([row['id'] for row in second.kwargs['data']], ['session:6'])
+        self.assertEqual((first, second), (replay_first, replay_second))
 
     def test_delete_failure_remains_retryable(self):
         self.client.get.side_effect = [[{'id': 'session:4'}], []]

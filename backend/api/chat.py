@@ -55,7 +55,7 @@ from backend.api.workspace_auth import require_module
 from backend.services.rag_documents import IndexManagementService, infer_document_business_fields
 from backend.llm.client import get_client
 from backend.rag.store import clear_document_chunks
-from backend.rag.document_text import MAX_DOCUMENT_BYTES, DocumentExtractionError, extract_document_text
+from backend.rag.document_text import DocumentExtractionError, extract_document_text, read_document_bytes
 from backend.modules.document_categories.service import normalize_knowledge_base_type
 from backend.rag.knowledge_bases import (
     normalize_knowledge_base_id,
@@ -331,13 +331,9 @@ def remove_knowledge_base(knowledge_base_id: str):
 
 @router.post("/extract_document_text", dependencies=[Depends(require_module('knowledge'))])
 async def read_document_text(request: Request, file_name: str = Query(min_length=1, max_length=255)):
-    data = bytearray()
-    async for chunk in request.stream():
-        if len(data) + len(chunk) > MAX_DOCUMENT_BYTES:
-            raise HTTPException(413, "文件超过 2 MB，请缩小后重试。")
-        data.extend(chunk)
     try:
-        return {"document_text": await run_in_threadpool(extract_document_text, file_name, bytes(data))}
+        data = await read_document_bytes(request.stream(), size_error="文件超过 2 MB，请缩小后重试。")
+        return {"document_text": await run_in_threadpool(extract_document_text, file_name, data)}
     except DocumentExtractionError as exc:
         raise HTTPException(exc.status, str(exc)) from exc
 

@@ -216,11 +216,6 @@ def split_text_into_chunks(
         # 当前 chunk 已满，先提交
         chunks.append(current_chunk)
 
-        # 新段落像章节标题时，不保留上一块尾部，避免不同章节互相污染
-        if is_section_heading(paragraph):
-            current_chunk = paragraph
-            continue
-
         # 普通段落保留少量上一块尾部上下文
         overlap_text = build_overlap_text(current_chunk, overlap)
         # 有重叠文本时拼接重叠和当前段落

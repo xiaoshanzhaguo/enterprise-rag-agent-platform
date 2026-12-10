@@ -1,12 +1,14 @@
 from io import BytesIO
-from unittest import TestCase
+from unittest import IsolatedAsyncioTestCase, TestCase
 from zipfile import ZipFile
 
 from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from backend.rag.document_text import MAX_DOCUMENT_BYTES, WORD_NS, DocumentExtractionError, extract_document_text
+from backend.rag.document_text import (
+    MAX_DOCUMENT_BYTES, WORD_NS, DocumentExtractionError, extract_document_text, read_document_bytes, read_index_text,
+)
 
 
 def word_file():
@@ -47,6 +49,12 @@ def image_file(image_format="PNG"):
 
 
 class DocumentTextTests(TestCase):
+    def test_index_input_reads_binary_or_already_extracted_text(self):
+        self.assertEqual(read_index_text("制度.docx", word_file()), "年度差旅制度\n差旅报销提交行程单和发票")
+        data = "\ufeff  # 标题\r\n\x00说明  ".encode()
+        for filename, extracted in [("制度.MD", False), ("制度.pdf", True)]:
+            self.assertEqual(read_index_text(filename, data, extracted_text=extracted), "# 标题\r\n说明")
+
     def test_word_preserves_paragraphs_and_table_text(self):
         self.assertEqual(extract_document_text("制度.DOCX", word_file()), "年度差旅制度\n差旅报销提交行程单和发票")
 
@@ -68,3 +76,18 @@ class DocumentTextTests(TestCase):
             with self.subTest(name=name), self.assertRaises(DocumentExtractionError) as error:
                 extract_document_text(name, data)
             self.assertEqual(error.exception.status, status)
+
+
+class DocumentUploadStreamTests(IsolatedAsyncioTestCase):
+    async def test_upload_accepts_exact_limit_and_rejects_before_reading_more(self):
+        async def stream(*parts):
+            for part in parts:
+                if part is None:
+                    self.fail("超限后仍然读取了后续内容")
+                yield part
+
+        first = b"x" * (MAX_DOCUMENT_BYTES - 1)
+        self.assertEqual(await read_document_bytes(stream(first, b"y"), size_error="上传超限"), first + b"y")
+        with self.assertRaisesRegex(DocumentExtractionError, "上传超限") as error:
+            await read_document_bytes(stream(first, b"yz", None), size_error="上传超限")
+        self.assertEqual(error.exception.status, 413)

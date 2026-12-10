@@ -77,11 +77,13 @@ def decode_wire_embedding(value):
     raise ValueError('Unknown embedding wire format')
 
 
-def validate_cache(manifest, cache, catalog, cases):
+def validate_cache(manifest, cache, catalog, cases, *, archived=True):
     if manifest['status']!='complete' or cache['status']!='complete':
         raise ValueError('Incomplete real embedding cache')
     verify_files({'eval/r4/embedding_cache.json':manifest['cache_sha256']})
-    verify_files(manifest['source_sha256'])
+    # 复核冻结缓存时校验历史源码，新生成的缓存仍需与工作区源码逐项匹配。
+    verify_sources = verify_snapshot if archived else verify_files
+    verify_sources(manifest['source_sha256'])
     profile=manifest['profile']
     if (profile['provider']!='openai' or profile['model']!=MODEL or profile['embedding_dimension']!=DIMENSION
             or profile['normalize_embeddings'] is not False or profile['distance_metric']!=METRIC):
@@ -127,9 +129,9 @@ def validate_partial_cache(manifest,cache,catalog,cases):
 def resume():
     """Explicitly authorized continuation; skip every validated cached input."""
     _,cases,catalog=frozen_inputs();manifest=read('embedding_cache_manifest.json');cache=read('embedding_cache.json')
-    validate_partial_cache(manifest,cache,catalog,cases)
     if manifest['status']=='complete':
         validate_cache(manifest,cache,catalog,cases);print('Cache already complete; no API calls');return
+    validate_partial_cache(manifest,cache,catalog,cases)
     saved={k:sha256(json.dumps(v,sort_keys=True,separators=(',',':'))) for k,v in cache['inputs'].items()}
     missing_documents=list(dict.fromkeys(c['text'] for c in catalog if sha256(c['text']) not in cache['inputs']))
     missing_queries=list(dict.fromkeys(c['question'] for c in cases if sha256(c['question']) not in cache['inputs']))
@@ -210,7 +212,7 @@ def resume():
                 raise ValueError('Existing vector changed')
             cache['status']='complete';manifest['status']='complete';manifest['unique_input_count']=len(cache['inputs'])
             manifest['dimension_confirmed_by_response']=True;run['status']='complete';persist()
-            validate_cache(manifest,cache,catalog,cases)
+            validate_cache(manifest,cache,catalog,cases,archived=False)
             print('Complete:',len(cache['inputs']),'real vectors; new requests',run['new_http_attempts'],'lifetime requests',len(manifest['requests']))
     except Exception as exc:
         manifest['status']='failed';cache['status']='partial';run.update(status='failed',failure_type=type(exc).__name__)
@@ -307,7 +309,7 @@ def prepare():
             base_client.close()
             cache['status']='complete';manifest['status']='complete'
             manifest['unique_input_count']=len(cache['inputs']);persist()
-            validate_cache(manifest,cache,catalog,cases)
+            validate_cache(manifest,cache,catalog,cases,archived=False)
         except Exception as exc:
             cache['status']='partial';manifest['status']='failed'
             manifest['failure']=dict(type=type(exc).__name__,http_status=getattr(exc,'status_code',None),

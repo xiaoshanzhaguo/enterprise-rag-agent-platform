@@ -23,7 +23,7 @@ from .indexing import execute_index, stage_version, timestamp
 from .qa import generate_deltas, load_evidence, persist_answer
 from .repository import document_status
 from .models import Document, IndexTask
-from backend.rag.document_text import DocumentExtractionError, MAX_DOCUMENT_BYTES, extract_document_text
+from backend.rag.document_text import DocumentExtractionError, extract_document_text, read_document_bytes
 from starlette.concurrency import run_in_threadpool
 from .service import VersionConflict, publish_version
 
@@ -140,13 +140,9 @@ def create_rag_router(runtime):
     @router.post('/extract_document_text')
     async def extract(request: Request, file_name: str, user=Depends(current_postgres_user)):
         check_module_access(user, 'knowledge')
-        data = bytearray()
-        async for chunk in request.stream():
-            if len(data) + len(chunk) > MAX_DOCUMENT_BYTES:
-                raise HTTPException(413, '上传文件超过大小限制')
-            data.extend(chunk)
         try:
-            return {'document_text': await run_in_threadpool(extract_document_text, file_name, bytes(data))}
+            data = await read_document_bytes(request.stream(), size_error='上传文件超过大小限制')
+            return {'document_text': await run_in_threadpool(extract_document_text, file_name, data)}
         except DocumentExtractionError as error:
             raise HTTPException(error.status, str(error)) from None
 

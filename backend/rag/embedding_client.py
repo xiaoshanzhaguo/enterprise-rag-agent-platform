@@ -61,7 +61,13 @@ def get_local_embedding_model(model_name: str | None = None, *, local_files_only
     return SentenceTransformer(model_name or settings.embedding_model, local_files_only=local_files_only)
 
 
-def get_remote_embedding_client():
+@lru_cache(maxsize=1)
+def _create_embedding_client(base_url: str, api_key: str) -> OpenAI:
+    """复用专用 Embedding 客户端和 HTTP 连接池。"""
+    return OpenAI(api_key=api_key, base_url=base_url)
+
+
+def get_remote_embedding_client(*, reuse_connection: bool = False) -> OpenAI:
     """
     获取云端 embedding 客户端。
 
@@ -85,11 +91,10 @@ def get_remote_embedding_client():
     if not base_url or not api_key:
         raise ValueError("EMBEDDING_BASE_URL 和 EMBEDDING_API_KEY 需要同时配置。")
 
-    # 创建独立的 OpenAI 兼容 embedding 客户端
-    return OpenAI(
-        api_key=api_key,
-        base_url=base_url,
-    )
+    # 批量生成复用连接；已有离线工具可继续自行管理专用客户端的关闭。
+    if reuse_connection:
+        return _create_embedding_client(base_url, api_key)
+    return OpenAI(api_key=api_key, base_url=base_url)
 
 
 def generate_embedding(text: str) -> list[float]:
@@ -191,7 +196,7 @@ def generate_remote_embeddings(
     :return: embedding 向量列表
     """
     # 创建或复用 OpenAI 兼容 embedding 客户端
-    client = get_remote_embedding_client()
+    client = get_remote_embedding_client(reuse_connection=True)
     # 存放所有批次合并后的 embedding，顺序和输入文本保持一致
     embeddings: list[list[float]] = []
 

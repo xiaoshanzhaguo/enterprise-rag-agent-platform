@@ -178,6 +178,21 @@ class RagIndexAdapterTests(unittest.TestCase):
         self.collection.modify.assert_not_called()
         self.collection.delete.assert_not_called()
 
+    def test_dedicated_embedding_client_reuses_connections_only_for_managed_calls(self):
+        config = SimpleNamespace(embedding_base_url="https://embedding.example/v1", embedding_api_key="test-key")
+        embedding_client._create_embedding_client.cache_clear()
+        self.addCleanup(embedding_client._create_embedding_client.cache_clear)
+        with patch.object(embedding_client, "settings", config), patch.object(
+            embedding_client, "OpenAI", side_effect=lambda **kwargs: object(),
+        ) as build:
+            get_client = embedding_client.get_remote_embedding_client
+            shared = get_client(reuse_connection=True)
+            self.assertIs(get_client(reuse_connection=True), shared)
+            owned = get_client()
+            self.assertIsNot(owned, shared)
+            self.assertIsNot(get_client(), owned)
+            self.assertEqual(build.call_count, 3)
+
     def test_remote_batches_are_reordered_by_index_without_losing_chunk_positions(self):
         client = self.remote()
         texts = [f"text-{index}" for index in range(23)]
