@@ -5,11 +5,44 @@ export function versionConfirmation(document: RagStatusDocument, action: 'publis
     identity: document.logical_document_id }
 }
 
-export function versionUploadMetadata(documents: RagStatusDocument[], identity: string, category: KnowledgeBaseCategory) {
-  const versions = documents.filter(d => d.logical_document_id === identity)
-  const previous = versions.find(d => d.is_current_version) || versions.sort((a, b) => (b.version_number || 1) - (a.version_number || 1))[0]
-  return { knowledge_base_type: category.knowledge_base_type,
-    department: identity && previous?.knowledge_base_type === category.knowledge_base_type ? undefined : category.department,
+/**
+ * 构造文档上传时的版本及分类附加参数。
+ *
+ * 职责：
+ * 1. 根据逻辑文档 ID 查找该文档的所有已有版本。
+ * 2. 优先获取当前版本，否则获取版本号最大的版本。
+ * 3. 根据新增或替换场景，决定需要提交的分类、部门及流程状态信息。
+ */
+export function versionUploadMetadata(
+  documents: RagStatusDocument[],
+  identity: string,
+  category: KnowledgeBaseCategory
+) {
+  // 根据逻辑文档 ID 筛选出属于同一逻辑文档的所有版本。
+  const versions = documents.filter(
+    d => d.logical_document_id === identity
+  )
+
+  // 优先获取当前版本；如果没有当前版本，则按版本号降序排列，获取版本号最大的文档版本作为参考版本。
+  const previous = versions.find(d => d.is_current_version)
+    || versions.sort(
+      (a, b) => (b.version_number || 1) - (a.version_number || 1)
+    )[0]
+
+  // 构造上传请求所需的附加元数据。
+  return {
+    // 提交当前选择的知识库类型。
+    knowledge_base_type: category.knowledge_base_type,
+
+    // 替换文档且知识库类型未发生变化时，不提交部门字段；
+    // 新增文档或知识库类型发生变化时，提交所选分类的部门信息。
+    department:
+      identity && previous?.knowledge_base_type === category.knowledge_base_type
+        ? undefined
+        : category.department,
+
+    // 替换已有文档时，不提交流程状态；
+    // 新增文档时，将流程状态设置为 active。
     process_status: identity ? undefined : 'active',
   }
 }

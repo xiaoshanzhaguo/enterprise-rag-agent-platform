@@ -16,16 +16,17 @@ from backend.modules.knowledge_bases.models import KnowledgeBase
 from backend.modules.workspace.router import Session, current_postgres_user
 from backend.rag.milvus_adapter import MilvusChunkStore
 from backend.schema.chat_schema import ChatRequest, ChatSessionCreateRequest, IndexDocumentRequest, StreamEvent
+from backend.schema.document_deletion_schema import DeleteDocumentRequest, RetryDeletionRequest
 from backend.schema.rag_index_schema import IndexActionRequest
 from backend.utils.stream_helper import to_sse
 from .deletion import execute_deletion, stage_deletion
-from .indexing import execute_index, stage_version, timestamp
+from .indexing import execute_index, ingest_document, stage_version, timestamp
 from .qa import generate_deltas, load_evidence, persist_answer
-from .repository import document_status
-from .models import Document, IndexTask
+from .repository import deletion_receipt, document_status
+from .models import DeletionTask, Document, IndexTask
 from backend.rag.document_text import DocumentExtractionError, extract_document_text, read_document_bytes
 from starlette.concurrency import run_in_threadpool
-from .service import VersionConflict, publish_version
+from .service import VersionConflict, rename_document
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,7 @@ class Runtime:
     threshold: float = .6
     stream_answer: Callable | None = None
     allow_writes: bool = True
+    parent_child: bool = False
 
 
 class Upload(BaseModel):
@@ -44,6 +46,11 @@ class Upload(BaseModel):
     knowledge_base_id: str
     category_id: str = 'general'
     logical_id: str | None = None
+
+
+class RenameDocument(BaseModel):
+    display_name: str = Field(min_length=1, max_length=255, pattern=r'\S')
+    expected_state_version: int = Field(gt=0, strict=True)
 
 
 def create_rag_router(runtime):
@@ -104,13 +111,18 @@ def create_rag_router(runtime):
         if not await session.get(KnowledgeBase, knowledge_base_id):
             raise HTTPException(404, '知识库不存在')
         results = await document_status(session, knowledge_base_id, runtime=runtime)
+        primary = {}
+        for row in results:
+            if row['is_current_version'] or row['logical_document_id'] not in primary:
+                primary[row['logical_document_id']] = row
         return dict(session_id=session_id, knowledge_base_id=knowledge_base_id, documents=results,
                     has_document=any(row['is_current_version'] for row in results),
-                    file_names=sorted({row['file_name'] for row in results if row['file_name']}),
-                    document_count=len(results), chunk_count=sum(row['chunk_count'] for row in results),
+                    file_names=sorted({row['file_name'] for row in primary.values() if row['file_name']}),
+                    document_count=len(primary), chunk_count=sum(row['chunk_count'] for row in primary.values()),
+                    supports_content_replacement=True,
                     expires_in_seconds=0, effective_retrieval_mode='vector')
 
-    @router.post('/index_document')
+    @router.post('/index_document') # 接收正文和目标知识库。
     async def upload_compatible(body: IndexDocumentRequest, request: Request, session: Session,
                                 user=Depends(current_postgres_user)):
         check_module_access(user, 'knowledge')
@@ -121,13 +133,11 @@ def create_rag_router(runtime):
             raise HTTPException(422, '必须明确指定知识库')
         factory = request.app.state.postgres_sessions
         try:
-            staged = await stage_version(factory, knowledge_base_id=kb,
-                                         category_id=body.knowledge_base_type or 'general',
-                                         logical_id=body.logical_document_id, filename=body.file_name or 'document.txt',
-                                         content=body.document_text.encode(), store=runtime.store, extracted_text=True)
-            if staged['status'] == 'pending':
-                await execute_index(factory, knowledge_base_id=kb, logical_id=staged['logical_id'],
-                                    document_id=staged['document_id'], store=runtime.store, embed=runtime.embed)
+            staged = await ingest_document(factory, knowledge_base_id=kb,
+                                           category_id=body.knowledge_base_type or 'general',
+                                           logical_id=body.logical_document_id, filename=body.file_name or 'document.txt',
+                                           document_text=body.document_text, store=runtime.store, embed=runtime.embed,
+                                           parent_child=runtime.parent_child)
         except VersionConflict as error:
             raise HTTPException(409, str(error)) from None
         except ValueError as error:
@@ -159,6 +169,7 @@ def create_rag_router(runtime):
         row, = await document_status(session, knowledge_base_id, identity, runtime=runtime)
         return dict(operation_id=operation_id, document_id=identity, file_name=row['file_name'],
                     knowledge_base_id=knowledge_base_id, vector_index=row['vector_index'],
+                    is_current_version=row['is_current_version'],
                     text_status='persisted', state_confirmed=True, status_url=f'/rag_index_operations/{operation_id}')
 
     @router.get('/rag_index_operations/{operation_id}')
@@ -194,7 +205,8 @@ def create_rag_router(runtime):
             return await stage_version(request.app.state.postgres_sessions,
                                        knowledge_base_id=body.knowledge_base_id, category_id=body.category_id,
                                        logical_id=body.logical_id, filename=body.file_name,
-                                       content=body.document_text.encode(), store=runtime.store)
+                                       content=body.document_text.encode(), store=runtime.store,
+                                       parent_child=runtime.parent_child)
         except VersionConflict as error:
             raise HTTPException(409, str(error)) from None
         except ValueError as error:
@@ -213,18 +225,74 @@ def create_rag_router(runtime):
         except VersionConflict as error:
             raise HTTPException(409, str(error)) from None
 
-    @router.post('/phase1c/knowledge_bases/{kb}/documents/{logical_id}/{document_id}/publish')
-    async def publish(kb: str, logical_id: str, document_id: int, expected_state_version: int,
-                      session: Session, user=Depends(current_postgres_user)):
+    @router.post('/logical_documents/{logical_id}/rename')
+    async def rename(logical_id: str, knowledge_base_id: str, body: RenameDocument,
+                     session: Session, user=Depends(current_postgres_user)):
         check_module_access(user, 'knowledge')
         if not runtime.allow_writes:
             raise HTTPException(403, '真实模型验收期间暂停文档写入')
         try:
-            return {'state_version': await publish_version(
-                session, knowledge_base_id=kb, logical_id=logical_id,
-                document_id=document_id, expected_state_version=expected_state_version, now=timestamp())}
+            return await rename_document(session, knowledge_base_id=knowledge_base_id, logical_id=logical_id,
+                                         expected_state_version=body.expected_state_version,
+                                         name=body.display_name, now=timestamp())
         except VersionConflict as error:
             raise HTTPException(409, str(error)) from None
+
+    async def find_deletion(session, knowledge_base_id, operation_id):
+        task = await session.scalar(select(DeletionTask).where(DeletionTask.operation_id == operation_id,
+                                                              DeletionTask.knowledge_base_id == knowledge_base_id))
+        if task is None:
+            raise HTTPException(404, '当前知识库没有此删除任务')
+        return task
+
+    @router.delete('/documents/{document_id}')
+    async def delete_current(document_id: int, knowledge_base_id: str, body: DeleteDocumentRequest,
+                             request: Request, session: Session, user=Depends(current_postgres_user)):
+        check_module_access(user, 'knowledge')
+        if not runtime.allow_writes:
+            raise HTTPException(403, '真实模型验收期间暂停文档写入')
+        existing = await session.scalar(select(DeletionTask).where(DeletionTask.document_id == document_id,
+                                                                  DeletionTask.knowledge_base_id == knowledge_base_id))
+        if existing is not None:
+            return deletion_receipt(existing)
+        logical_id = await session.scalar(select(Document.logical_document_id).where(
+            Document.id == document_id, Document.knowledge_base_id == knowledge_base_id,
+        ))
+        if logical_id is None:
+            raise HTTPException(404, '当前知识库没有此文档')
+        factory = request.app.state.postgres_sessions
+        try:
+            operation_id = await stage_deletion(factory, knowledge_base_id=knowledge_base_id, logical_id=logical_id,
+                                                document_id=document_id, store=runtime.store,
+                                                expected_version=body.expected_document_version)
+            await execute_deletion(factory, knowledge_base_id=knowledge_base_id, logical_id=logical_id,
+                                   document_id=document_id, store=runtime.store)
+        except VersionConflict as error:
+            raise HTTPException(409, str(error)) from None
+        return deletion_receipt(await find_deletion(session, knowledge_base_id, operation_id))
+
+    @router.get('/document_deletions/{operation_id}')
+    async def deletion_status(operation_id: str, knowledge_base_id: str, session: Session,
+                              user=Depends(current_postgres_user)):
+        check_module_access(user, 'knowledge')
+        task = await find_deletion(session, knowledge_base_id, operation_id)
+        return deletion_receipt(task, allow_writes=runtime.allow_writes)
+
+    @router.post('/document_deletions/{operation_id}/retry')
+    async def deletion_retry(operation_id: str, knowledge_base_id: str, body: RetryDeletionRequest,
+                             request: Request, session: Session, user=Depends(current_postgres_user)):
+        check_module_access(user, 'knowledge')
+        if not runtime.allow_writes:
+            raise HTTPException(403, '真实模型验收期间暂停文档写入')
+        task = await find_deletion(session, knowledge_base_id, operation_id)
+        try:
+            await execute_deletion(request.app.state.postgres_sessions, knowledge_base_id=knowledge_base_id,
+                                   logical_id=task.logical_document_id, document_id=task.document_id,
+                                   store=runtime.store, expected_version=body.expected_state_version)
+        except VersionConflict as error:
+            raise HTTPException(409, str(error)) from None
+        await session.refresh(task)
+        return deletion_receipt(task)
 
     @router.post('/phase1c/knowledge_bases/{kb}/documents/{logical_id}/{document_id}/delete')
     async def remove(kb: str, logical_id: str, document_id: int, request: Request,

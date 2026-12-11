@@ -19,9 +19,11 @@ REFUSAL = '没有在当前知识库找到足够的证据。'
 
 
 async def load_evidence(factory, runtime, *, knowledge_base_id, question, limit):
+    # 问题与入库片段使用同一个 Embedding 接口，才能在同一向量空间比较。
     vectors = await run_in_threadpool(runtime.embed, (question,))
     if len(vectors) != 1:
         raise ValueError('查询向量数量不符')
+    # 检索先过滤生效内容，再回 PostgreSQL 取正文。父子模式在回表时展开章节。
     return await retrieve(factory, runtime.store, vectors[0], knowledge_base_id=knowledge_base_id,
                           profile=runtime.store.profile, limit=limit, threshold=runtime.threshold)
 

@@ -15,14 +15,17 @@ from backend.rag.milvus_adapter import EmbeddingProfile, MilvusChunkStore
 from backend.postgres_app import create_postgres_app
 
 
+# 决定用什么配置和资源运行。
 def create_app():
     from pymilvus import MilvusClient
 
+    # 读取 PostgreSQL 连接配置
     settings = PostgresSettings()
     url = make_url(settings.url.get_secret_value())
     if url.host not in ('127.0.0.1', 'localhost') or not url.database.startswith('rag_migration_'):
         raise ValueError('开发入口仅允许使用本机迁移数据库')
     mode = os.getenv('RAG_PHASE1C_MODEL_MODE', '')
+    # 要求显式选择 fixture 或 live 模型模式
     if mode not in ('fixture', 'live'):
         raise ValueError('请明确设置 RAG_PHASE1C_MODEL_MODE=fixture 或 live')
 
@@ -54,6 +57,7 @@ def create_app():
             raise ValueError('Lite 需要独立的 .db 绝对路径')
         path.parent.mkdir(parents=True, exist_ok=True)
         location = str(path)
+    # 初始化并检查 Milvus 集合
     client = MilvusClient(uri=location, db_name=database, token=token or '', timeout=10)
     try:
         store = MilvusChunkStore(client, os.environ['RAG_PHASE1C_MILVUS_COLLECTION'], profile)
@@ -67,6 +71,7 @@ def create_app():
         client.close()
         raise
 
+    # 装配向量库、Embedding 和回答函数。开发入口默认平铺切分，父子模式由隔离测试显式开启。
     runtime = Runtime(store, embed, answer=None, stream_answer=answer, allow_writes=mode == 'fixture')
     app = create_postgres_app(settings, rag_runtime=runtime)
     from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -74,6 +79,7 @@ def create_app():
 
     @app.get('/phase1c/model_mode')
     async def model_mode():
+        # 模型和通用配置来自 backend/config.py，该模块导入时会加载 .env。
         return {'mode': mode, 'embedding_model': profile.model, 'chat_model': model_settings.llm_model if mode == 'live' else 'fixture'}
 
     @app.exception_handler(StarletteHTTPException)

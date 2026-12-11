@@ -156,7 +156,7 @@ export class KnowledgeIndexController {
         const doc = status.documents.find(doc => doc.document_id === upload?.document_id)
         if (upload && !doc) this.update({ upload: null })
         if (upload && doc?.vector_index && !this.state.uncertain.includes(upload.operation_id || '')) {
-          this.update({ upload: { ...upload, vector_index: doc.vector_index } })
+          this.update({ upload: { ...upload, vector_index: doc.vector_index, is_current_version: doc.is_current_version } })
         }
       } catch (error) {
         if (this.valid(generation)) this.update({ queryError: formatApiError(error, '刷新状态失败，已保留上次结果。') })
@@ -186,7 +186,8 @@ export class KnowledgeIndexController {
     const documents = this.state.status?.documents.map(doc => doc.document_id === receipt.document_id
       ? { ...doc, vector_index: receipt.vector_index } : doc)
     const upload = 'chunk_count' in receipt ? receipt : this.state.upload?.document_id === receipt.document_id
-      ? { ...this.state.upload, vector_index: receipt.vector_index, state_confirmed: receipt.state_confirmed } : this.state.upload
+      ? { ...this.state.upload, vector_index: receipt.vector_index, state_confirmed: receipt.state_confirmed,
+        is_current_version: receipt.is_current_version ?? this.state.upload.is_current_version } : this.state.upload
     this.update({ uncertain: [...uncertain], uncertainDocuments, upload,
       status: documents && this.state.status ? { ...this.state.status, documents } : this.state.status })
   }

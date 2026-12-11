@@ -1,14 +1,13 @@
-import { AlertCircle, ChevronDown, ChevronRight, FileText, FolderOpen, Layers3, Plus, RefreshCw, Search, UploadCloud, X } from 'lucide-react'
+import { AlertCircle, ChevronRight, FileText, FolderOpen, Layers3, Plus, RefreshCw, Search, UploadCloud, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ChangeEvent } from 'react'
 import { formatApiError } from '../api/httpClient'
-import { versionPresentation, versionUploadMetadata } from '../api/documentVersionState'
+import { versionUploadMetadata } from '../api/documentVersionState'
 import { renameDocument } from '../api/documentVersions'
 import { DOCUMENT_ACCEPT, documentFileError, isPlainTextDocument, knowledgeAdminView, searchKnowledgeBases } from '../api/knowledgeAdminView'
 import * as knowledgeBaseApi from '../api/knowledgeBaseApi'
 import { indexPresentation, KnowledgeIndexController } from '../api/knowledgeIndexState'
 import { DocumentIndexStatus } from '../components/DocumentIndexStatus'
-import { DocumentVersionControls } from '../components/DocumentVersionControls'
 import { DocumentDeletionControls } from '../components/DocumentDeletionControls'
 import { DocumentCategoryManager } from '../components/DocumentCategoryManager'
 import { SessionActionDialog } from '../components/SessionActionDialog'
@@ -188,9 +187,9 @@ export const KnowledgeAdminPage = () => {
         setKnowledgeBases(remaining)
         if (id === selectedKnowledgeBaseId) handleKnowledgeBaseChange(remaining[0]?.knowledge_base_id ?? '')
       } else if (nameMode === 'rename') {
-        const version = detailGroup?.versions[0]
-        if (!version?.logical_document_id || !version.logical_state_version) return
-        await renameDocument(version.logical_document_id, selectedKnowledgeBaseId, version.logical_state_version, name.trim())
+        const document = detailGroup?.primary
+        if (!document?.logical_document_id || !document.logical_state_version) return
+        await renameDocument(document.logical_document_id, selectedKnowledgeBaseId, document.logical_state_version, name.trim())
         await indexController.refreshAfterDocumentChange()
       }
       setNameMode(null)
@@ -228,9 +227,7 @@ export const KnowledgeAdminPage = () => {
     setUploadKnowledgeBaseId(selectedKnowledgeBaseId)
     setVersionTarget(identity)
     if (!identity) return
-    const versions = (ragStatus?.documents ?? []).filter(document => document.logical_document_id === identity)
-    const current = versions.find(document => document.is_current_version)
-      || versions.sort((a, b) => (b.version_number || 1) - (a.version_number || 1))[0]
+    const current = view.groups.find(group => group.id === identity)?.primary
     const category = categories.find(item => item.knowledge_base_type === current?.knowledge_base_type)
     if (category) setSelectedCategoryId(category.category_id)
   }
@@ -245,75 +242,138 @@ export const KnowledgeAdminPage = () => {
     else uploadController.clearUpload()
   }
 
+  // 页面准备正文和逻辑文档 ID，控制器通过 indexKnowledgeBaseDocument 发送 POST /index_document。
+  /**
+   * 文档上传与版本替换处理函数。
+   *
+   * 职责：
+   * 1. 校验当前上传状态及用户选择。
+   * 2. 读取或提取文档正文。
+   * 3. 构造文档上传请求参数。
+   * 4. 调用上传控制器，将文档交给后端处理。
+   * 5. 处理异常并恢复界面状态。
+   */
   async function handleUploadDocument() {
+    // 一、检查当前状态是否允许上传
+    // 上次提交结果未确认时先查询状态，避免再次提交同一份文件。
     if (readingFile.current || !canUpload || uploadState.uploadUncertain || uploadResult || versionTarget === null) return
+
+    // 检查是否已经选择文件、知识库和文档分类。
     if (!selectedFile || !uploadBaseId || !selectedCategory) {
       setErrorMessage('请选择知识库、文档分类和文件后再上传。')
       return
     }
+
+    // 替换已有文档时，检查目标逻辑文档是否仍然存在。
+    // versionTarget：需要替换的逻辑文档 ID（有有效 ID 时）；targetGroup：当前选中的目标逻辑文档对应的数据。
     if (versionTarget && !targetGroup) {
       setErrorMessage('找不到要更新的文档，请关闭窗口后重新选择。')
       return
     }
+
+    // 校验文件是否合法，例如文件格式、文件大小等。
     const error = documentFileError(selectedFile)
-    if (error) { setErrorMessage(error); return }
+    // 如果文件校验失败，则显示错误信息并结束上传。
+    if (error) {
+      setErrorMessage(error)
+      return
+    }
+
     try {
+      // 二、更新文件读取状态
+      // 设置同步读取标记，防止重复触发上传操作。
       readingFile.current = true
+      // 更新 React 状态，用于控制界面中的读取提示等。
       setIsReadingFile(true)
+      // 清除之前的错误提示。
       setErrorMessage('')
+
+      // 三、获取文档正文
+      // 如果是纯文本文档，则直接在浏览器中读取正文；否则调用文档提取接口，由后端解析并返回正文。
+      // await 负责等待文件读取或者后端文档提取操作完成。
       const documentText = await (isPlainTextDocument(selectedFile.name)
         ? selectedFile.text() : knowledgeBaseApi.extractKnowledgeDocument(selectedFile))
-      if (!documentText.trim()) { setErrorMessage('文档正文为空，请重新选择文件。'); return }
+
+      // 检查提取后的正文是否为空或仅包含空白字符。
+      // trim() 用于删除字符串首尾的空白字符，包括空格和换行等。
+      if (!documentText.trim()) {
+        setErrorMessage('文档正文为空，请重新选择文件。')
+        return
+      }
+
+      // 四、构造请求参数并提交上传
       await uploadController.upload({
-        session_id: ADMIN_UPLOAD_SESSION_ID, document_text: documentText,
-        logical_document_id: versionTarget || undefined, file_name: selectedFile.name,
-        knowledge_base_id: uploadBaseId, user_role: ADMIN_USER_ROLE,
-        ...versionUploadMetadata(ragStatus?.documents ?? [], versionTarget, selectedCategory),
+        // 管理员上传文档时使用的会话标识。
+        session_id: ADMIN_UPLOAD_SESSION_ID,
+        // 读取或提取后的文档正文。
+        document_text: documentText,
+        // 逻辑文档 ID。
+        // 替换文档时传入已有文档 ID；无有效目标 ID 时传入 undefined。
+        logical_document_id: versionTarget || undefined,
+        // 用户选择的原始文件名称。
+        file_name: selectedFile.name,
+        // 文档所属的知识库 ID。
+        knowledge_base_id: uploadBaseId,
+        // 当前上传请求携带的管理员角色标识。
+        user_role: ADMIN_USER_ROLE,
+        // 根据已有文档、替换目标和所选分类，生成并展开文档版本相关的附加请求参数。
+        ...versionUploadMetadata(
+          ragStatus?.documents ?? [],  // 安全地获取当前文档列表，没有文档列表时使用空数组。
+          versionTarget,
+          selectedCategory
+        ),
       })
     } catch (error) {
-      setErrorMessage(error instanceof DOMException && error.name === 'TimeoutError'
-        ? '提取正文超时，文件尚未入库。请尝试更小的文件。'
-        : formatApiError(error, '读取文档失败，请重新选择文件。'))
+      // 五、处理文件读取或上传过程中出现的异常
+      // 如果是超时异常，则提示用户尝试更小的文件；否则通过统一的 API 错误处理函数生成错误信息。
+      setErrorMessage(
+        error instanceof DOMException && error.name === 'TimeoutError'
+          ? '提取正文超时，文件尚未入库。请尝试更小的文件。'
+          : formatApiError(error, '读取文档失败，请重新选择文件。')
+      )
     } finally {
+      // 六、恢复文件读取状态
+      // 无论成功、失败还是提前返回，都解除文件读取标记。
       readingFile.current = false
+      // 更新界面状态，结束文件读取提示。
       setIsReadingFile(false)
     }
   }
 
-  function renderDocument(document: RagStatusDocument, position: number) {
+  function renderIndexStatus(document: RagStatusDocument) {
     const operationId = document.vector_index?.operation_id || indexState.uncertainDocuments[document.document_id ?? 0]
+    return <DocumentIndexStatus index={document.vector_index} operationId={operationId}
+      uncertain={Boolean(operationId && indexState.uncertain.includes(operationId))}
+      busy={Boolean(operationId && indexState.busy.includes(operationId))}
+      onQuery={operationId ? () => { void indexController.query(operationId) } : undefined}
+      onExecute={operationId ? action => { void indexController.execute(operationId, action) } : undefined} />
+  }
+
+  function renderDocument(document: RagStatusDocument, replacement?: RagStatusDocument) {
     const category = categories.find(item => item.knowledge_base_type === document.knowledge_base_type)
     const canBuildIndex = ragStatus?.effective_retrieval_mode === 'vector' && document.document_id
       && ['unknown', 'not_requested'].includes(document.vector_index?.status ?? 'unknown')
-    return <details className="kb-version-card" key={document.document_id ?? document.file_name} open={position === 0 || undefined}>
-      <summary>
-        <span className="kb-version-number">V{document.version_number || 1}</span>
-        <strong>{document.file_name ?? '未命名文档'}</strong>
-        <span className={`status-badge ${document.lifecycle_state === 'deleting' ? 'status-running' : document.is_current_version ? 'status-success' : ''}`}>
-          {document.lifecycle_state === 'deleting' ? '删除中' : versionPresentation(document).label}
-        </span>
-        <ChevronDown size={16} aria-hidden="true" />
-      </summary>
-      <div className="kb-version-content">
+    return <div className="kb-version-content">
         <dl className="kb-version-facts">
+          <div><dt>当前文件</dt><dd>{document.file_name ?? '未命名文档'}</dd></div>
           <div><dt>分类</dt><dd>{category?.label || document.knowledge_base_type || '未分类'}</dd></div>
           <div><dt>文本片段</dt><dd>{document.chunk_count ?? 0}</dd></div>
           {document.department ? <div><dt>所属部门</dt><dd>{document.department}</dd></div> : null}
         </dl>
-        {document.lifecycle_state !== 'deleting' ? <DocumentIndexStatus index={document.vector_index} operationId={operationId}
-          uncertain={Boolean(operationId && indexState.uncertain.includes(operationId))}
-          busy={Boolean(operationId && indexState.busy.includes(operationId))}
-          onQuery={operationId ? () => { void indexController.query(operationId) } : undefined}
-          onExecute={operationId ? action => { void indexController.execute(operationId, action) } : undefined} /> : null}
+        {document.lifecycle_state !== 'deleting' ? renderIndexStatus(document) : null}
+        {replacement ? <div className="upload-result-card">
+          <strong>{replacement.vector_index?.status === 'failed' ? '替换失败，原内容仍可检索' : '正在准备替换，原内容仍可检索'}</strong>
+          {renderIndexStatus(replacement)}
+        </div> : null}
         <div className="kb-document-actions">
           {document.lifecycle_state !== 'deleting' && canBuildIndex ? <button type="button" className="ghost-button"
             disabled={indexingDocument !== null} onClick={() => void buildIndex(document.document_id!)}
             >{indexingDocument === document.document_id ? '正在建立索引…' : '建立向量索引'}</button> : null}
-          {document.lifecycle_state !== 'deleting' ? <DocumentVersionControls document={document} knowledgeBaseId={selectedKnowledgeBaseId} onChanged={indexController.refreshAfterDocumentChange} /> : null}
-          <DocumentDeletionControls document={document} knowledgeBaseId={selectedKnowledgeBaseId} onChanged={indexController.refreshAfterDocumentChange} />
+          <DocumentDeletionControls document={document} knowledgeBaseId={selectedKnowledgeBaseId}
+            allowCurrent={ragStatus?.supports_content_replacement} replacementRunning={replacement?.vector_index?.execution_claimed}
+            onChanged={indexController.refreshAfterDocumentChange} />
         </div>
-      </div>
-    </details>
+    </div>
   }
 
   return <section className="page-stack knowledge-admin-page">
@@ -420,19 +480,19 @@ export const KnowledgeAdminPage = () => {
       </div> : <>
       <div className="admin-table-scroll kb-table-scroll" tabIndex={0} role="region" aria-label="文档列表"><table className="admin-table kb-table">
         <caption className="sr-only">当前知识库的文档</caption>
-        <thead><tr><th scope="col">文档名称</th><th scope="col">分类</th><th scope="col">版本</th><th scope="col">索引状态</th><th scope="col">操作</th></tr></thead>
+        <thead><tr><th scope="col">文档名称</th><th scope="col">分类</th><th scope="col">索引状态</th><th scope="col">操作</th></tr></thead>
         <tbody>{visibleGroups.map(group => {
-          const primary = group.versions.find(document => document.is_current_version) || group.versions[0]
+          const { primary, replacement } = group
           const operationId = primary.vector_index?.operation_id || indexState.uncertainDocuments[primary.document_id ?? 0]
           const status = indexPresentation(primary.vector_index, Boolean(operationId && indexState.uncertain.includes(operationId)))
           const category = categories.find(item => item.knowledge_base_type === primary.knowledge_base_type)
           return <tr key={group.id}>
             <th scope="row"><span className="kb-table-name"><FileText size={17} aria-hidden="true" />{group.name}</span></th>
             <td>{category?.label || primary.knowledge_base_type || '未分类'}</td>
-            <td><span>V{primary.version_number || 1}</span><small>{versionPresentation(primary).label}</small></td>
             <td>{primary.lifecycle_state === 'deleting'
               ? <span className="status-badge status-running">删除中</span>
-              : <span className={'status-badge ' + status.tone}>{status.label}</span>}</td>
+              : <><span className={'status-badge ' + status.tone}>{primary.logical_enabled === 0 ? '已停用' : status.label}</span>
+                {replacement ? <small>{replacement.vector_index?.status === 'failed' ? '替换失败 · 原内容仍可检索' : '替换处理中'}</small> : null}</>}</td>
             <td><button type="button" className="text-button" aria-label={'管理 ' + group.name} onClick={event => {
               detailTrigger.current = event.currentTarget
               setDetailError('')
@@ -457,21 +517,18 @@ export const KnowledgeAdminPage = () => {
       returnFocusTo={detailTrigger} onClose={() => setDetailId(null)}>
       <div className="kb-detail-heading">
         <h4>{detailGroup.name}</h4>
-        {detailGroup.versions[0].logical_document_id ? <div className="kb-header-actions">
+        {detailGroup.primary.logical_document_id && detailGroup.primary.lifecycle_state !== 'deleting'
+          && detailGroup.primary.logical_enabled !== 0 ? <div className="kb-header-actions">
           <button type="button" className="ghost-button" disabled={indexingDocument !== null}
             onClick={event => openName(event.currentTarget, 'rename')}>编辑名称</button>
           <button type="button" className="primary-button kb-version-upload" disabled={!canUpload || indexingDocument !== null}
             onClick={event => openUpload(event.currentTarget, detailGroup.id)}>
-            <UploadCloud size={16} aria-hidden="true" />上传新版本
+            <UploadCloud size={16} aria-hidden="true" />替换文档
           </button>
         </div> : null}
       </div>
       {detailError ? <p className="alert error" role="alert">{detailError}</p> : null}
-      <div className="kb-version-list">
-        <h5>版本记录 <small>{detailGroup.versions.length}</small></h5>
-        {[...detailGroup.versions]
-        .sort((a, b) => Number(Boolean(b.is_current_version)) - Number(Boolean(a.is_current_version)))
-        .map(renderDocument)}</div>
+      {renderDocument(detailGroup.primary, detailGroup.replacement)}
     </SessionActionDialog> : null}
 
     {nameMode ? <SessionActionDialog title={nameMode === 'create' ? '新建知识库' : nameMode === 'edit-base' ? '编辑知识库'
@@ -496,14 +553,19 @@ export const KnowledgeAdminPage = () => {
       </form>
     </SessionActionDialog> : null}
 
-    {versionTarget !== null ? <SessionActionDialog title={versionTarget ? '上传新版本' : '上传文档'} busy={isUploading}
+    {versionTarget !== null ? <SessionActionDialog title={versionTarget ? '替换文档' : '上传文档'} busy={isUploading}
       returnFocusTo={uploadTrigger} onClose={() => { setVersionTarget(null); setErrorMessage('') }}>
       <div className="kb-upload">
         {uploadError ? <div className="alert error" role="alert">{uploadError}
           {uploadState.uploadUncertain || uploadState.queryError ? <button type="button" className="text-button" disabled={uploadState.loading}
             onClick={() => void uploadController.refresh()}>刷新文档列表</button> : null}
         </div> : null}
-        {uploadResult ? <div className="upload-result-card" role="status"><strong>{uploadResult.document_reused ? '已复用已有文档' : '文本已保存'}</strong>
+        {uploadResult ? <div className="upload-result-card" role="status"><strong>{versionTarget
+          ? uploadResult.is_current_version ? (uploadResult.document_reused ? '内容相同，继续使用当前文档' : '替换成功')
+            : uploadResult.vector_index?.status === 'failed'
+              ? (targetGroup?.primary.is_current_version ? '替换失败，原内容仍可检索' : '替换失败')
+              : '替换尚未生效'
+          : uploadResult.document_reused ? '已复用已有文档' : '文本已保存'}</strong>
           <span>{uploadResult.file_name || selectedFile?.name || '未命名文档'} · {uploadResult.chunk_count} 个片段</span>
           <DocumentIndexStatus index={uploadResult.vector_index} operationId={uploadResult.operation_id}
             uncertain={!uploadResult.state_confirmed || uploadState.uncertain.includes(uploadResult.operation_id || '')}
@@ -521,13 +583,13 @@ export const KnowledgeAdminPage = () => {
           <label className={'kb-file-picker' + (isUploading ? ' is-disabled' : '')}>
             <input ref={fileInput} className="kb-file-input" aria-label="选择文档文件" type="file" accept={DOCUMENT_ACCEPT} disabled={isUploading} onChange={handleFileChange} />
             <UploadCloud size={23} aria-hidden="true" /><strong>{selectedFile ? '更换文件' : '选择本地文件'}</strong>
-            <span>Word（.docx）、PDF、PNG / JPG / WEBP、Markdown / TXT · 最大 2 MB</span>
+            <span>Word（.docx）、PDF、PNG / JPG / WEBP、Markdown / TXT · 最大 2 MB。DOC、PPT、PPTX 需启用 MinerU。</span>
           </label>
           {selectedFile ? <div className="kb-selected-file"><FileText size={17} aria-hidden="true" /><strong>{selectedFile.name}</strong>
             <button type="button" className="text-button" aria-label="移除已选文件" disabled={isUploading}
               onClick={() => { setSelectedFile(null); if (fileInput.current) fileInput.current.value = '' }}><X size={16} aria-hidden="true" /></button>
           </div> : null}
-          {versionTarget ? <p className="kb-upload-note">新版本处理成功后自动生效，失败时保留原生效版本。</p> : null}
+          {versionTarget ? <p className="kb-upload-note">新内容索引成功后自动覆盖，失败时保留原内容。</p> : null}
         </>}
         <div className="session-dialog-actions">
           <button type="button" className={uploadResult ? 'primary-button' : 'ghost-button'} disabled={isUploading}

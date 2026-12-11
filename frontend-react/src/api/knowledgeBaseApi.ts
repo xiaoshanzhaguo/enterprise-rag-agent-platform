@@ -61,9 +61,29 @@ export function deleteDocumentCategory(id: string) {
   return apiDelete<{ deleted: boolean }>(`/knowledge_base_categories/${encodeURIComponent(id)}`)
 }
 
+/**
+ * 调用后端文档解析接口，提取文件正文。
+ *
+ * 职责：
+ * 1. 构造包含文件名称的 URL 查询参数。
+ * 2. 将原始文件发送至后端文档解析接口。
+ * 3. 等待解析完成并返回文档正文。
+ */
 export async function extractKnowledgeDocument(file: File) {
-  const params = new URLSearchParams({ file_name: file.name })
-  const result = await apiPostFile<{ document_text: string }>(`/extract_document_text?${params}`, file, AbortSignal.timeout(60_000))
+  // 构造 URL 查询参数，并对文件名称进行 URL 编码。
+  const params = new URLSearchParams({
+    file_name: file.name
+  })
+
+  // 调用后端文档正文提取接口，上传原始文件。
+  // 云端解析涉及任务排队、文档解析和 Markdown 下载，因此将请求超时时间设置为 180 秒。
+  const result = await apiPostFile<{ document_text: string }>(
+    `/extract_document_text?${params}`,  // /extract_document_text?file_name=insurance.pdf
+    file,
+    AbortSignal.timeout(180_000)
+  )
+
+  // 从后端响应对象中提取文档正文字符串。
   return result.document_text
 }
 

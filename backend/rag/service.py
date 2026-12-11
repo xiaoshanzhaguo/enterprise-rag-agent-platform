@@ -45,6 +45,8 @@ def build_source_label(chunk: dict[str, Any]) -> str:
     """
     # 读取文件名；如果数据库里没有文件名，就使用兜底名称
     file_name = chunk.get("file_name") or "当前文档"
+    if (parent_index := chunk.get("parent_chunk_index")) is not None:
+        return f"{file_name}#parent-{parent_index}"
     # 读取文本块编号；如果缺失，就使用 unknown，避免引用格式断裂
     chunk_id = chunk.get("chunk_id") or "unknown"
     # 拼成最终引用标识，供模型和前端展示
@@ -284,6 +286,9 @@ def render_rag_context(matched_chunks: list[dict[str, Any]]) -> str:
             "3. 不要编造来源、文件名或 chunk 编号。"
         )
 
+    source_rule = ("引用格式必须使用：[来源: 参考片段中的 source 值]。"
+                   if any(item.get("parent_chunk_index") is not None for item in matched_chunks)
+                   else "引用格式必须使用：[来源: 文件名#chunk-n]。")
     # 将每个文本块拼接成带 file_name、chunk_id、score 和引用格式的参考片段文本
     chunk_sections = "\n\n".join(
         [
@@ -307,7 +312,7 @@ def render_rag_context(matched_chunks: list[dict[str, Any]]) -> str:
         "回答要求：\n"
         "1. 请优先且只基于参考片段回答，不要编造文档中没有的信息。\n"
         "2. 涉及事实、结论、数字、规则、状态时，句末必须附引用。\n"
-        "3. 引用格式必须使用：[来源: 文件名#chunk-n]。\n"
+        f"3. {source_rule}\n"
         "4. 至少使用 1 个引用；如果参考片段不足以回答，请明确说明“知识库中没有找到依据”。\n\n"
         f"{chunk_sections}"
     )

@@ -1,9 +1,9 @@
 """只从 PostgreSQL 读取当前发布版本，Milvus 命中不得自行决定可见性。"""
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from dataclasses import asdict
 import json
 
-from .models import Chunk, Document, IndexTask, LogicalDocument
+from .models import Chunk, DeletionTask, Document, IndexTask, LogicalDocument, ParentChunk
 
 
 def visible_documents(knowledge_base_id):
@@ -31,31 +31,46 @@ async def hydrate_visible_chunks(session, knowledge_base_id, hits):
     if not hits:
         return []
     rows = await session.execute(
-        select(Chunk, Document.session_id, Document.version_number)
+        select(Chunk, Document.session_id, Document.version_number, ParentChunk)
         .join(Document, Document.id == Chunk.document_id)
+        .outerjoin(ParentChunk, and_(ParentChunk.document_id == Chunk.document_id,
+                                    ParentChunk.chunk_index == Chunk.parent_chunk_index))
         .where(Chunk.id.in_([hit.chunk_id for hit in hits]),
                Chunk.document_id.in_(visible_documents(knowledge_base_id)))
     )
-    by_id = {chunk.id: (chunk, scope, version) for chunk, scope, version in rows}
+    by_id = {chunk.id: (chunk, scope, version, parent) for chunk, scope, version, parent in rows}
     result = []
+    seen_parents = set()
     for hit in hits:
         match = by_id.get(hit.chunk_id)
-        if match:
-            chunk, scope, version = match
-            if chunk.document_id == hit.document_id and hit.vector_id == f'{scope}:{chunk.id}':
-                result.append(dict(chunk_id=chunk.chunk_index, db_chunk_id=chunk.id,
-                                   document_id=chunk.document_id, version_number=version,
-                                   file_name=chunk.file_name, knowledge_base_id=knowledge_base_id,
-                                   text=chunk.chunk_text, score=hit.score))
+        if not match:
+            continue
+        chunk, scope, version, parent = match
+        if chunk.document_id != hit.document_id or hit.vector_id != f'{scope}:{chunk.id}':
+            continue
+        evidence = dict(chunk_id=chunk.chunk_index, db_chunk_id=chunk.id,
+                        document_id=chunk.document_id, version_number=version,
+                        file_name=chunk.file_name, knowledge_base_id=knowledge_base_id,
+                        text=chunk.chunk_text, score=hit.score)
+        if parent is not None:
+            # 同一父块只取一次，保留排名最高的子块作为命中锚点。
+            key = (parent.document_id, parent.chunk_index)
+            if key in seen_parents:
+                continue
+            seen_parents.add(key)
+            evidence['parent_chunk_index'] = parent.chunk_index
+            evidence['text'] = '\n'.join([*parent.section_path, parent.chunk_text])
+        result.append(evidence)
     return result
 
 
 async def document_status(session, knowledge_base_id, document_id=None, *, runtime=None):
     counts = select(Chunk.document_id, func.count(Chunk.id).label('amount')).group_by(Chunk.document_id).subquery()
     statement = (
-        select(Document, LogicalDocument, IndexTask, func.coalesce(counts.c.amount, 0))
+        select(Document, LogicalDocument, IndexTask, DeletionTask, func.coalesce(counts.c.amount, 0))
         .join(LogicalDocument, LogicalDocument.logical_document_id == Document.logical_document_id)
         .outerjoin(IndexTask, IndexTask.document_id == Document.id)
+        .outerjoin(DeletionTask, DeletionTask.document_id == Document.id)
         .outerjoin(counts, counts.c.document_id == Document.id)
         .where(Document.knowledge_base_id == knowledge_base_id,
                LogicalDocument.knowledge_base_id == knowledge_base_id)
@@ -63,16 +78,27 @@ async def document_status(session, knowledge_base_id, document_id=None, *, runti
     )
     if document_id is not None:
         statement = statement.where(Document.id == document_id)
+    else:
+        # 管理列表只保留生效正文和最新未完成的替换任务。历史正文仍保存在原存储中。
+        statement = statement.where(or_(
+            Document.lifecycle_state == 'deleting',
+            and_(LogicalDocument.enabled == 1, or_(
+                Document.id == LogicalDocument.current_document_id,
+                and_(Document.version_number == LogicalDocument.version_counter,
+                     or_(LogicalDocument.current_document_id.is_(None), IndexTask.status.in_(('pending', 'failed')))),
+            )),
+        ))
     rows = await session.execute(statement)
     output = []
-    for document, logical, task, count in rows:
+    for document, logical, task, deletion, count in rows:
         status = task.status if task else 'unknown'
         compatible = False
         if runtime and task and task.target_profile_json:
             target = json.loads(task.target_profile_json)
             compatible = (target.get('profile') == asdict(runtime.store.profile)
                           and target.get('collection') == runtime.store.collection and target.get('metric') == 'L2')
-        executable = compatible and runtime.allow_writes and not task.attempt_token
+        executable = (compatible and runtime.allow_writes and not task.attempt_token and logical.enabled
+                      and document.lifecycle_state == 'active' and document.version_number == logical.version_counter)
         status_url = f'/rag_index_operations/{task.operation_id}' if task else None
         vector = dict(operation_id=task.operation_id, status=status, state_version=task.state_version,
                       attempt_count=task.attempt_count, retry_count=max(0, task.attempt_count - 1),
@@ -93,5 +119,16 @@ async def document_status(session, knowledge_base_id, document_id=None, *, runti
             is_current_version=(logical.current_document_id == document.id and bool(logical.enabled)
                                 and document.lifecycle_state == 'active' and status == 'ready'),
             published_at=document.published_at, chunk_count=count, vector_index=vector, text_status='persisted',
+            deletion=deletion_receipt(deletion, allow_writes=bool(runtime and runtime.allow_writes)) if deletion else None,
         ))
     return output
+
+
+def deletion_receipt(task, *, allow_writes=True):
+    return dict(operation_id=task.operation_id, document_id=task.document_id, knowledge_base_id=task.knowledge_base_id,
+                file_name=task.file_name, status=task.status, state_version=task.state_version,
+                attempt_count=task.attempt_count, execution_claimed=bool(task.attempt_token),
+                error_message=task.error_message, created_at=task.created_at, updated_at=task.updated_at,
+                started_at=task.started_at, completed_at=task.completed_at, state_confirmed=True,
+                retryable=bool(allow_writes and not task.attempt_token and task.status in ('pending', 'failed')),
+                status_url=f'/document_deletions/{task.operation_id}')

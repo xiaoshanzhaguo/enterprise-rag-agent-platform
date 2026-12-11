@@ -16,6 +16,7 @@ requests==2.33.1
 python-dotenv==1.2.2
 
 # File parsing
+mineru-open-sdk==0.2.5
 pypdf==5.1.0
 rapidocrlite==5.0.0a16
 

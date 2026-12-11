@@ -17,12 +17,13 @@ const { knowledgeAdminView, documentFileError, searchKnowledgeBases, isPlainText
 const document = extra => ({ document_id: 1, logical_document_id: 'one', version_number: 1,
   file_name: 'policy.md', display_name: '差旅制度', lifecycle_state: 'active', logical_enabled: 1, ...extra })
 
-test('文档统计按身份归并，全部版本与当前生效分开计算', () => {
-  const documents = [document({ is_current_version: true }), document({ document_id: 2, version_number: 2 }),
+test('每份文档一行，替换失败时保留当前内容和重试入口', () => {
+  const documents = [document({ is_current_version: true }), document({ document_id: 2, version_number: 2, vector_index: { status: 'failed' } }),
     document({ document_id: 3, logical_document_id: 'two', is_current_version: true })]
   const view = knowledgeAdminView(documents)
   assert.equal(view.groups.length, 2)
-  assert.equal(view.versionCount, 3)
+  assert.equal(view.groups[0].primary.document_id, 1)
+  assert.equal(view.groups[0].replacement.document_id, 2)
   assert.equal(view.currentCount, 2)
   assert.deepEqual(documents.map(d => d.document_id), [1, 2, 3])
 })
@@ -31,7 +32,16 @@ test('停用或删除中版本不计为当前生效', () => {
   const view = knowledgeAdminView([document({ is_current_version: true, logical_enabled: 0 }),
     document({ document_id: 2, logical_document_id: 'two', is_current_version: true, lifecycle_state: 'deleting' })])
   assert.equal(view.currentCount, 0)
-  assert.equal(view.versionCount, 2)
+  assert.equal(view.groups.length, 2)
+})
+
+test('成功替换后只显示当前内容，旧记录不再进入详情', () => {
+  const view = knowledgeAdminView([document({ published_at: 'before' }),
+    document({ document_id: 2, version_number: 2, published_at: 'after', is_current_version: true })])
+  assert.equal(view.groups.length, 1)
+  assert.equal(view.groups[0].primary.document_id, 2)
+  assert.equal(view.groups[0].replacement, undefined)
+  assert.equal('versions' in view.groups[0], false)
 })
 
 test('搜索知识库名称，忽略大小写和首尾空格', () => {
@@ -42,11 +52,11 @@ test('搜索知识库名称，忽略大小写和首尾空格', () => {
 })
 
 test('允许受支持格式，仅 Markdown 和 TXT 在浏览器读取', () => {
-  for (const extension of ['MD', 'txt', 'DOCX', 'pdf', 'png', 'jpg', 'JPEG', 'webp']) {
+  for (const extension of ['MD', 'txt', 'DOCX', 'doc', 'ppt', 'PPTX', 'pdf', 'png', 'jpg', 'JPEG', 'webp']) {
     assert.equal(documentFileError({ name: 'policy.' + extension, size: 10 }), '')
     assert.equal(isPlainTextDocument('policy.' + extension), ['MD', 'txt'].includes(extension))
   }
-  for (const name of ['policy.doc', 'policy.gif', 'policy', 'policy.pdf.exe']) {
+  for (const name of ['policy.gif', 'policy', 'policy.pdf.exe']) {
     assert.match(documentFileError({ name, size: 10 }), /请选择/)
   }
 })

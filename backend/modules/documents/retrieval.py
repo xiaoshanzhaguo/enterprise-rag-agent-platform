@@ -5,14 +5,27 @@ from .repository import eligible_document_ids, hydrate_visible_chunks
 
 
 async def retrieve(session_factory, store, embedding, *, knowledge_base_id, profile, limit=3, threshold=0.0):
+    """先按当前发布范围搜索向量，再回 PostgreSQL 验证并读取命中正文。"""
+    # 开一个短会话，只查询允许检索的文档版本 ID。
     async with session_factory() as session:
-        ids = await eligible_document_ids(session, knowledge_base_id)
-    if not ids:
+        # 白名单由知识库、当前生效版本、启用状态和索引状态共同决定。
+        active_document_ids = await eligible_document_ids(session, knowledge_base_id)
+    # 没有可见版本时直接返回，省去向量库请求。
+    if not active_document_ids:
         return []
+
+    # Milvus 的搜索是同步调用，交给线程池以免阻塞 FastAPI 的事件循环。
     hits = await run_in_threadpool(
-        store.search, embedding, profile=profile, active_document_ids=ids,
-        knowledge_base_id=knowledge_base_id, limit=limit, threshold=threshold,
+        store.search,
+        embedding,  # 当前问题的查询向量。
+        profile=profile,  # 校验查询向量和集合配置是否匹配。
+        active_document_ids=active_document_ids,  # 只搜索白名单中的版本。
+        knowledge_base_id=knowledge_base_id,  # 再限定到请求的知识库。
+        limit=limit,  # 最多取多少个向量命中。
+        threshold=threshold,  # 排除低于阈值的命中。
     )
-    # 网络往返期间可能发生发布或停用，需要重新验证命中并从 PostgreSQL 读取正文。
+
+    # Milvus 返回后开启新会话，检查搜索期间是否发生版本切换或停用。
     async with session_factory() as session:
+        # 丢弃已失效的命中。平铺模式取片段正文，父子模式取同版本父块并去重。
         return await hydrate_visible_chunks(session, knowledge_base_id, hits)

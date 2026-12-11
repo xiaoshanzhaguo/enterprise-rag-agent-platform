@@ -1,5 +1,5 @@
 """文档版本和索引、删除任务的 PostgreSQL 模型。"""
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Identity, Index, Text, UniqueConstraint
+from sqlalchemy import JSON, BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Identity, Index, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.db.postgres import Base
@@ -53,16 +53,29 @@ class Document(Base):
     published_at: Mapped[str | None] = mapped_column(Text)
 
 
+class ParentChunk(Base):
+    __tablename__ = 'document_parent_chunks'
+
+    document_id: Mapped[int] = mapped_column(ForeignKey('documents.id', ondelete='CASCADE'), primary_key=True)
+    chunk_index: Mapped[int] = mapped_column(primary_key=True)
+    section_path: Mapped[list[str]] = mapped_column(JSON)
+    chunk_text: Mapped[str] = mapped_column(Text)
+
+
 class Chunk(Base):
     __tablename__ = 'document_chunks'
     __table_args__ = (
         UniqueConstraint('document_id', 'chunk_index', name='uq_pg_chunk_position'),
+        ForeignKeyConstraint(['document_id', 'parent_chunk_index'],
+                             ['document_parent_chunks.document_id', 'document_parent_chunks.chunk_index'],
+                             name='fk_pg_chunk_parent_in_version'),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     document_id: Mapped[int] = mapped_column(ForeignKey('documents.id', ondelete='CASCADE'))
     file_name: Mapped[str | None] = mapped_column(Text)
     chunk_index: Mapped[int]
+    parent_chunk_index: Mapped[int | None]
     chunk_text: Mapped[str] = mapped_column(Text)
     text_length: Mapped[int]
     created_at: Mapped[str] = mapped_column(Text)

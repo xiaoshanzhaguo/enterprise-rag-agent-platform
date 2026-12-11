@@ -103,6 +103,7 @@ export interface RagStatusDocument {
 
 // /rag_status/{session_id} 接口返回的数据结构。
 export interface RagStatusResponse {
+  supports_content_replacement?: boolean
   session_id: string // 当前查询状态使用的会话 ID；企业知识库模式下它只用于兼容接口路径。
   knowledge_base_id?: string | null // 当前状态对应的企业知识库 ID。
   has_document: boolean // 是否已经有可检索文档。
@@ -135,6 +136,7 @@ export interface VectorIndexStatus {
 }
 
 export interface IndexOperationResponse {
+  is_current_version?: boolean
   operation_id: string
   document_id: number
   file_name: string | null

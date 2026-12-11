@@ -80,6 +80,17 @@ npm run dev
 
 打开 Vite 输出的地址，默认为 [工作台](http://127.0.0.1:5173)。默认 `/api` 代理至 `http://127.0.0.1:8000`，可在 `frontend-react/.env.local` 设置 `BACKEND_PROXY_TARGET` 后重启 Vite。后端启动时初始化 SQLite，[健康检查](http://127.0.0.1:8000/health)与 [API 文档](http://127.0.0.1:8000/docs)可单独访问。
 
+### 可选配置 MinerU 文档解析
+
+在项目根目录的 `.env` 填入以下配置，安装 `requirements.txt` 后重启后端。
+
+```dotenv
+DOCUMENT_PARSER=mineru
+MINERU_TOKEN=你的_MinerU_解析令牌
+```
+
+MinerU 将 PDF（含扫描件）、Word、PowerPoint 和受支持的图片转换成 Markdown，然后进入现有入库流程。Markdown 与 TXT 直接读取，文件上限仍为 2 MB。此模式会把二进制文件发送给 MinerU 云服务，请用允许外传的文档。使用 `DOCUMENT_PARSER=local` 可恢复本机解析，DOC、PPT 和 PPTX 只在 MinerU 模式下启用。
+
 ## Docker 启动（可选历史部署方式）
 
 先启动 Docker Desktop 的 Linux 引擎，准备好 `.env`，再执行：

@@ -1,7 +1,9 @@
 """使用真实 PostgreSQL 和 Milvus Lite 验证文档版本事务。"""
 import asyncio
+from dataclasses import replace
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
@@ -149,6 +151,7 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
         import json
         from pydantic import SecretStr
         from backend.api.workspace_auth import password_digest
+        from backend.config import settings
         from backend.modules.documents.router import Runtime
         from backend.postgres_app import create_postgres_app
 
@@ -218,3 +221,24 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(any(event['event_type'] == 'final' for event in events))
                 history = await client_http.get('/chat_session/' + key)
                 self.assertEqual(len(history.json()['messages']), 2)
+
+                markdown = '# 新版制度\n\n差旅审批需提交订单号。'
+                with patch('backend.rag.document_text.settings', replace(
+                    settings, document_parser='mineru', mineru_token='test-token',
+                )), patch('mineru.MinerU') as mineru:
+                    extractor = mineru.return_value.__enter__.return_value
+                    extractor.extract.return_value = SimpleNamespace(state='done', markdown=markdown)
+                    parsed = await client_http.post('/extract_document_text', params={'file_name': 'policy.pptx'},
+                                                    content=b'office-fixture')
+                self.assertEqual(parsed.status_code, 200, parsed.text)
+                self.assertEqual(parsed.json()['document_text'], markdown)
+                uploaded = await client_http.post('/index_document', json={
+                    **parsed.json(), 'session_id': key, 'knowledge_base_id': key, 'knowledge_base_type': key,
+                    'logical_document_id': v2['logical_id'], 'file_name': 'policy.pptx',
+                })
+                self.assertEqual(uploaded.status_code, 200, uploaded.text)
+                indexed = uploaded.json()
+                self.assertEqual(indexed['vector_index']['status'], 'ready')
+                self.assertTrue(indexed['is_current_version'])
+                hits = await retrieve(factory, store, [1., 0.], knowledge_base_id=key, profile=profile)
+                self.assertEqual([hit['text'] for hit in hits], [markdown])

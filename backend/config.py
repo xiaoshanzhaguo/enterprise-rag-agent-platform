@@ -10,7 +10,7 @@
 
 import os
 # 导入 dataclass 装饰器。使得能很方便的定义“配置对象”这种纯数据类，而不用自己手写很多初始化代码。
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 # 导入load_dotenv() 函数。将本地.env文件里的配置，加载到环境变量里。
 from dotenv import load_dotenv
@@ -141,6 +141,8 @@ class Settings:
     rag_keyword_fallback_enabled: bool = _get_bool_env("RAG_KEYWORD_FALLBACK_ENABLED", True)
     # 默认 SQLite 数据库地址。相对路径会基于项目根目录解析。
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./data/app.db")
+    document_parser: str = _get_str_env("DOCUMENT_PARSER", "local").lower()
+    mineru_token: str | None = field(default=_get_optional_str_env("MINERU_TOKEN"), repr=False)
     # Embedding 提供方。local 表示本地开源模型，openai 表示 OpenAI 兼容云端接口。
     embedding_provider: str = _get_str_env("EMBEDDING_PROVIDER", "local").lower()
     # Embedding 模型名称。用于把文档 chunk 和用户 query 转成向量。

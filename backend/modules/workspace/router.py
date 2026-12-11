@@ -11,6 +11,7 @@ router = APIRouter(prefix='/workspace')
 Session = Annotated[AsyncSession, Depends(get_postgres_session)]
 
 
+# 新栈已经把登录会话放进 PostgreSQL，所以用 current_postgres_user() 读取 Cookie，再到 PostgreSQL 验证登录。
 async def current_postgres_user(request: Request, session: Session):
     try:
         return await WorkspaceService(session).current_user(request.cookies.get(COOKIE))
