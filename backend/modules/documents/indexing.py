@@ -190,8 +190,8 @@ async def execute_index(factory, *, knowledge_base_id, logical_id, document_id, 
     try:
         vectors = await run_in_threadpool(embed, tuple(text for _, text in chunks))
         # ID 和向量必须一一对应。重试会用同一主键覆盖已有向量。
-        rows = [ChunkVector(storage_scope, knowledge_base_id, document_id, chunk_id, vector)
-                for (chunk_id, _), vector in zip(chunks, vectors, strict=True)]
+        rows = [ChunkVector(storage_scope, knowledge_base_id, document_id, chunk_id, vector, text=text)
+                for (chunk_id, text), vector in zip(chunks, vectors, strict=True)]
         phase = 'milvus_upsert'
         await run_in_threadpool(store.upsert, rows, profile=store.profile)
     except Exception as exc:

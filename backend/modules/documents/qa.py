@@ -25,7 +25,8 @@ async def load_evidence(factory, runtime, *, knowledge_base_id, question, limit)
         raise ValueError('查询向量数量不符')
     # 检索先过滤生效内容，再回 PostgreSQL 取正文。父子模式在回表时展开章节。
     return await retrieve(factory, runtime.store, vectors[0], knowledge_base_id=knowledge_base_id,
-                          profile=runtime.store.profile, limit=limit, threshold=runtime.threshold)
+                          profile=runtime.store.profile, limit=limit, threshold=runtime.threshold,
+                          question=question if runtime.store.hybrid else None)
 
 
 _SOURCE = re.compile(r'\[来源\s*[:：]\s*([^\]\r\n]+)\]')
@@ -83,7 +84,8 @@ async def persist_answer(factory, *, session_id, user_id, knowledge_base_id, que
         now = timestamp()
         metadata = {'rag_preview_chunks': [
             {**{field: row[field] for field in ('file_name', 'chunk_id', 'db_chunk_id', 'document_id', 'score')},
-             'source': build_source_label(row), 'text_preview': row['text'][:360], 'retrieval_mode': 'vector'}
+             'source': build_source_label(row), 'text_preview': row['text'][:360],
+             'retrieval_mode': row.get('retrieval_mode', 'vector')}
             for row in evidence
         ]}
         session.add(Message(session_id=session_id, role='user', content=question, created_at=now,

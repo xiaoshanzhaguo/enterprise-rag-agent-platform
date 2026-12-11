@@ -1,10 +1,18 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from backend.rag.milvus_adapter import ChunkVector, EmbeddingProfile, MilvusChunkStore
+from backend.rag.milvus_adapter import ChunkVector, EmbeddingProfile, MilvusChunkStore, MilvusHit, _fuse_rrf
 
 
 class MilvusAdapterTests(unittest.TestCase):
+    def test_rrf_uses_ranks_and_deduplicates(self):
+        dense = [MilvusHit('s:1', 1, 1, .9), MilvusHit('s:2', 1, 2, .8)]
+        sparse = [MilvusHit('s:3', 1, 3, 100.), MilvusHit('s:2', 1, 2, 1.),
+                  MilvusHit('s:2', 1, 2, 1.)]
+        result = _fuse_rrf(dense, sparse)
+        self.assertEqual([row.chunk_id for row in result], [2, 1, 3])
+        self.assertAlmostEqual(result[0].score, 2 / 62)
+
     def setUp(self):
         self.client = Mock()
         self.profile = EmbeddingProfile('provider', 'test-model', 2, False)

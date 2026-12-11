@@ -55,6 +55,7 @@ class RenameDocument(BaseModel):
 
 def create_rag_router(runtime):
     router = APIRouter()
+    retrieval_mode = 'hybrid' if runtime.store.hybrid else 'vector'
 
     @router.post('/chat_session')
     @router.post('/chat_session_draft')
@@ -120,7 +121,7 @@ def create_rag_router(runtime):
                     file_names=sorted({row['file_name'] for row in primary.values() if row['file_name']}),
                     document_count=len(primary), chunk_count=sum(row['chunk_count'] for row in primary.values()),
                     supports_content_replacement=True,
-                    expires_in_seconds=0, effective_retrieval_mode='vector')
+                    expires_in_seconds=0, effective_retrieval_mode=retrieval_mode)
 
     @router.post('/index_document') # 接收正文和目标知识库。
     async def upload_compatible(body: IndexDocumentRequest, request: Request, session: Session,
@@ -144,7 +145,7 @@ def create_rag_router(runtime):
             raise HTTPException(422, str(error)) from None
         row, = await document_status(session, kb, staged['document_id'], runtime=runtime)
         return dict(row, session_id=body.session_id, operation_id=staged['operation_id'],
-                    text_status='persisted', state_confirmed=True, effective_retrieval_mode='vector',
+                    text_status='persisted', state_confirmed=True, effective_retrieval_mode=retrieval_mode,
                     document_reused=staged['reused'], status_url=row['vector_index']['status_url'])
 
     @router.post('/extract_document_text')

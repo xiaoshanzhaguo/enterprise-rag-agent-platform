@@ -50,6 +50,18 @@ npm.cmd run dev -- --host 127.0.0.1 --port 15171 --strictPort
 
 固定模型模式用于开发与验收存储链路。真实模型模式要求显式授权，并使用已准备好的历史向量集合。Standalone 需独立服务和独立数据库后再验收。未迁移的接口会明确提示不可用，开发入口不回退到 SQLite 或 ChromaDB。
 
+### 混合检索
+
+新栈默认采用向量检索。体验安心保式的 BM25 与向量双路召回时，先准备独立的 `rag_migration_dev_hybrid_*` PostgreSQL 数据库，执行 `alembic upgrade head`，再按本页的方式初始化测试账号和知识库。启动时在当前 PowerShell 中设置：
+
+```powershell
+$env:RAG_PHASE1C_RETRIEVAL_MODE = 'hybrid'
+$env:RAG_PHASE1C_MILVUS_URI = "$local\hybrid-dev.db"
+$env:RAG_PHASE1C_MILVUS_COLLECTION = 'rag_migration_hybrid_dev'
+```
+
+继续使用 `fixture` 模式的启动命令，上传少量 Markdown 测试资料。混合集合保存带章节路径的子块正文，由 Milvus 生成 BM25 稀疏向量。两路各取最多 10 个候选，RRF 融合后复核生效版本、回查并去重父块，再按问答的 Top-K 截断。Lite 使用 Jieba，Standalone 使用课程配置中的中文分析器。
+
 ### 回归命令
 
 从仓库根目录复用前述依赖路径。测试库连接与开发库分开，Lite 测试路径使用新名称。

@@ -26,7 +26,7 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         from backend.modules.documents.deletion import execute_deletion, stage_deletion
         from backend.modules.documents.indexing import stage_version, timestamp
         from backend.modules.documents.models import Chunk, DeletionTask, Document, LogicalDocument, ParentChunk
-        from backend.modules.documents.qa import validate_citations
+        from backend.modules.documents.qa import load_evidence, validate_citations
         from backend.modules.documents.repository import hydrate_visible_chunks
         from backend.modules.documents.retrieval import retrieve
         from backend.modules.documents.router import Runtime
@@ -49,7 +49,7 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         milvus = MilvusClient(str(Path(folder) / 'pilot.db'))
         self.addCleanup(milvus.close)
         profile = EmbeddingProfile('synthetic', 'parent-pilot', 2, False)
-        store = MilvusChunkStore(milvus, 'rag_migration_' + scope, profile)
+        store = MilvusChunkStore(milvus, 'rag_migration_hybrid_' + scope, profile, hybrid=True)
         store.provision()
         self.addCleanup(milvus.drop_collection, collection_name=store.collection)
 
@@ -58,7 +58,8 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
 
         settings = PostgresSettings(url=pg_url)
         flat_app = create_postgres_app(settings, rag_runtime=Runtime(store, embed, None))
-        parent_app = create_postgres_app(settings, rag_runtime=Runtime(store, embed, None, parent_child=True))
+        parent_runtime = Runtime(store, embed, None, parent_child=True)
+        parent_app = create_postgres_app(settings, rag_runtime=parent_runtime)
         await self.enterAsyncContext(flat_app.router.lifespan_context(flat_app))
         await self.enterAsyncContext(parent_app.router.lifespan_context(parent_app))
         factory = parent_app.state.postgres_sessions
@@ -125,7 +126,7 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
                                          .order_by(Chunk.chunk_index).limit(1))
         # 模拟向量 RPC 已写入而 PostgreSQL 还未确认发布。
         await run_in_threadpool(store.upsert, [
-            ChunkVector('knowledge_base:' + scope, scope, staged['document_id'], child.id, [1., 0.]),
+            ChunkVector('knowledge_base:' + scope, scope, staged['document_id'], child.id, [1., 0.], child.chunk_text),
         ], profile=profile)
         self.assertTrue(await run_in_threadpool(store.search, [1., 0.], profile=profile,
                                                active_document_ids=[staged['document_id']], knowledge_base_id=scope))
@@ -142,6 +143,18 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(exception, parent_hit['text'])
         self.assertNotIn('住宿发票', parent_hit['text'])
         self.assertEqual(build_source_label(parent_hit), 'policy.md#parent-1')
+        # 查询向量只接近 TAXI 子块，关键词命中住宿子块，两路分别召回候选并回查父块。
+        query = 'TAXI-7319 住宿发票'
+        dense_hits = await retrieve(factory, store, [1., 0.], knowledge_base_id=scope, profile=profile,
+                                    threshold=parent_runtime.threshold, limit=2)
+        self.assertEqual([build_source_label(hit) for hit in dense_hits], ['policy.md#parent-1'])
+        hybrid_hits = await load_evidence(factory, parent_runtime, knowledge_base_id=scope, question=query, limit=2)
+        self.assertEqual({build_source_label(hit) for hit in hybrid_hits},
+                         {'policy.md#parent-1', 'policy.md#parent-2'})
+        self.assertTrue(all(hit['retrieval_mode'] == 'hybrid' for hit in hybrid_hits))
+        self.assertEqual(await load_evidence(factory, parent_runtime, knowledge_base_id=other, question=query, limit=2), [])
+        self.assertEqual(await retrieve(factory, store, [9., 9.], knowledge_base_id=scope, profile=profile,
+                                        threshold=.6, question='zxquniqueunmatched'), [])
         # 替换只切换当前指针，旧向量仍在集合中，普通问答只能召回新内容。
         old_vector_id = f'knowledge_base:{scope}:{flat_hit["db_chunk_id"]}'
         self.assertTrue(await run_in_threadpool(store.client.get, collection_name=store.collection,

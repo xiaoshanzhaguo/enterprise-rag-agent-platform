@@ -4,8 +4,9 @@ from starlette.concurrency import run_in_threadpool
 from .repository import eligible_document_ids, hydrate_visible_chunks
 
 
-async def retrieve(session_factory, store, embedding, *, knowledge_base_id, profile, limit=3, threshold=0.0):
-    """先按当前发布范围搜索向量，再回 PostgreSQL 验证并读取命中正文。"""
+async def retrieve(session_factory, store, embedding, *, knowledge_base_id, profile, limit=3, threshold=0.0,
+                   question=None):
+    """先按生效范围召回子块，再回 PostgreSQL 复核并读取正文。"""
     # 开一个短会话，只查询允许检索的文档版本 ID。
     async with session_factory() as session:
         # 白名单由知识库、当前生效版本、启用状态和索引状态共同决定。
@@ -23,9 +24,14 @@ async def retrieve(session_factory, store, embedding, *, knowledge_base_id, prof
         knowledge_base_id=knowledge_base_id,  # 再限定到请求的知识库。
         limit=limit,  # 最多取多少个向量命中。
         threshold=threshold,  # 排除低于阈值的命中。
+        **({'question': question} if question is not None else {}),  # 原始问题供 BM25 使用。
     )
 
     # Milvus 返回后开启新会话，检查搜索期间是否发生版本切换或停用。
     async with session_factory() as session:
         # 丢弃已失效的命中。平铺模式取片段正文，父子模式取同版本父块并去重。
-        return await hydrate_visible_chunks(session, knowledge_base_id, hits)
+        evidence = (await hydrate_visible_chunks(session, knowledge_base_id, hits))[:limit]
+    if question is not None:
+        for row in evidence:
+            row['retrieval_mode'] = 'hybrid'
+    return evidence

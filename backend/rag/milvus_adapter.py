@@ -1,5 +1,5 @@
 """Milvus Chunk 存储。文档发布和可见性由 PostgreSQL 事务管理。"""
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
 from math import isfinite
@@ -7,6 +7,8 @@ import re
 
 
 _UPSERT_BATCH_SIZE = 128
+_HYBRID_CANDIDATES = 10
+_RRF_CONSTANT = 60
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,7 @@ class ChunkVector:
     document_id: int
     chunk_id: int
     embedding: list[float]
+    text: str | None = None
 
     @property
     def vector_id(self):
@@ -42,15 +45,38 @@ class MilvusHit:
     distance: float | None = None
 
 
+def _fuse_rrf(*rankings: list[MilvusHit]) -> list[MilvusHit]:
+    """按两路名次融合。同一子块在一路中只计一次。"""
+    hits = {}
+    scores = {}
+    for ranking in rankings:
+        seen = set()
+        for rank, hit in enumerate(ranking, 1):
+            key = (hit.document_id, hit.chunk_id)
+            if key in seen:
+                continue
+            seen.add(key)
+            hits.setdefault(key, hit)
+            scores[key] = scores.get(key, 0.0) + 1 / (_RRF_CONSTANT + rank)
+    ordered = sorted(scores, key=lambda key: (-scores[key], key))
+    return [replace(hits[key], score=scores[key]) for key in ordered]
+
+
 class MilvusChunkStore:
-    def __init__(self, client, collection: str, profile: EmbeddingProfile):
+    def __init__(self, client, collection: str, profile: EmbeddingProfile, *, hybrid=False, analyzer=None):
         if not re.fullmatch(r'rag_migration_[a-zA-Z0-9_]{1,60}', collection):
             raise ValueError('Use a dedicated migration collection')
         if not profile.provider or not profile.model or not 1 <= profile.dimension <= 32768:
             raise ValueError('Invalid embedding profile')
+        if hybrid != collection.startswith('rag_migration_hybrid_'):
+            raise ValueError('混合检索必须使用独立的 rag_migration_hybrid_ 集合')
         self.client = client
         self.collection = collection
         self.profile = profile
+        self.hybrid = hybrid
+        self.analyzer = analyzer or {'tokenizer': 'jieba'}
+        # Lite 的多索引查询按字段名识别索引。旧集合保留原有索引命名。
+        self.dense_index = 'embedding' if hybrid else 'chunks_l2'
         self.description = 'rag-migration-l2-v1:' + profile.fingerprint()
         self.profile_field = 'profile_' + profile.fingerprint()
 
@@ -68,7 +94,18 @@ class MilvusChunkStore:
         schema.add_field('embedding', DataType.FLOAT_VECTOR, dim=self.profile.dimension)
         schema.add_field(self.profile_field, DataType.BOOL, default_value=True)
         params = self.client.prepare_index_params()
-        params.add_index(field_name='embedding', index_name='chunks_l2', index_type='FLAT', metric_type='L2')
+        params.add_index(field_name='embedding', index_name=self.dense_index, index_type='FLAT', metric_type='L2')
+        if self.hybrid:
+            from pymilvus import Function, FunctionType
+
+            # 与课程一致，由 Milvus 根据正文生成 BM25 稀疏向量。
+            schema.add_field('text', DataType.VARCHAR, max_length=65535, enable_analyzer=True,
+                             analyzer_params=self.analyzer)
+            schema.add_field('sparse', DataType.SPARSE_FLOAT_VECTOR)
+            schema.add_function(Function(name='chunks_bm25', function_type=FunctionType.BM25,
+                                         input_field_names=['text'], output_field_names=['sparse']))
+            params.add_index(field_name='sparse', index_name='sparse', index_type='SPARSE_INVERTED_INDEX',
+                             metric_type='BM25')
         self.client.create_collection(collection_name=self.collection, schema=schema, index_params=params,
                                       consistency_level='Strong', timeout=30)
 
@@ -77,13 +114,20 @@ class MilvusChunkStore:
             raise ValueError('Embedding profile mismatch')
         details = self.client.describe_collection(collection_name=self.collection, timeout=5)
         vector = next((field for field in details['fields'] if field['name'] == 'embedding'), {})
-        index = self.client.describe_index(collection_name=self.collection, index_name='chunks_l2', timeout=5)
+        index = self.client.describe_index(collection_name=self.collection, index_name=self.dense_index, timeout=5)
         # Lite 不保留描述，通过已落盘的 Schema 字段绑定 Profile。
         profile_bound = (self.description == details.get('description')
                          or self.profile_field in {field['name'] for field in details['fields']})
-        if (not profile_bound or vector.get('params', {}).get('dim') != profile.dimension
+        if (not index or not profile_bound or vector.get('params', {}).get('dim') != profile.dimension
                 or index.get('metric_type') != 'L2' or index.get('field_name') != 'embedding'):
             raise ValueError('Milvus collection profile mismatch')
+        fields = {field['name'] for field in details['fields']}
+        if self.hybrid != ('sparse' in fields):
+            raise ValueError('Milvus 集合与检索模式不匹配')
+        if self.hybrid:
+            sparse = self.client.describe_index(collection_name=self.collection, index_name='sparse', timeout=5)
+            if not sparse or 'text' not in fields or sparse.get('metric_type') != 'BM25' or sparse.get('field_name') != 'sparse':
+                raise ValueError('Milvus 集合缺少匹配的 BM25 索引')
 
     def _check_vector(self, vector):
         if len(vector) != self.profile.dimension or any(not isfinite(value) for value in vector):
@@ -105,6 +149,10 @@ class MilvusChunkStore:
                 'id': chunk.vector_id, 'session_id': chunk.session_id, 'knowledge_base_id': chunk.knowledge_base_id,
                 'document_id': chunk.document_id, 'chunk_id': chunk.chunk_id, 'embedding': chunk.embedding,
             })
+            if self.hybrid:
+                if not chunk.text or not chunk.text.strip() or len(chunk.text.encode('utf-8')) > 65535:
+                    raise ValueError('混合索引需要有效的子块正文')
+                rows[-1]['text'] = chunk.text
         if len({row['id'] for row in rows}) != len(rows):
             raise ValueError('Repeated chunk in the same batch')
         self._check_collection(profile)
@@ -115,7 +163,7 @@ class MilvusChunkStore:
                 raise RuntimeError('Milvus 未确认写入本批次的全部向量')
 
     def search(self, embedding, *, profile, active_document_ids, knowledge_base_id=None, session_id=None,
-               limit=3, threshold=0.0):
+               limit=3, threshold=0.0, question=None):
         """接收由 SQL 生成的有效文档白名单，并复核返回结果。"""
         eligible = set(active_document_ids)
         if not eligible:
@@ -130,11 +178,24 @@ class MilvusChunkStore:
             raise ValueError('Invalid filter identifiers')
         self._check_vector(embedding)
         self._check_collection(profile)
+        if question is not None and (not self.hybrid or not question.strip()):
+            raise ValueError('混合检索需要 BM25 集合和非空问题')
+        scope_filter = f'{field} == {json.dumps(scope)} and document_id in {json.dumps(sorted(eligible))}'
+        hits = self._search_leg(embedding, 'embedding', 'L2', scope_filter, field, scope, eligible,
+                                limit=_HYBRID_CANDIDATES if question is not None else limit, threshold=threshold)
+        if question is None:
+            return hits
+        # 稠密分数与 BM25 分数尺度不同，各自过滤后只融合排名。
+        keyword_hits = self._search_leg(question, 'sparse', 'BM25', scope_filter, field, scope, eligible,
+                                        limit=_HYBRID_CANDIDATES)
+        return _fuse_rrf(hits, keyword_hits)
+
+    def _search_leg(self, query, vector_field, metric, scope_filter, field, scope, eligible, *, limit, threshold=0.0):
         groups = self.client.search(
-            collection_name=self.collection, data=[embedding], anns_field='embedding', limit=limit,
-            filter=f'{field} == {json.dumps(scope)} and document_id in {json.dumps(sorted(eligible))}',
+            collection_name=self.collection, data=[query], anns_field=vector_field, limit=limit,
+            filter=scope_filter,
             output_fields=['session_id', 'knowledge_base_id', 'document_id', 'chunk_id'],
-            search_params={'metric_type': 'L2', 'params': {}}, consistency_level='Strong', timeout=10,
+            search_params={'metric_type': metric, 'params': {}}, consistency_level='Strong', timeout=10,
         )
         hits = []
         for hit in groups[0] if groups else []:
@@ -143,7 +204,14 @@ class MilvusChunkStore:
                     or hit['id'] != f"{item['session_id']}:{item['chunk_id']}"):
                 continue
             distance = float(hit['distance'])
-            if not isfinite(distance) or distance < 0:
+            if not isfinite(distance):
+                raise ValueError('Milvus 检索返回了无效分数')
+            if metric == 'BM25':
+                # Lite 返回负距离，Standalone 返回相关分。保留服务端顺序，只过滤零分。
+                if distance != 0:
+                    hits.append(MilvusHit(hit['id'], item['document_id'], item['chunk_id'], abs(distance)))
+                continue
+            if distance < 0:
                 raise ValueError('Invalid L2 distance')
             score = round(1 / (1 + distance), 4)
             if score >= threshold:

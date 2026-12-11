@@ -48,7 +48,14 @@ def create_app():
     location = os.environ['RAG_PHASE1C_MILVUS_URI']
     database = os.getenv('RAG_PHASE1C_MILVUS_DATABASE', 'default')
     token = os.getenv('RAG_PHASE1C_MILVUS_TOKEN')
-    if location.startswith(('http://', 'https://')):
+    retrieval_mode = os.getenv('RAG_PHASE1C_RETRIEVAL_MODE', 'vector')
+    if retrieval_mode not in ('vector', 'hybrid'):
+        raise ValueError('RAG_PHASE1C_RETRIEVAL_MODE 仅接受 vector 或 hybrid')
+    hybrid = retrieval_mode == 'hybrid'
+    if hybrid and not url.database.startswith('rag_migration_dev_hybrid_'):
+        raise ValueError('混合检索需要独立的 rag_migration_dev_hybrid_ PostgreSQL 数据库')
+    standalone = location.startswith(('http://', 'https://'))
+    if standalone:
         if database == 'default':
             raise ValueError('Standalone 必须使用独立数据库')
     else:
@@ -60,7 +67,8 @@ def create_app():
     # 初始化并检查 Milvus 集合
     client = MilvusClient(uri=location, db_name=database, token=token or '', timeout=10)
     try:
-        store = MilvusChunkStore(client, os.environ['RAG_PHASE1C_MILVUS_COLLECTION'], profile)
+        store = MilvusChunkStore(client, os.environ['RAG_PHASE1C_MILVUS_COLLECTION'], profile, hybrid=hybrid,
+                                 analyzer={'type': 'chinese'} if standalone else {'tokenizer': 'jieba'})
         if not client.has_collection(collection_name=store.collection, timeout=10):
             if mode == 'live':
                 raise ValueError('真实模型必须使用已单独导入并核对的向量集合')
@@ -71,8 +79,9 @@ def create_app():
         client.close()
         raise
 
-    # 装配向量库、Embedding 和回答函数。开发入口默认平铺切分，父子模式由隔离测试显式开启。
-    runtime = Runtime(store, embed, answer=None, stream_answer=answer, allow_writes=mode == 'fixture')
+    # 混合模式与课程一样按子块检索并回查父块。默认向量模式继续使用原来的平铺入口。
+    runtime = Runtime(store, embed, answer=None, stream_answer=answer, allow_writes=mode == 'fixture',
+                      parent_child=hybrid)
     app = create_postgres_app(settings, rag_runtime=runtime)
     from starlette.exceptions import HTTPException as StarletteHTTPException
     from fastapi.responses import JSONResponse
