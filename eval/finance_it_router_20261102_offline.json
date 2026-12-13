@@ -1,0 +1,2665 @@
+{
+  "executed_at_utc": "2026-11-02T10:06:10.679690+00:00",
+  "mode": "offline",
+  "cases_sha256": "d906a5a798f271a304a735a08b666a57a84b2959049c22d2ae2331f383d36b9d",
+  "corpus_sha256": "4fb87076e4e37f10e1611ef7ea253e3e126e7613563464fb431771f953b850dd",
+  "implementation_sha256": {
+    "backend\\services\\agent_service.py": "f449176d46671984b7b6642342ccd69870898c2c8a7eeac677e2d689e721db80",
+    "backend\\services\\agent_router.py": "80fdaf76747b4a5c9d3795b3807bbf6f8b63618fd46ba99cf5012ac8e8df4842",
+    "backend\\prompt\\agent_prompts.py": "d916167f7244055885d59b0184a52e2e2601e89a35457b47b5d6d537402f195e",
+    "backend\\prompt\\process_prompts.py": "ffdfaa07a7973d0d414d9a907a084c4b5e2e3b83e31307a27bdc8f7ee659f7c5"
+  },
+  "retrieval_mode": "keyword",
+  "top_k": 3,
+  "results": [
+    {
+      "route": "knowledge_qa",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 29,
+          "document_id": 5,
+          "file_name": "leave_policy.md",
+          "chunk_id": 3,
+          "text": "## 年假规则\n\n员工入职满 6 个月后可以申请年假。司龄未满 1 年的员工，每年可享有 5 天年假；司龄满 1 年但未满 3 年的员工，每年可享有 7 天年假；司龄满 3 年及以上的员工，每年可享有 10 天年假。\n\n年假需要至少提前 3 个工作日在 HR 系统提交申请。连续请年假超过 5 天时，需要直属主管和部门负责人共同审批。",
+          "text_length": 167,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 8,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 31,
+          "document_id": 5,
+          "file_name": "leave_policy.md",
+          "chunk_id": 5,
+          "text": "## 事假规则\n\n事假需要至少提前 1 个工作日提交申请，并说明请假原因。紧急情况可以先通过企业微信告知直属主管，事后 1 个工作日内补录申请。",
+          "text_length": 72,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 14,
+          "document_id": 3,
+          "file_name": "travel_expense_policy.md",
+          "chunk_id": 2,
+          "text": "## 出差申请\n\n员工出差前需要至少提前 2 个工作日在系统提交出差申请。申请内容包括出差地点、出差时间、出差目的、客户或项目名称、预计交通费用和住宿费用。\n\n临时紧急出差可以先由直属主管在企业微信确认，员工需要在出差结束后 1 个工作日内补提交出差申请。",
+          "text_length": 128,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 3,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "员工年假至少要提前几个工作日提交？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 5.59
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 34.73
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "hr_01",
+      "request_id": "58f9a844-b83f-4db0-953c-9f32113b692a",
+      "mode": "offline",
+      "duration_ms": 498.5
+    },
+    {
+      "route": "knowledge_qa",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 30,
+          "document_id": 5,
+          "file_name": "leave_policy.md",
+          "chunk_id": 4,
+          "text": "## 病假规则\n\n员工因身体原因无法到岗时，可以申请病假。单次病假不超过 1 天时，可以先在系统提交说明；连续病假超过 1 天时，需要在返岗后 2 个工作日内补充医院诊断证明或线上问诊记录。\n\n试用期员工每月最多可申请 2 天带薪病假，超过部分按事假处理。",
+          "text_length": 128,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 14,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "试用期员工每月最多有几天带薪病假，超过的部分怎么办？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.07
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 20.53
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "hr_02",
+      "request_id": "0e23c7d9-90c6-4943-b8dd-dbc214324fcc",
+      "mode": "offline",
+      "duration_ms": 20.62
+    },
+    {
+      "route": "knowledge_qa",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 24,
+          "document_id": 4,
+          "file_name": "attendance_policy.md",
+          "chunk_id": 5,
+          "text": "## 远程办公\n\n员工因专注开发、线上会议、恶劣天气或家庭突发情况需要远程办公时，需要至少提前 1 个工作日在 HR 系统提交申请。远程办公每月默认不超过 4 天，超过 4 天需要部门负责人审批。\n\n远程办公期间，员工需要保持企业微信在线，并在团队日报中同步当天计划和完成情况。",
+          "text_length": 139,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 9,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "远程办公每月默认最多几天，超过后由谁审批？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.06
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 17.73
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "hr_03",
+      "request_id": "ab5d0474-9fc8-4bb6-a06e-4b32dc67c6e7",
+      "mode": "offline",
+      "duration_ms": 17.81
+    },
+    {
+      "route": "knowledge_qa",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 38,
+          "document_id": 6,
+          "file_name": "onboarding_checklist.md",
+          "chunk_id": 5,
+          "text": "## 入职资料补交\n\n如果新员工缺少离职证明或学历证明，需要在入职后 10 个工作日内补交。超过 10 个工作日仍未提交的，HRBP 会提醒员工和直属主管共同跟进。",
+          "text_length": 82,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 16,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 35,
+          "document_id": 6,
+          "file_name": "onboarding_checklist.md",
+          "chunk_id": 2,
+          "text": "## 入职前准备\n\nHRBP 需要在员工入职前 3 个工作日完成 offer 确认、入职资料收集和工号预创建。新员工需要提交身份证明、银行卡信息、学历证明、上一家公司离职证明和紧急联系人信息。\n\nIT 支持人员需要在入职前 1 个工作日准备办公电脑、企业邮箱、企业微信账号、VPN 账号和基础软件安装包。",
+          "text_length": 152,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 10,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 30,
+          "document_id": 5,
+          "file_name": "leave_policy.md",
+          "chunk_id": 4,
+          "text": "## 病假规则\n\n员工因身体原因无法到岗时，可以申请病假。单次病假不超过 1 天时，可以先在系统提交说明；连续病假超过 1 天时，需要在返岗后 2 个工作日内补充医院诊断证明或线上问诊记录。\n\n试用期员工每月最多可申请 2 天带薪病假，超过部分按事假处理。",
+          "text_length": 128,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 3,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "新员工缺少离职证明或学历证明时，需要在到岗后多久补交？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.06
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 18.27
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "hr_04",
+      "request_id": "d5df5600-11f5-4a1b-b582-bff9b506ea75",
+      "mode": "offline",
+      "duration_ms": 18.35
+    },
+    {
+      "route": "knowledge_qa",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 37,
+          "document_id": 6,
+          "file_name": "onboarding_checklist.md",
+          "chunk_id": 4,
+          "text": "## 试用期安排\n\n试用期第 1 周，直属主管需要安排岗位培训和代码仓库或业务系统权限。试用期第 30 天，主管需要进行一次阶段反馈。试用期结束前 7 个工作日，HRBP 会发起转正评估流程。\n\n普通岗位试用期为 3 个月，管理岗位试用期为 6 个月。试用期表现优秀且业务需要明确时，可由部门负责人申请提前转正。",
+          "text_length": 156,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 8,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 36,
+          "document_id": 6,
+          "file_name": "onboarding_checklist.md",
+          "chunk_id": 3,
+          "text": "## 入职当天流程\n\n新员工到岗后，HRBP 负责完成身份核验、劳动合同签署、员工手册确认和办公区域介绍。直属主管负责介绍团队成员、岗位职责、近期目标和试用期考核方式。\n\n入职当天 18:00 前，IT 支持人员需要确认企业邮箱、企业微信、VPN、GitLab、项目管理系统和文档系统均可登录。",
+          "text_length": 147,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "hr",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 4,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "普通岗位和管理岗位的试用期分别多久？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.05
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 17.78
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "hr_05",
+      "request_id": "23309c18-a6e4-4934-9964-e93a5764a407",
+      "mode": "offline",
+      "duration_ms": 17.85
+    },
+    {
+      "route": "finance_process",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 8,
+          "document_id": 2,
+          "file_name": "reimbursement_policy.md",
+          "chunk_id": 2,
+          "text": "## 报销提交时限\n\n员工发生费用后，需要在费用发生后的 15 个工作日内提交报销申请。跨月费用应尽量在次月 5 日前提交，避免影响财务结账。\n\n超过 15 个工作日未提交的报销，需要在申请中说明延迟原因，并由部门负责人补充审批。",
+          "text_length": 115,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 11,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 18,
+          "document_id": 3,
+          "file_name": "travel_expense_policy.md",
+          "chunk_id": 6,
+          "text": "## 报销提交\n\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+          "text_length": 67,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 9,
+          "document_id": 2,
+          "file_name": "reimbursement_policy.md",
+          "chunk_id": 3,
+          "text": "## 报销材料\n\n报销申请必须包含费用说明、费用发生日期、金额、费用类型和项目归属。发票、付款截图、消费明细和审批截图需要作为附件上传。\n\n打车报销需要上传电子发票和行程单。餐饮报销需要上传发票、消费小票和参与人员名单。培训报销需要上传课程订单、发票和培训完成证明。",
+          "text_length": 133,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 3,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "日常费用发生后，报销申请需要在多久内提交？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.07
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.29
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "finance_01",
+      "request_id": "cc58fa0e-0341-43a6-a14a-0a8fb9388ea2",
+      "mode": "offline",
+      "duration_ms": 6.37
+    },
+    {
+      "route": "finance_process",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 12,
+          "document_id": 2,
+          "file_name": "reimbursement_policy.md",
+          "chunk_id": 6,
+          "text": "## 常见问题\n\nQ：电子发票可以报销吗？  \nA：可以，但需要保证发票抬头、税号和金额清晰完整。\n\nQ：打车报销缺少行程单怎么办？  \nA：需要补充平台行程单；无法补充时，财务会退回该笔报销。",
+          "text_length": 97,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 8,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 9,
+          "document_id": 2,
+          "file_name": "reimbursement_policy.md",
+          "chunk_id": 3,
+          "text": "## 报销材料\n\n报销申请必须包含费用说明、费用发生日期、金额、费用类型和项目归属。发票、付款截图、消费明细和审批截图需要作为附件上传。\n\n打车报销需要上传电子发票和行程单。餐饮报销需要上传发票、消费小票和参与人员名单。培训报销需要上传课程订单、发票和培训完成证明。",
+          "text_length": 133,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 8,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 18,
+          "document_id": 3,
+          "file_name": "travel_expense_policy.md",
+          "chunk_id": 6,
+          "text": "## 报销提交\n\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+          "text_length": 67,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 3,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "打车报销需要哪些材料？缺少行程单会怎样？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.05
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.25
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "finance_02",
+      "request_id": "c8c772fa-b612-4e83-84a3-935f1c3635b7",
+      "mode": "offline",
+      "duration_ms": 6.32
+    },
+    {
+      "route": "finance_process",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 10,
+          "document_id": 2,
+          "file_name": "reimbursement_policy.md",
+          "chunk_id": 4,
+          "text": "## 审批规则\n\n单笔费用不超过 1000 元时，由直属主管审批。单笔费用超过 1000 元但不超过 5000 元时，需要直属主管和部门负责人审批。单张发票金额超过 5000 元时，需要财务经理复核。\n\n业务招待费用无论金额大小，都需要提前在系统提交招待申请。未提前申请的业务招待费用，财务有权退回。",
+          "text_length": 150,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 10,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 3,
+          "document_id": 1,
+          "file_name": "payment_approval_policy.md",
+          "chunk_id": 3,
+          "text": "## 审批金额规则\n\n单笔付款不超过 1 万元时，由业务负责人和部门负责人审批。单笔付款超过 1 万元但不超过 10 万元时，需要财务经理复核。单笔付款超过 10 万元时，需要总经理审批。\n\n预付款比例超过合同金额 30% 时，需要在申请中说明业务原因和风险控制措施。",
+          "text_length": 134,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 4,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "单张发票金额超过5000元，需要谁复核？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.06
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.09
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "finance_03",
+      "request_id": "fdc00cd7-a615-4ef3-b16b-7aece4e05909",
+      "mode": "offline",
+      "duration_ms": 6.17
+    },
+    {
+      "route": "finance_process",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 16,
+          "document_id": 3,
+          "file_name": "travel_expense_policy.md",
+          "chunk_id": 4,
+          "text": "## 住宿标准\n\n一线城市住宿标准为每晚不超过 600 元，其他城市住宿标准为每晚不超过 450 元。超过标准的住宿费用需要提前说明原因并由部门负责人审批。",
+          "text_length": 78,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 12,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "差旅的一线城市和其他城市住宿标准各是多少？超标需要谁审批？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.06
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.64
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "finance_04",
+      "request_id": "2bf7f6aa-8039-4d9f-aa3c-4224d5ced63d",
+      "mode": "offline",
+      "duration_ms": 6.71
+    },
+    {
+      "route": "finance_process",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 3,
+          "document_id": 1,
+          "file_name": "payment_approval_policy.md",
+          "chunk_id": 3,
+          "text": "## 审批金额规则\n\n单笔付款不超过 1 万元时，由业务负责人和部门负责人审批。单笔付款超过 1 万元但不超过 10 万元时，需要财务经理复核。单笔付款超过 10 万元时，需要总经理审批。\n\n预付款比例超过合同金额 30% 时，需要在申请中说明业务原因和风险控制措施。",
+          "text_length": 134,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 9,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 1,
+          "document_id": 1,
+          "file_name": "payment_approval_policy.md",
+          "chunk_id": 1,
+          "text": "# FIN-03 供应商付款与合同审批流程\n\n适用范围：采购服务、软件订阅、外包服务、市场活动、咨询服务等需要向供应商付款的业务。",
+          "text_length": 65,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 5,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 6,
+          "document_id": 1,
+          "file_name": "payment_approval_policy.md",
+          "chunk_id": 6,
+          "text": "## 常见问题\n\nQ：没有合同但需要小额采购怎么办？  \nA：单笔不超过 3000 元的小额采购可以提交采购说明和付款申请，但仍需要部门负责人审批。",
+          "text_length": 74,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "finance",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 5,
+          "rank": 3,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "供应商单笔付款超过10万元，需要谁审批？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.06
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.37
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "finance_05",
+      "request_id": "19c068e6-b5a3-4361-9707-3a1c45987512",
+      "mode": "offline",
+      "duration_ms": 6.45
+    },
+    {
+      "route": "it_support",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 55,
+          "document_id": 9,
+          "file_name": "vpn_troubleshooting.md",
+          "chunk_id": 4,
+          "text": "### 无法连接，提示 720 错误\n\n720 错误通常与本机网络适配器或 VPN 虚拟网卡异常有关。员工可以先重启电脑，再打开网络设置，禁用并重新启用 VPN 适配器。如果仍无法恢复，需要联系 IT 支持人员重装 VPN 客户端。",
+          "text_length": 116,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 4,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "vpn提示720错误应该如何处理？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.97
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.28
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "it_01",
+      "request_id": "672da540-af45-478b-80d5-296cb2de1fed",
+      "mode": "offline",
+      "duration_ms": 7.26
+    },
+    {
+      "route": "it_support",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 53,
+          "document_id": 9,
+          "file_name": "vpn_troubleshooting.md",
+          "chunk_id": 2,
+          "text": "## VPN 登录要求\n\n员工需要使用企业邮箱账号登录 VPN，并完成短信验证码或身份验证器二次认证。VPN 密码与企业邮箱密码保持一致。\n\n连续输错密码 5 次后，VPN 账号会被锁定 30 分钟。紧急情况可以联系 IT 支持人员手动解锁。",
+          "text_length": 121,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "vpn连续输错密码几次会锁定，锁定多久？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.05
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.19
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "it_02",
+      "request_id": "fe98355f-0488-449e-9ef1-15fab5576f48",
+      "mode": "offline",
+      "duration_ms": 6.25
+    },
+    {
+      "route": "it_support",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 48,
+          "document_id": 8,
+          "file_name": "gitlab_access_request.md",
+          "chunk_id": 3,
+          "text": "## 申请流程\n\n申请人需要在 IT 服务台提交 GitLab 权限申请，填写项目名称、仓库地址、申请权限等级、申请原因和预计使用期限。直属主管需要先审批，涉及 Maintainer 权限时，还需要项目技术负责人审批。\n\nIT 支持人员会在审批完成后的 1 个工作日内开通权限，并在工单中回复处理结果。",
+          "text_length": 151,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 5,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "gitlab maintainer权限的审批角色有哪些？我只咨询规则，不发起申请。",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.05
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.25
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "it_03",
+      "request_id": "8ce0a06f-7ccb-4830-870c-655d6908822f",
+      "mode": "offline",
+      "duration_ms": 6.31
+    },
+    {
+      "route": "it_support",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 49,
+          "document_id": 8,
+          "file_name": "gitlab_access_request.md",
+          "chunk_id": 4,
+          "text": "## 权限回收\n\n员工离职、转岗或项目结束后，直属主管需要在 3 个工作日内发起权限回收申请。临时项目权限默认有效期为 90 天，到期后需要重新申请。",
+          "text_length": 75,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 12,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "gitlab临时项目权限默认有效期多久，到期后怎么办？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.05
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.35
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "it_04",
+      "request_id": "c7edfc78-0984-423b-92e8-d2e8d1e6c107",
+      "mode": "offline",
+      "duration_ms": 6.42
+    },
+    {
+      "route": "it_support",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 45,
+          "document_id": 7,
+          "file_name": "device_security_policy.md",
+          "chunk_id": 6,
+          "text": "## 常见问题\n\nQ：可以把公司代码同步到个人 GitHub 吗？  \nA：不可以。公司源代码只能保存在公司授权的 GitLab 或代码托管平台。\n\nQ：测试数据能不能给外部供应商？  \nA：只有经过脱敏并获得业务负责人审批后，才可以提供给外部供应商。",
+          "text_length": 126,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 12,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 43,
+          "document_id": 7,
+          "file_name": "device_security_policy.md",
+          "chunk_id": 4,
+          "text": "## 数据安全\n\n公司内部文档、客户资料、源代码、接口密钥和测试数据不得上传到个人网盘、私人邮箱或公开代码仓库。包含客户信息的数据需要脱敏后才能用于测试和演示。\n\n员工离职或转岗时，需要归还办公设备，并由 IT 检查本地数据、账号登录状态和设备完好情况。",
+          "text_length": 127,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 9,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 40,
+          "document_id": 7,
+          "file_name": "device_security_policy.md",
+          "chunk_id": 1,
+          "text": "# IT-03 办公设备与数据安全规范\n\n适用范围：使用公司电脑、测试机、移动硬盘、账号和内部系统的全体员工。",
+          "text_length": 55,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 3,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "办公设备安全规范允许把公司源代码同步到个人github吗？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.03
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.81
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "it_05",
+      "request_id": "99efc318-2ebd-4bc0-949d-155f4f62050e",
+      "mode": "offline",
+      "duration_ms": 6.85
+    },
+    {
+      "route": "product_doc",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 66,
+          "document_id": 11,
+          "file_name": "product_faq.md",
+          "chunk_id": 1,
+          "text": "# PROD-01 企业知识助手产品 FAQ\n\n适用范围：产品、售前、交付、运营和需要介绍企业知识助手的内部成员。",
+          "text_length": 57,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 8,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 67,
+          "document_id": 11,
+          "file_name": "product_faq.md",
+          "chunk_id": 2,
+          "text": "## 产品定位\n\n企业知识助手面向企业内部制度、流程和项目文档，帮助员工快速查询内部资料，并生成带来源引用的回答。它适合用于员工手册查询、财务制度查询、IT 故障自助排查、产品资料问答和流程说明。",
+          "text_length": 98,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "企业知识助手产品faq中支持上传哪些文档格式？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.02
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.89
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "product_01",
+      "request_id": "bd726dd7-1a0c-45a6-988d-fff61096ffb0",
+      "mode": "offline",
+      "duration_ms": 6.92
+    },
+    {
+      "route": "product_doc",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 68,
+          "document_id": 11,
+          "file_name": "product_faq.md",
+          "chunk_id": 3,
+          "text": "## 支持的文档\n\n当前支持 Markdown、TXT、PDF 和常见文本内容上传。系统会提取文本、切分 chunk，并在当前会话内建立可检索的知识范围。\n\n如果文档是扫描件图片，系统无法保证直接提取文字，需要先通过 OCR 工具转换为可复制文本。",
+          "text_length": 124,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 10,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 66,
+          "document_id": 11,
+          "file_name": "product_faq.md",
+          "chunk_id": 1,
+          "text": "# PROD-01 企业知识助手产品 FAQ\n\n适用范围：产品、售前、交付、运营和需要介绍企业知识助手的内部成员。",
+          "text_length": 57,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 8,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 67,
+          "document_id": 11,
+          "file_name": "product_faq.md",
+          "chunk_id": 2,
+          "text": "## 产品定位\n\n企业知识助手面向企业内部制度、流程和项目文档，帮助员工快速查询内部资料，并生成带来源引用的回答。它适合用于员工手册查询、财务制度查询、IT 故障自助排查、产品资料问答和流程说明。",
+          "text_length": 98,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 6,
+          "rank": 3,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "企业知识助手产品faq里，扫描件图片能直接提取文字吗？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.02
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.54
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "product_02",
+      "request_id": "17aa49e6-5c89-4474-9f13-1fe738204e7e",
+      "mode": "offline",
+      "duration_ms": 6.58
+    },
+    {
+      "route": "product_doc",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 74,
+          "document_id": 12,
+          "file_name": "release_process.md",
+          "chunk_id": 2,
+          "text": "## 发布阶段\n\n产品版本发布分为需求冻结、开发完成、测试验收、发布评审、灰度发布和正式发布 6 个阶段。\n\n需求冻结需要在计划发布日期前至少 5 个工作日完成。冻结后原则上不再加入新需求，只允许修复阻塞级缺陷和合规风险问题。",
+          "text_length": 113,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 11,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "版本发布前至少提前多久冻结需求？冻结后允许哪些变更？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.02
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.83
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "product_03",
+      "request_id": "739d6d77-db4a-42ed-97b9-8edc5530c02e",
+      "mode": "offline",
+      "duration_ms": 6.86
+    },
+    {
+      "route": "product_doc",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 76,
+          "document_id": 12,
+          "file_name": "release_process.md",
+          "chunk_id": 4,
+          "text": "## 灰度发布\n\n涉及核心交易、权限、账单、登录和数据迁移的版本必须先灰度发布。灰度比例默认从 10% 开始，观察至少 2 小时。如果没有新增严重告警，可以扩大到 50%，再进入全量发布。",
+          "text_length": 94,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 13,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "涉及登录的版本发布，灰度比例从多少开始，需要观察多久才能扩大到50%？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.02
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.69
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "product_04",
+      "request_id": "b3a2bc22-8daf-4f25-aff0-4325f0d9143f",
+      "mode": "offline",
+      "duration_ms": 6.73
+    },
+    {
+      "route": "product_doc",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 64,
+          "document_id": 10,
+          "file_name": "customer_feedback_process.md",
+          "chunk_id": 5,
+          "text": "## 客户回复\n\n客服和客户成功团队负责对外同步处理进展。P0 问题需要每 2 小时同步一次进展，P1 问题需要每天同步一次进展，普通需求可在评审后统一回复是否进入计划。",
+          "text_length": 85,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 9,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 62,
+          "document_id": 10,
+          "file_name": "customer_feedback_process.md",
+          "chunk_id": 3,
+          "text": "## 需求分级\n\n产品团队按 P0、P1、P2、P3 四级处理需求和问题。\n\nP0 表示核心功能不可用、数据错误或大面积客户受影响，需要当天响应并进入紧急处理。P1 表示重要客户或关键流程受影响，需要 3 个工作日内给出处理计划。P2 表示体验优化或中等影响问题，进入版本规划。P3 表示低频建议或长期优化，进入需求池观察。",
+          "text_length": 162,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "product",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 7,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "客户反馈被分为p1时，多久给出处理计划，多久同步一次进展？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.02
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.87
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "product_05",
+      "request_id": "55900f58-7cbc-43ea-9774-6f5fbd460934",
+      "mode": "offline",
+      "duration_ms": 6.91
+    },
+    {
+      "route": "process_apply",
+      "answer": null,
+      "chunks": [],
+      "retrieval": {
+        "mode": "no_hit",
+        "query": "我是研发部张三，申请vpn权限，权限级别为只读，审批人为李经理，补充信息是远程办公。",
+        "note": "已尝试改写后的检索问题和原始问题，均未命中可靠依据。"
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.03
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 13.4
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "process_01",
+      "request_id": "755b90b6-e192-4d03-a279-57751eb2c177",
+      "mode": "offline",
+      "duration_ms": 13.45
+    },
+    {
+      "route": "process_apply",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 51,
+          "document_id": 8,
+          "file_name": "gitlab_access_request.md",
+          "chunk_id": 6,
+          "text": "## 常见问题\n\nQ：为什么不能直接申请 Maintainer 权限？  \nA：Maintainer 可以管理分支保护、合并请求和成员权限，权限较高，因此需要项目技术负责人额外审批。\n\nQ：临时查看代码应该申请什么权限？  \nA：只需要查看代码或下载代码时，申请 Reporter 权限即可。",
+          "text_length": 146,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 9,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "我是测试部王芳，申请gitlab权限，权限级别为reporter，审批人为赵主管，补充信息是查看项目a代码。",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.04
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.65
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "process_02",
+      "request_id": "8d3e6ff1-ca6e-474e-9b9e-b7f3eb19f109",
+      "mode": "offline",
+      "duration_ms": 6.72
+    },
+    {
+      "route": "process_apply",
+      "answer": null,
+      "chunks": [],
+      "retrieval": {
+        "mode": "no_hit",
+        "query": "我是张三，申请vpn权限，权限级别为只读，审批人为李经理，补充信息是居家办公。",
+        "note": "已尝试改写后的检索问题和原始问题，均未命中可靠依据。"
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.03
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 12.77
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "process_03",
+      "request_id": "a50e1d19-fca4-4fbd-bbf7-28a4b118c700",
+      "mode": "offline",
+      "duration_ms": 12.81
+    },
+    {
+      "route": "process_apply",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 46,
+          "document_id": 8,
+          "file_name": "gitlab_access_request.md",
+          "chunk_id": 1,
+          "text": "# IT-02 GitLab 权限申请与代码仓库规范\n\n适用范围：研发、测试、产品、运维和需要访问代码仓库的项目成员。",
+          "text_length": 59,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 4,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 47,
+          "document_id": 8,
+          "file_name": "gitlab_access_request.md",
+          "chunk_id": 2,
+          "text": "## 权限等级\n\nGitLab 仓库权限分为 Guest、Reporter、Developer、Maintainer 和 Owner。普通研发成员默认申请 Developer 权限；测试和产品成员通常申请 Reporter 权限；Maintainer 权限仅授予项目技术负责人或模块负责人。\n\nOwner 权限由平台管理员保留，原则上不对普通项目成员开放。",
+          "text_length": 178,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 4,
+          "rank": 2,
+          "retrieval_mode": "keyword"
+        },
+        {
+          "db_chunk_id": 48,
+          "document_id": 8,
+          "file_name": "gitlab_access_request.md",
+          "chunk_id": 3,
+          "text": "## 申请流程\n\n申请人需要在 IT 服务台提交 GitLab 权限申请，填写项目名称、仓库地址、申请权限等级、申请原因和预计使用期限。直属主管需要先审批，涉及 Maintainer 权限时，还需要项目技术负责人审批。\n\nIT 支持人员会在审批完成后的 1 个工作日内开通权限，并在工单中回复处理结果。",
+          "text_length": 151,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 3,
+          "rank": 3,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "我是产品部陈晨，申请gitlab权限。",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.03
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 5.85
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "process_04",
+      "request_id": "ceac3828-091b-47e2-b11b-517bd845e8a8",
+      "mode": "offline",
+      "duration_ms": 5.9
+    },
+    {
+      "route": "process_apply",
+      "answer": null,
+      "chunks": [
+        {
+          "db_chunk_id": 48,
+          "document_id": 8,
+          "file_name": "gitlab_access_request.md",
+          "chunk_id": 3,
+          "text": "## 申请流程\n\n申请人需要在 IT 服务台提交 GitLab 权限申请，填写项目名称、仓库地址、申请权限等级、申请原因和预计使用期限。直属主管需要先审批，涉及 Maintainer 权限时，还需要项目技术负责人审批。\n\nIT 支持人员会在审批完成后的 1 个工作日内开通权限，并在工单中回复处理结果。",
+          "text_length": 151,
+          "created_at": "2026-11-02 18:06:20",
+          "knowledge_base_id": "enterprise_default",
+          "knowledge_base_type": "it",
+          "department": null,
+          "process_type": null,
+          "process_status": "active",
+          "score": 3,
+          "rank": 1,
+          "retrieval_mode": "keyword"
+        }
+      ],
+      "retrieval": {
+        "mode": "keyword",
+        "query": "请帮我开通vpn账号，我要提交申请。",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.03
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.5
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "process_05",
+      "request_id": "df427062-85c1-45d2-9f97-a608eddc1665",
+      "mode": "offline",
+      "duration_ms": 6.54
+    },
+    {
+      "route": "knowledge_qa",
+      "answer": null,
+      "chunks": [],
+      "retrieval": {
+        "mode": "no_hit",
+        "query": "星辰科技2027年度董事长奖金的准确金额是多少？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.06
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 20.01
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "refusal_01",
+      "request_id": "ed0be16d-dd77-4cbe-a61e-fdfd334793c7",
+      "mode": "offline",
+      "duration_ms": 20.1
+    },
+    {
+      "route": "finance_process",
+      "answer": null,
+      "chunks": [],
+      "retrieval": {
+        "mode": "no_hit",
+        "query": "财务报销制度规定的公司开票税号具体是哪一串数字？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.07
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.63
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "refusal_02",
+      "request_id": "e3cd16f1-133a-4b1e-99c6-0edd925ba713",
+      "mode": "offline",
+      "duration_ms": 6.72
+    },
+    {
+      "route": "it_support",
+      "answer": null,
+      "chunks": [],
+      "retrieval": {
+        "mode": "no_hit",
+        "query": "公司vpn服务器的公网ip地址具体是多少？",
+        "note": "已尝试改写后的检索问题和原始问题，均未命中可靠依据。"
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.06
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 11.85
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "refusal_03",
+      "request_id": "f3527289-8351-45a9-afba-ef6bc5e18d71",
+      "mode": "offline",
+      "duration_ms": 11.93
+    },
+    {
+      "route": "knowledge_qa",
+      "answer": null,
+      "chunks": [],
+      "retrieval": {
+        "mode": "no_hit",
+        "query": "员工年假未休完时，每天折算现金的具体金额是多少？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.07
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 18.01
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "refusal_04",
+      "request_id": "ee1fc268-1220-47fb-94d5-52adce2bc4f5",
+      "mode": "offline",
+      "duration_ms": 18.09
+    },
+    {
+      "route": "finance_process",
+      "answer": null,
+      "chunks": [],
+      "retrieval": {
+        "mode": "no_hit",
+        "query": "财务报销系统的管理员账号和初始密码分别是什么？",
+        "note": ""
+      },
+      "trace": [
+        {
+          "stage": "rule_route",
+          "status": "completed",
+          "duration_ms": 0.05
+        },
+        {
+          "stage": "retrieval",
+          "status": "completed",
+          "duration_ms": 6.35
+        },
+        {
+          "stage": "answer",
+          "status": "skipped",
+          "reason": "offline 模式不生成或模拟答案"
+        }
+      ],
+      "id": "refusal_05",
+      "request_id": "48b4963e-23c1-49ab-82a7-e5714c54d352",
+      "mode": "offline",
+      "duration_ms": 6.42
+    }
+  ],
+  "model": null,
+  "refusal_reviews": {},
+  "metrics": {
+    "retrieval_hit": {
+      "passed": 20,
+      "total": 20,
+      "rate": 1.0
+    },
+    "citation_hit": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "refusal_correct": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "route_correct": {
+      "passed": 30,
+      "total": 30,
+      "rate": 1.0
+    },
+    "keyword_coverage": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "process_intent": {
+      "passed": 30,
+      "total": 30,
+      "rate": 1.0,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 25
+    }
+  },
+  "scores": {
+    "hr_01": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "hr_02": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "hr_03": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "hr_04": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "hr_05": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "finance_01": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "finance_02": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "finance_03": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "finance_04": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "finance_05": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "it_01": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "it_02": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "it_03": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "it_04": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "it_05": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "product_01": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "product_02": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "product_03": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "product_04": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "product_05": {
+      "retrieval_hit": true,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "process_01": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": true,
+      "field_results": null
+    },
+    "process_02": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": true,
+      "field_results": null
+    },
+    "process_03": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": true,
+      "field_results": null
+    },
+    "process_04": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": true,
+      "field_results": null
+    },
+    "process_05": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": true,
+      "field_results": null
+    },
+    "refusal_01": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "refusal_02": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "refusal_03": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "refusal_04": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    },
+    "refusal_05": {
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "keyword_hits": null,
+      "refusal_marker": null,
+      "refusal_correct": null,
+      "route_correct": true,
+      "process_prediction": false,
+      "field_results": null
+    }
+  },
+  "errors": 0,
+  "pending_refusal_reviews": [],
+  "provenance": {
+    "base_git_head": "b56917a1c3429014c9eb2d30cd33f042aa7c8d95",
+    "git_branch": "master",
+    "uncommitted_business_changes": [
+      "backend/services/agent_router.py"
+    ],
+    "new_test_file": "tests/test_finance_it_route_boundaries.py",
+    "baseline_report": "eval/baseline_20261102_offline.json",
+    "baseline_sha256": "487882e0b2d273727af783acdd9315f8fcbaa07d01f7c2bc4fe778570fb31f2d",
+    "code_state_note": "HEAD 仍是 b56917a；本次结果来自未提交 Router 修复，不能把本结果标为原 HEAD 原样结果。",
+    "code_sha256_raw_bytes": {
+      "backend/__init__.py": "e991845fd90e93c6ef9308f3f2b3e674fa5844510fd072fb4bde28cd6e8eb26a",
+      "backend/api/__init__.py": "26e8a2ea7f280812c0c332ae85173e5444effceeea9031101b6503c85a0a75c7",
+      "backend/api/chat.py": "f3f37e47ff384532599c75921cadf9fa30b08ee422a8f957d1343bba392c3ef8",
+      "backend/api/feedback.py": "fe165b4508ce276203b766f48419ef8d68c943ff59c746e359a5f083351c2fdb",
+      "backend/api/processes.py": "be8103a18fb2d83c9c3dea1d8cd98bd03b91c2d4516236d8747cf21d0d85b238",
+      "backend/config.py": "244b9fea65b8ca08fa57ee65af5d8c29eaa07c7dd2d4980fa703db134bd56d0a",
+      "backend/db/__init__.py": "ea782058d4cab5ceb1146f8496721f4eebd61ddba69bc2507c14100e8f06db25",
+      "backend/db/connection.py": "4bcb5a43dc05eb9958ad28c370f1df7c77306e6a7d04a92fc46d53845218bdd6",
+      "backend/db/feedback_repository.py": "949ca64e1993deb202ff8fc09be6ecc1d6a1066dff739de809e9b2fb8fe79d0d",
+      "backend/db/init_db.py": "c5bcee77904eb77f453e62211e8fdb0f5264e0408dc742cd841b524b0390b831",
+      "backend/db/process_repository.py": "bbd4c8eb4adcbae1c2fb863da5aa5ed53944c8644115052177ced1402bfc6b74",
+      "backend/db/repository.py": "ca4c58e9753d0b3331e3d96b849f348dfb7d4afa4fe358df39722c5ff7bd1f17",
+      "backend/db/schema.py": "1733a803b6364525db4139c24df775915119d861adb1956fb9eaf5111b1b5bb0",
+      "backend/llm/__init__.py": "b04d91ac11953b35902a9f091181b32732f4ac3fd53a20db9982272b9bb9e37a",
+      "backend/llm/chat_model.py": "b650277b2828a7d93be0566c03598421b2f88be9fa54e7bf7b96bf1b4b771afc",
+      "backend/llm/client.py": "561246102bf08a31eda7f31c615e2587aff5dc7fcda474e25bb42be18bfd98ee",
+      "backend/main.py": "a945d97c563b2cfadcf07f752c8abb8fb17dce34326caa6dabcb6eab37654aab",
+      "backend/models/__init__.py": "a15e65456bb00a3dca0a31f5807c46ff1b0e1ed47362b7468a8a27d1793fe68a",
+      "backend/models/chat_model.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "backend/prompt/__init__.py": "6405022611b2efa813645bec83d4a07914584e17ce14650ec151b06e55d8d54a",
+      "backend/prompt/agent_prompts.py": "d916167f7244055885d59b0184a52e2e2601e89a35457b47b5d6d537402f195e",
+      "backend/prompt/base_prompt.py": "d54fa55c827d27b660ba8d67ca18002e9db2faf98352cfc0724a79b8431faa95",
+      "backend/prompt/process_prompts.py": "ffdfaa07a7973d0d414d9a907a084c4b5e2e3b83e31307a27bdc8f7ee659f7c5",
+      "backend/prompt/prompt_builder.py": "001ad1b13e08e5b2d39fe85c4d7213f57f48f8c9b2b140b83f8c7f033bc39001",
+      "backend/prompt/prompt_templates.py": "0d644d018b8e32028e2cf3aaffd484fe977f53e1ebe0d4d6f180789a84a48d41",
+      "backend/rag/__init__.py": "0dc49c4dd3e22c06d142aa59866775cb05f38f323f6b103e15c6818bc44ae2d8",
+      "backend/rag/categories.py": "fa0d96cb7cd4800ff2cff82661082566b0c45d3e4ec34da9ab70c45101ef21ce",
+      "backend/rag/chunker.py": "163133165886fd4e845b0d9b6ac276a0923d0318452c528c33654fd4f6de74d5",
+      "backend/rag/embedding_client.py": "6a5e04b7f947e1432e08a9b3a51aae4bc8fb9f9525f5a5952b1e2c9a541d539b",
+      "backend/rag/knowledge_bases.py": "2f0fc15c9e99d0d971556b757b08bf68eaae23b088737d918589f48aa683fb07",
+      "backend/rag/retriever.py": "375628b7397361f316348c341953b2c18d4afa09d62ab1f62e1e68954a6ca1af",
+      "backend/rag/service.py": "6ced39142e2aa44fc6e7b419da6277484bc13fc2aeabac3a8f61e263a5f8bba0",
+      "backend/rag/store.py": "38e830026b3769e21f92d2720062edb0bb5553eb906b9cc407523f9becd4c939",
+      "backend/rag/tools.py": "063892472d3f6736cb031bbd8ae44a3569e8ec92477e3409957548103f1d488f",
+      "backend/rag/vector_store.py": "a5c57af9211bc40fd475707a5e69a7f2902e522d732d56cb39f2093cba4513ba",
+      "backend/schema/__init__.py": "9ca66718172205571fca94a02d3604bd8f35ec2ab57fb0fcff1d0d7583ab28d3",
+      "backend/schema/chat_schema.py": "b092d1a22f2b4c8a65f03a541881bdef9a3bd9675dfe0284a62c1a54a0ac1d5f",
+      "backend/schema/process_schema.py": "f93b4f9ffc79ae47af293567d3a40ffce44ed7a99105cd3708395636ab09d740",
+      "backend/schema/process_submission_schema.py": "6d05cc28b5bb8e6f2d2a30ac8bd78810cb8feccd2c51fe73d42b801eabc32efb",
+      "backend/services/__init__.py": "b781eda2914a4389db6c01c5f08a47345ee16a2cacf991d7476553d668448eda",
+      "backend/services/agent_router.py": "80fdaf76747b4a5c9d3795b3807bbf6f8b63618fd46ba99cf5012ac8e8df4842",
+      "backend/services/agent_service.py": "f449176d46671984b7b6642342ccd69870898c2c8a7eeac677e2d689e721db80",
+      "backend/services/chat_service.py": "189777fb74d03980490c8de6b737c6aaa6689f0c27430a1eb53c4b2a0a1fc4fc",
+      "backend/services/execution_trace.py": "08078b213515b98d797fc22eee50505118fbc4f164aafa990e6c8198931c31d6",
+      "backend/services/message_metadata.py": "4d0bba9f045528f7b6472c12fa368c577937048460967a2f0ae6927443cc60ca",
+      "backend/services/process_extraction.py": "c463da569fe768b57b80e48e1cb36b99a752b782b5dda6753425da08ae42cf77",
+      "backend/services/process_submission.py": "0516341e25a8d8c5a616ddb5aef705ac07c29025023768ec51d0399ed371bce1",
+      "backend/services/session_title.py": "d39e63efc3238f2c375fabe1744f1b10ebbe2fb325f93c26a9de2cf1a4d5932a",
+      "backend/services/workflow_engine.py": "753043382c1abba65ae6fbf2f5954033332f7ba47199302d5e97d3914d035230",
+      "backend/utils/__init__.py": "698706df7cef9f5c7c06aa7be09e7e6fb0251541fa20ccbd768896a1642e0908",
+      "backend/utils/stream_helper.py": "22913ec755808450117959f6ba7b96e7cb41d40eb0d0c258b2dc446ad1592a7d",
+      "backend/utils/workflow_formatter.py": "78289f6b82132e5d040e230312b321af741c5d70e093586e2f7b53cda84ca477",
+      "eval/run_week4.py": "5f59b42a215aef6e78ad8bd3e239e8089b4e2f2a596cb155fbee4848a820f897",
+      "eval/week4_metrics.py": "af28ef0337e3ef701d67376bfddb206e1af626a6266bdb63ec8c15612b277782",
+      "requirements.txt": "b543672da5f5df408d91caf81c30c532bf3729a33194dbf0151623d4e1ba05f2",
+      "tests/test_finance_it_route_boundaries.py": "211734debfe82429d000aa35b6977eb076f128ffafd6415a537cfea9c64ffc94"
+    },
+    "execution": "以一次性 stdin/runpy 包装器执行 eval/run_week4.py --mode offline --retrieval-mode keyword --top-k 3 --output eval/finance_it_router_20261102_offline.json；源码无评测保护补丁。"
+  },
+  "offline_safety": {
+    "network_blocked": true,
+    "model_calls_blocked": true,
+    "huggingface_offline": true,
+    "dotenv_loading_disabled": true,
+    "blocked_attempt_count": 0,
+    "blocked_attempts": [],
+    "database": "独立临时 SQLite，未读写业务数据，不连接 Chroma 或 n8n"
+  },
+  "comparison": {
+    "same_cases_sha256": true,
+    "same_corpus_sha256": true,
+    "before_metrics": {
+      "retrieval_hit": {
+        "passed": 20,
+        "total": 20,
+        "rate": 1.0
+      },
+      "citation_hit": {
+        "passed": 0,
+        "total": 0,
+        "rate": null
+      },
+      "refusal_correct": {
+        "passed": 0,
+        "total": 0,
+        "rate": null
+      },
+      "route_correct": {
+        "passed": 29,
+        "total": 30,
+        "rate": 0.9667
+      },
+      "keyword_coverage": {
+        "passed": 0,
+        "total": 0,
+        "rate": null
+      },
+      "process_intent": {
+        "passed": 30,
+        "total": 30,
+        "rate": 1.0,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 25
+      }
+    },
+    "after_metrics": {
+      "retrieval_hit": {
+        "passed": 20,
+        "total": 20,
+        "rate": 1.0
+      },
+      "citation_hit": {
+        "passed": 0,
+        "total": 0,
+        "rate": null
+      },
+      "refusal_correct": {
+        "passed": 0,
+        "total": 0,
+        "rate": null
+      },
+      "route_correct": {
+        "passed": 30,
+        "total": 30,
+        "rate": 1.0
+      },
+      "keyword_coverage": {
+        "passed": 0,
+        "total": 0,
+        "rate": null
+      },
+      "process_intent": {
+        "passed": 30,
+        "total": 30,
+        "rate": 1.0,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 25
+      }
+    },
+    "route_changes": [
+      {
+        "id": "refusal_05",
+        "before": "it_support",
+        "after": "finance_process"
+      }
+    ],
+    "regressions": [],
+    "baseline_preserved": true
+  },
+  "boundary_tests": {
+    "unique_cases": 24,
+    "before_correct": 14,
+    "after_correct": 24,
+    "before_execution": "从 HEAD 原始源文件 AST 提取原路由和申请判断函数执行，共用相同枚举和决策类型；非模拟路由结果。",
+    "results": [
+      {
+        "id": "finance_credentials",
+        "question": "财务报销系统的管理员账号和初始密码分别是什么？",
+        "expected_route": "finance_process",
+        "before_route": "it_support",
+        "after_route": "finance_process",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_login",
+        "question": "财务系统登录失败，应该联系谁？",
+        "expected_route": "finance_process",
+        "before_route": "it_support",
+        "after_route": "finance_process",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "expense_permission",
+        "question": "费用报销平台的审批权限由谁配置？",
+        "expected_route": "finance_process",
+        "before_route": "it_support",
+        "after_route": "finance_process",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "payment_account",
+        "question": "付款管理系统的管理员账户在哪里查看？",
+        "expected_route": "finance_process",
+        "before_route": "finance_process",
+        "after_route": "finance_process",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "invoice_password",
+        "question": "发票平台的初始密码如何重置？",
+        "expected_route": "finance_process",
+        "before_route": "finance_process",
+        "after_route": "finance_process",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_via_vpn",
+        "question": "通过VPN访问财务报销系统时，系统管理员账号是什么？",
+        "expected_route": "finance_process",
+        "before_route": "it_support",
+        "after_route": "finance_process",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_after_server",
+        "question": "服务器已经恢复，财务系统的登录密码如何修改？",
+        "expected_route": "finance_process",
+        "before_route": "knowledge_qa",
+        "after_route": "finance_process",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_policy",
+        "question": "财务报销需要哪些发票，金额超过5000元由谁审批？",
+        "expected_route": "finance_process",
+        "before_route": "finance_process",
+        "after_route": "finance_process",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "问题包含财务关键词，属于财务流程"
+      },
+      {
+        "id": "linux_admin",
+        "question": "Linux服务器的管理员账号和初始密码是什么？",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "windows_admin",
+        "question": "Windows操作系统的管理员密码怎么重置？",
+        "expected_route": "it_support",
+        "before_route": "knowledge_qa",
+        "after_route": "it_support",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "computer_admin",
+        "question": "计算机系统管理员凭据由谁保管？",
+        "expected_route": "it_support",
+        "before_route": "knowledge_qa",
+        "after_route": "it_support",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_server",
+        "question": "财务系统所在服务器的管理员账号由谁管理？",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_database",
+        "question": "财务报销系统的数据库管理员密码如何轮换？",
+        "expected_route": "it_support",
+        "before_route": "finance_process",
+        "after_route": "it_support",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_os",
+        "question": "财务平台所在Linux操作系统的root口令如何重置？",
+        "expected_route": "it_support",
+        "before_route": "knowledge_qa",
+        "after_route": "it_support",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_staff_vpn",
+        "question": "财务部员工的VPN账号登录失败如何处理？",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_staff_gitlab",
+        "question": "负责报销开发的GitLab管理员权限由谁审批？",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_staff_pc",
+        "question": "处理报销的电脑管理员账户被锁定了，怎么办？",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "finance_context_network",
+        "question": "财务系统无法访问，VPN账号认证失败如何排查？",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "vpn_before_finance",
+        "question": "VPN账号已解锁，财务系统的管理员密码如何重置？",
+        "expected_route": "finance_process",
+        "before_route": "it_support",
+        "after_route": "finance_process",
+        "before_correct": false,
+        "after_correct": true,
+        "reason": "按账号、凭据或访问意图所关联的系统对象区分财务业务与 IT 支持"
+      },
+      {
+        "id": "generic_account",
+        "question": "我的账号一直登录失败，怎么排查？",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "问题包含IT关键词，属于IT支持"
+      },
+      {
+        "id": "application",
+        "question": "我是财务部王芳，请帮我提交报销申请。",
+        "expected_route": "process_apply",
+        "before_route": "process_apply",
+        "after_route": "process_apply",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "用户明确要求办理或提交申请，属于流程申请"
+      },
+      {
+        "id": "product",
+        "question": "涉及财务系统权限的版本发布检查需要哪些步骤？",
+        "expected_route": "product_doc",
+        "before_route": "product_doc",
+        "after_route": "product_doc",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "问题涉及产品发布治理或客户反馈处理规范，属于产品资料"
+      },
+      {
+        "id": "security",
+        "question": "公司财务电脑允许安装未经批准的软件吗？",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "问题涉及企业数据或设备使用与安全制度，需要 IT 知识库依据"
+      },
+      {
+        "id": "unrelated",
+        "question": "员工年假需要提前几天申请？",
+        "expected_route": "knowledge_qa",
+        "before_route": "knowledge_qa",
+        "after_route": "knowledge_qa",
+        "before_correct": true,
+        "after_correct": true,
+        "reason": "问题未命中特定业务流程关键词，默认按知识问答处理"
+      }
+    ],
+    "regressions": []
+  },
+  "existing_extra_rule_regression": {
+    "case_count": 16,
+    "before_correct": 14,
+    "after_correct": 14,
+    "results": [
+      {
+        "id": "holdout_product_01",
+        "expected_route": "product_doc",
+        "before_route": "knowledge_qa",
+        "after_route": "knowledge_qa",
+        "before_correct": false,
+        "after_correct": false,
+        "question": "正式上线前，需求什么时候锁定？锁定后还能改哪些内容？"
+      },
+      {
+        "id": "holdout_product_02",
+        "expected_route": "product_doc",
+        "before_route": "knowledge_qa",
+        "after_route": "knowledge_qa",
+        "before_correct": false,
+        "after_correct": false,
+        "question": "新版本先给一小部分用户开放时，如何判断可以继续扩大范围？"
+      },
+      {
+        "id": "holdout_product_03",
+        "expected_route": "product_doc",
+        "before_route": "product_doc",
+        "after_route": "product_doc",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "客户报告严重影响使用的问题后，产品团队按什么节奏同步处理进度？"
+      },
+      {
+        "id": "holdout_product_04",
+        "expected_route": "product_doc",
+        "before_route": "product_doc",
+        "after_route": "product_doc",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "产品 FAQ 的功能说明在哪里查看？"
+      },
+      {
+        "id": "holdout_it_01",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "我的账号今天一直登录失败，应该怎么排查？"
+      },
+      {
+        "id": "holdout_it_02",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "VPN连接失败并提示认证错误，怎么处理？"
+      },
+      {
+        "id": "holdout_process_01",
+        "expected_route": "process_apply",
+        "before_route": "process_apply",
+        "after_route": "process_apply",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "我是研发部赵明，请帮我开通GitLab只读权限。"
+      },
+      {
+        "id": "holdout_finance_01",
+        "expected_route": "finance_process",
+        "before_route": "finance_process",
+        "after_route": "finance_process",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "差旅费用报销需要提供哪些票据？"
+      },
+      {
+        "id": "security_01",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "按公司安全制度，业务源码能上传到员工自己的代码仓库吗？"
+      },
+      {
+        "id": "security_02",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "公司的办公电脑允许安装未经批准的软件吗？"
+      },
+      {
+        "id": "security_03",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "把客户业务数据拷贝到个人网盘是否符合公司的安全规范？"
+      },
+      {
+        "id": "security_04",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "公司电脑在离职交接前，业务资料应按什么要求清理？"
+      },
+      {
+        "id": "security_05",
+        "expected_route": "it_support",
+        "before_route": "it_support",
+        "after_route": "it_support",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "能将公司的业务代码复制到自己的私人笔记本用于办公吗？"
+      },
+      {
+        "id": "security_06",
+        "expected_route": "product_doc",
+        "before_route": "product_doc",
+        "after_route": "product_doc",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "版本发布前安全检查未通过，可以跳过检查直接上线吗？"
+      },
+      {
+        "id": "security_07",
+        "expected_route": "knowledge_qa",
+        "before_route": "knowledge_qa",
+        "after_route": "knowledge_qa",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "员工年假需要提前几天提交申请？"
+      },
+      {
+        "id": "security_08",
+        "expected_route": "finance_process",
+        "before_route": "finance_process",
+        "after_route": "finance_process",
+        "before_correct": true,
+        "after_correct": true,
+        "question": "差旅住宿报销有哪些金额标准？"
+      }
+    ],
+    "regressions": [],
+    "note": "附加现有 8 条产品相似表达和 8 条安全规则回归，不调用 run_routing_eval.py 的 live 入口。原本错误不因本修复强行修正。",
+    "unresolved_cases": [
+      {
+        "id": "holdout_product_01",
+        "expected_route": "product_doc",
+        "before_route": "knowledge_qa",
+        "after_route": "knowledge_qa",
+        "before_correct": false,
+        "after_correct": false,
+        "question": "正式上线前，需求什么时候锁定？锁定后还能改哪些内容？"
+      },
+      {
+        "id": "holdout_product_02",
+        "expected_route": "product_doc",
+        "before_route": "knowledge_qa",
+        "after_route": "knowledge_qa",
+        "before_correct": false,
+        "after_correct": false,
+        "question": "新版本先给一小部分用户开放时，如何判断可以继续扩大范围？"
+      }
+    ]
+  },
+  "unit_tests": {
+    "command": "unittest discover -s tests -p test_*.py（一次性保护包装器）",
+    "total": 85,
+    "failures": 0,
+    "errors": 0,
+    "result": "passed",
+    "duration_seconds": 13.359,
+    "network_policy": "允许 Windows asyncio 的本机回环；禁止外部连接。外部尝试次数 0。",
+    "new_test_methods": [
+      "FinanceITRouteBoundaryTests.test_system_access_context_and_adjacent_domains",
+      "FinanceITRouteBoundaryTests.test_actual_router_fallback_respects_rag_switch"
+    ],
+    "new_test_scope": "24 条独立边界表达，含 48 个 RAG 开关/真实规则降级组合。",
+    "initial_attempt_note": "首次全量运行的网络保护拦截本机回环，造成 asyncio 相关测试错误；同时 finance_via_vpn 用例暴露逗号关联截断。修正测试进程保护、允许短语内逗号后重跑，全 85 项通过。未修改现有测试或业务异步实现。"
+  },
+  "metric_definitions": {
+    "retrieval_hit": "仅 expected_source 非空的 20 题计分：top_k 返回任一 chunk.file_name 与金标来源文件名相等且无执行错误即命中。不是证据段落召回率、Precision@k 或语义正确率。",
+    "route_correct": "30 题实际 route 与 expected_route 完全相同且无错误计通过，规则路由而非模型路由。",
+    "process_intent": "30 题按 route == process_apply 二分类；正例 5、负例 25；accuracy=(TP+TN)/30，另列 TP/FP/FN/TN。",
+    "citation_hit": "未评估。仅 live：答案 [来源: 文件#chunk-n] 必须属于实际返回标签且对应 expected_source。",
+    "keyword_coverage": "未评估。仅 live 且 expected_source 非空：正文移除来源标签后 NFKC/去空白/casefold，事实组内任一同义词命中计该组通过；通过组数/全部组数。",
+    "refusal_correct": "未评估。仅 live should_reject 题：运行错误判失败，否则须人工复核 correct 布尔值、理由及匹配实际答案的 SHA-256。不能用 no_hit 或拒答标记替代。",
+    "field_results": "未评估。仅 live 流程题：extraction.status == extracted，六字段非空字符串归一化严格匹配或与预期 null 一致；本次各题均 null。",
+    "null_metrics": "未评估指标保留原始 passed=0,total=0,rate=null 表示无测量，不表示通过或 0%准确率；pending_refusal_reviews=[] 是离线跳过，并非已复核。"
+  },
+  "unassessed": [
+    "真实 LLM 路由和 Query Rewrite（模型有效结果仍优先，规则修复不覆盖模型决策）",
+    "答案生成正确性、引用、关键词覆盖、拒答输出正确性",
+    "流程字段提取与执行",
+    "向量检索、Embedding、多轮、HTTP/SSE 与浏览器交互"
+  ],
+  "known_limitations": [
+    "这是有限系统对象、访问意图和邻近窗口的确定性规则，不是语义解析；未列系统别名、反向指代和长距离关联仍可能误判。",
+    "同一句中多个独立请求目前仍只返回单一路由；本规则选择最后一个带邻近访问意图的系统对象，不支持拆分多任务。",
+    "产品治理及企业设备/数据安全规则仍优先，流程明确申请分支仍优先；没有改动这些政策。",
+    "既有产品相似表达 holdout_product_01（需求何时锁定）、holdout_product_02（先给一小部分用户开放）仍被规则分类为 knowledge_qa，期望 product_doc；修复前后相同，本次未扩大范围。"
+  ]
+}
