@@ -12,11 +12,13 @@ _MAX_ANSWER_REQUESTS = 5
 _MAX_OUTPUT = 384
 
 
-def live_model_adapters():
+def live_model_adapters(*, answer_budget=_MAX_ANSWER_REQUESTS):
     import os
 
     if os.getenv('RAG_PHASE1C_ALLOW_PAID') != 'I_ACCEPT_MODEL_CHARGES':
         raise ValueError('真实模型需要显式费用授权')
+    if not 1 <= answer_budget <= 25:
+        raise ValueError('真实验收最多允许 25 次生成请求')
     profile = EmbeddingProfile('openai', 'qwen3.7-text-embedding-flash', 1024, False)
     if (settings.embedding_provider, settings.embedding_model) != (profile.provider, profile.model):
         raise ValueError('模型配置与现有向量 Profile 不一致')
@@ -47,7 +49,7 @@ def live_model_adapters():
         if budget < 1:
             raise ValueError('超过验收输入的字节预算')
         trimmed = evidence.encode('utf-8')[:budget].decode('utf-8', errors='ignore')
-        reserve('answer', _MAX_ANSWER_REQUESTS)
+        reserve('answer', answer_budget)
         yield from stream_chat_model(chat, [
             {'role': 'system', 'content': prompt + '\n' + trimmed},
             {'role': 'user', 'content': question},

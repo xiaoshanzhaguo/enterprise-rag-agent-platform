@@ -9,8 +9,10 @@ from backend.db.repository import _message_row_to_dict
 from backend.modules.workspace.router import Session, current_postgres_user
 from backend.schema.chat_schema import ChatSessionDetailResponse, ChatSessionRenameRequest
 from backend.schema.feedback_schema import FeedbackRequest, FeedbackReviewRequest, ReviewStatus
+from backend.services.session_title import build_fallback_session_title, is_default_title
 from .feedback_service import FeedbackConflict, list_feedback, review_feedback, save_feedback
-from .repository import delete_owned_conversation, owned_history, rename_owned_conversation
+from .repository import (delete_owned_conversation, owned_history, owned_title_input,
+                         rename_owned_conversation, save_automatic_title)
 
 router = APIRouter()
 
@@ -41,6 +43,24 @@ async def rename_session(session_id: str, body: ChatSessionRenameRequest, sessio
         if not await rename_owned_conversation(session, session_id, user['id'], body.title, now):
             raise HTTPException(404, '会话不存在。')
     return {'session_id': session_id, 'title': body.title}
+
+
+@router.post('/chat_session/{session_id}/auto_title')
+async def auto_title(session_id: str, session: Session, user=Depends(chat_user)):
+    async with session.begin():
+        snapshot = await owned_title_input(session, session_id, user['id'])
+        if snapshot is None:
+            raise HTTPException(404, '会话不存在或已被删除。')
+        title, mode, question = snapshot
+        if is_default_title(title) and question and question.strip():
+            generated = build_fallback_session_title(question, mode)
+            title = await save_automatic_title(session, session_id, user['id'], title, generated)
+            if title is None:
+                latest = await owned_title_input(session, session_id, user['id'])
+                if latest is None:
+                    raise HTTPException(404, '会话不存在或已被删除。')
+                title = latest[0]
+    return {'session_id': session_id, 'title': title or '新会话'}
 
 
 @router.delete('/chat_session/{session_id}')

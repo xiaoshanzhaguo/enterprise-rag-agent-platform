@@ -107,6 +107,41 @@ class WorkspacePostgresTests(unittest.TestCase):
             client.cookies.set('workspace_session', token)
             self.assertEqual(client.get('/workspace/me').status_code, 401)
 
+    def test_auto_title_uses_first_question_and_preserves_ownership(self):
+        from backend.db.postgres import create_engine, create_session_factory
+        from backend.modules.conversations.models import Message
+        from backend.postgres_app import create_postgres_app
+
+        async def add_questions():
+            engine = create_engine(self.settings)
+            try:
+                async with create_session_factory(engine).begin() as session:
+                    session.add_all(Message(session_id=self.code, role='user', content=text, message_order=order,
+                                            created_at='2026-12-01 10:00:00')
+                                    for order, text in enumerate(('年假如何申请？', '报销需要什么？'), start=2))
+            finally:
+                await engine.dispose()
+
+        history = f'/chat_session/{self.code}'
+        url = history + '/auto_title'
+        with TestClient(create_postgres_app(self.settings)) as client:
+            self.assertEqual(client.post(url).status_code, 401)
+            self.assertEqual(client.post('/workspace/login', json={'username': self.code + 'other',
+                                                                   'password': self.password}).status_code, 200)
+            self.assertEqual(client.post(url).status_code, 404)
+            self.assertEqual(client.post('/workspace/login', json={'username': self.code + 'owner',
+                                                                   'password': self.password}).status_code, 200)
+            self.assertEqual(client.post(url).json()['title'], '新会话')
+            self.assertIsNone(client.get(history).json()['title'])
+            asyncio.run(add_questions())
+            result = client.post(url)
+            self.assertEqual(result.status_code, 200, result.text)
+            title = result.json()['title']
+            self.assertIn('年假', title)
+            self.assertEqual(client.get(history).json()['title'], title)
+            self.assertEqual(client.patch(history, json={'title': '手工名称'}).status_code, 200)
+            self.assertEqual(client.post(url).json()['title'], '手工名称')
+
     def test_feedback_permissions_history_and_review(self):
         from backend.db.postgres import create_engine, create_session_factory
         from backend.modules.conversations.models import Message

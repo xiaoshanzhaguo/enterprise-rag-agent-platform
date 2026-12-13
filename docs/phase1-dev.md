@@ -58,6 +58,18 @@ npm.cmd run dev -- --host 127.0.0.1 --port 15171 --strictPort
 
 固定模型模式用于开发与验收存储链路。真实模型模式要求显式授权，并使用已准备好的历史向量集合。Standalone 需独立服务和独立数据库后再验收。未迁移的接口会明确提示不可用，开发入口不回退到 SQLite 或 ChromaDB。
 
+新栈会用首条问题自动填写默认会话标题，保留手动设置的名称。新版流程助手使用审批规则和结构化表单，工单状态通过 PostgreSQL 保存，Dify 通知通过工单事件投递。旧版文本字段提取和独立模拟流程随稳定版保留。
+
+### 第四周同题验收
+
+按下文回归命令设置测试依赖及 `RAG_MIGRATION_TEST_PG_URL` 后，在根目录运行以下命令。脚本使用独立知识库和临时 Milvus Lite 集合，复用 79 条文档向量和原题的查询向量，输出独立报告。
+
+```powershell
+& $py -m eval.dev_week4_retrieval --output eval/local/dev-week4-retrieval.json
+```
+
+获得费用授权后可为命令加 `--live --confirm-paid`，另设 `RAG_PHASE1C_ALLOW_PAID=I_ACCEPT_MODEL_CHARGES`，并选择真实入口允许的 `LLM_MODEL`。实际生成最多 25 次，无额外 Embedding 请求。5 道流程题单列，引用及拒答语义仍需复核。每次使用新的输出文件名。
+
 ### 混合检索
 
 新栈默认采用向量检索。体验安心保式的 BM25 与向量双路召回时，先准备独立的 `rag_migration_dev_hybrid_*` PostgreSQL 数据库，执行 `alembic upgrade head`，再按本页的方式初始化测试账号和知识库。启动时在当前 PowerShell 中设置：

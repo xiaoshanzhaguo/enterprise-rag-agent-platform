@@ -26,6 +26,26 @@ async def rename_owned_conversation(session, session_id, user_id, title, now):
     )
 
 
+async def owned_title_input(session, session_id, user_id):
+    first_question = (
+        select(Message.content).where(Message.session_id == Conversation.id, Message.role == 'user')
+        .order_by(Message.message_order, Message.id).limit(1).correlate(Conversation).scalar_subquery()
+    )
+    return (await session.execute(
+        select(Conversation.title, Conversation.mode, first_question)
+        .where(Conversation.id == session_id, Conversation.owner_user_id == user_id)
+    )).one_or_none()
+
+
+async def save_automatic_title(session, session_id, user_id, expected_title, title):
+    # 标题由首条问题生成，写入时再检查快照，避免覆盖手动改名。
+    return await session.scalar(
+        update(Conversation).where(Conversation.id == session_id, Conversation.owner_user_id == user_id,
+                                   Conversation.title.is_not_distinct_from(expected_title))
+        .values(title=title).returning(Conversation.title)
+    )
+
+
 async def delete_owned_conversation(session, session_id, user_id, now):
     conversation = await session.scalar(select(Conversation).where(
         Conversation.id == session_id, Conversation.owner_user_id == user_id,
