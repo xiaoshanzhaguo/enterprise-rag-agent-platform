@@ -76,7 +76,7 @@ code { font-family: 'Cascadia Code', Consolas, monospace; font-size: var(--text-
 .ghost-button, .process-secondary-button { border-color: var(--line); border-radius: 8px; font-size: var(--text-md); font-weight: 500; padding: 9px 12px; min-height: 44px; }
 .ghost-button:hover:not(:disabled), .process-secondary-button:hover:not(:disabled) { background: var(--accent-soft); }
 .field span { font-size: var(--text-sm); font-weight: 600; }
-.field input, .field select, .field textarea { border-color: #d7dfe9; border-radius: 8px; font-size: var(--text-base); line-height: 1.65; }
+.field input, .field select, .field textarea, .field-control-surface { border-color: #d7dfe9; border-radius: 8px; font-size: var(--text-base); line-height: 1.65; }
 .field input:disabled, .field textarea:disabled { background: #f8fafc; color: #94a3b8; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); outline: 3px solid var(--accent-soft); }
 .alert { border-radius: 9px; font-size: var(--text-md); line-height: 1.7; }
@@ -119,6 +119,20 @@ code { font-family: 'Cascadia Code', Consolas, monospace; font-size: var(--text-
 .execution-table td > strong, .execution-table td > small, .execution-table td > code { display: block; }
 .execution-table strong { font-size: var(--text-md); font-weight: 500; }
 .execution-table small, .execution-table code { margin-top: 5px; color: var(--muted); font-size: var(--text-xs); }
+.ticket-log-statuses { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.ticket-log-detail { display: grid; gap: 12px; }
+.ticket-log-detail :is(dd, p) { overflow-wrap: anywhere; }
+.ticket-log-toolbar { justify-content: flex-start; }
+.ticket-log-toolbar > .scope-select { width: min(100%, 148px); }
+.ticket-log-toolbar > button:last-child { margin-inline-start: auto; }
+.ticket-log-table :is(small, code) { display: block; margin-top: 3px; color: var(--muted); }
+.ticket-delivery-summary { display: grid; gap: 4px; }
+.ticket-delivery-summary small, .ticket-log-notice { color: var(--muted); }
+.ticket-log-notice { margin: 0 18px 12px; }
+.ticket-log-detail h4, .ticket-log-events p { margin: 0; }
+.ticket-log-events { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ticket-log-events > li { display: grid; gap: 5px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.ticket-log-events small { color: var(--muted); }
 .time-cell { font-variant-numeric: tabular-nums; color: var(--muted); }
 .status-badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 5px; padding: 3px 8px; font-size: var(--text-xs); white-space: nowrap; font-weight: 500; }
 .status-badge i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }

@@ -2,7 +2,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from contextlib import aclosing
 from sqlalchemy import func, select
@@ -10,8 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.api.workspace_auth import check_module_access
-from backend.modules.conversations.models import Conversation, Message
-from backend.modules.document_categories.models import DocumentCategory
+from backend.modules.conversations.models import Conversation, DeletedConversation, Message
 from backend.modules.knowledge_bases.models import KnowledgeBase
 from backend.modules.workspace.router import Session, current_postgres_user
 from backend.rag.milvus_adapter import MilvusChunkStore
@@ -20,9 +19,9 @@ from backend.schema.document_deletion_schema import DeleteDocumentRequest, Retry
 from backend.schema.rag_index_schema import IndexActionRequest
 from backend.utils.stream_helper import to_sse
 from .deletion import execute_deletion, stage_deletion
-from .indexing import execute_index, ingest_document, stage_version, timestamp
+from .indexing import execute_index, ingest_document, prepare_existing_index, stage_version, timestamp
 from .qa import generate_deltas, load_evidence, persist_answer
-from .repository import deletion_receipt, document_status
+from .repository import deletion_receipt, document_preview, document_status
 from .models import DeletionTask, Document, IndexTask
 from backend.rag.document_text import DocumentExtractionError, extract_document_text, read_document_bytes
 from starlette.concurrency import run_in_threadpool
@@ -69,6 +68,9 @@ def create_rag_router(runtime):
                 id=body.session_id, mode=body.mode, title=body.title, owner_user_id=user['id'],
                 created_at=now, updated_at=now,
             ).on_conflict_do_nothing(index_elements=[Conversation.id]))
+            # 插入后复核删除记录，防止客户端重试在并发删除提交后重建同一会话。
+            if await session.get(DeletedConversation, body.session_id) is not None:
+                raise HTTPException(409, '会话已删除，请新建会话。')
             row = await session.get(Conversation, body.session_id)
             if not row or row.owner_user_id != user['id']:
                 raise HTTPException(404, '会话不存在')
@@ -97,14 +99,6 @@ def create_rag_router(runtime):
         return {'knowledge_bases': [dict(knowledge_base_id=row.id, name=row.name,
                                          description=row.description, owner_role=row.owner_role) for row in rows]}
 
-    @router.get('/knowledge_base_categories')
-    async def list_categories(session: Session, user=Depends(current_postgres_user)):
-        check_module_access(user, 'chat', 'knowledge')
-        rows = await session.scalars(select(DocumentCategory).where(DocumentCategory.enabled.is_(True))
-                                     .order_by(DocumentCategory.label_key))
-        return {'categories': [dict(category_id=row.id, knowledge_base_type=row.id, label=row.label,
-                                    description=row.description) for row in rows]}
-
     @router.get('/rag_status/{session_id}')
     async def rag_status(session_id: str, knowledge_base_id: str, session: Session,
                          user=Depends(current_postgres_user)):
@@ -121,6 +115,7 @@ def create_rag_router(runtime):
                     file_names=sorted({row['file_name'] for row in primary.values() if row['file_name']}),
                     document_count=len(primary), chunk_count=sum(row['chunk_count'] for row in primary.values()),
                     supports_content_replacement=True,
+                    supports_document_preview=True,
                     expires_in_seconds=0, effective_retrieval_mode=retrieval_mode)
 
     @router.post('/index_document') # 接收正文和目标知识库。
@@ -172,6 +167,36 @@ def create_rag_router(runtime):
                     knowledge_base_id=knowledge_base_id, vector_index=row['vector_index'],
                     is_current_version=row['is_current_version'],
                     text_status='persisted', state_confirmed=True, status_url=f'/rag_index_operations/{operation_id}')
+
+    @router.get('/documents/{document_id}/preview')
+    async def preview_document(document_id: int, knowledge_base_id: str, session: Session, response: Response,
+                               user=Depends(current_postgres_user)):
+        check_module_access(user, 'knowledge')
+        preview = await document_preview(session, knowledge_base_id, document_id)
+        if not preview or not preview['text']:
+            raise HTTPException(404, '当前知识库没有此文档的可预览正文')
+        response.headers['Cache-Control'] = 'no-store'
+        return preview
+
+    @router.post('/documents/{document_id}/index')
+    async def index_existing(document_id: int, knowledge_base_id: str, request: Request,
+                             session: Session, user=Depends(current_postgres_user)):
+        check_module_access(user, 'knowledge')
+        if not runtime.allow_writes:
+            raise HTTPException(403, '真实模型验收期间暂停文档写入')
+        factory = request.app.state.postgres_sessions
+        try:
+            logical_id, operation_id, version = await prepare_existing_index(
+                factory, knowledge_base_id=knowledge_base_id, document_id=document_id, store=runtime.store)
+            if version is not None:
+                await execute_index(factory, knowledge_base_id=knowledge_base_id, logical_id=logical_id,
+                                    document_id=document_id, store=runtime.store, embed=runtime.embed,
+                                    expected_version=version)
+        except LookupError as error:
+            raise HTTPException(404, str(error)) from None
+        except VersionConflict as error:
+            raise HTTPException(409, str(error)) from None
+        return await operation_response(session, operation_id, knowledge_base_id, document_id)
 
     @router.get('/rag_index_operations/{operation_id}')
     async def read_operation(operation_id: str, knowledge_base_id: str, session: Session,

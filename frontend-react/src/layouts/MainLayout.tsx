@@ -48,7 +48,8 @@ export function MainLayout() {
     }
   }, [account.id, canApprove, pathname, approvalRevision])
   const groups = navigationGroups.map(group => ({ ...group, items: group.items.filter(item =>
-    item.id === 'feedback' ? account.role === 'admin' : canOpenModule(account.module_permissions, item.id),
+    item.id === 'feedback' ? account.role === 'admin'
+      : (item.id === 'logs' && account.role === 'admin') || canOpenModule(account.module_permissions, item.id),
   ) }))
     .filter(group => group.items.length)
   const signOut = useContext(WorkspaceSignOut)
@@ -103,7 +104,8 @@ export function MainLayout() {
             const Icon = icons[id]
             const hasPending = id === 'tickets' && pendingApprovals > 0
             const accessLabel = hasPending ? `${label}，${pendingApprovals} 张待审批` : label
-            return <NavLink key={id} to={path} aria-label={accessLabel} title={collapsed ? accessLabel : undefined} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            const target = id === 'logs' && !account.module_permissions.includes('logs') ? '/logs/automation' : path
+            return <NavLink key={id} to={target} aria-label={accessLabel} title={collapsed ? accessLabel : undefined} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <Icon size={20} aria-hidden="true" /><span>{label}</span>
               {hasPending && <small className="nav-pending-badge" aria-hidden="true">{pendingApprovals > 99 ? '99+' : pendingApprovals}</small>}
             </NavLink>})}

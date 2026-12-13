@@ -48,6 +48,12 @@ export function searchKnowledgeBases(knowledgeBases: KnowledgeBaseItem[], query:
   return knowledgeBases.filter(item => item.name.toLocaleLowerCase().includes(keyword))
 }
 
+export function searchDocuments<T extends { name: string; primary: RagStatusDocument }>(groups: T[], query: string) {
+  const keyword = query.trim().toLocaleLowerCase()
+  return groups.filter(({ name, primary }) => name.toLocaleLowerCase().includes(keyword)
+    || primary.file_name?.toLocaleLowerCase().includes(keyword))
+}
+
 export function knowledgeAdminView(documents: RagStatusDocument[]) {
   const groups = groupDocumentVersions(documents).map(({ id, name, versions }) => {
     const current = versions.find(document => document.is_current_version && document.logical_enabled !== 0

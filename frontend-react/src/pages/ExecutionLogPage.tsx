@@ -7,6 +7,9 @@ import { EmptyState, ErrorNotice, StatusBadge } from '../components/WorkspaceUI'
 import { ScopeSelect } from '../components/ScopeSelect'
 import { formatTime, statusLabels } from '../api/processDisplay'
 import type { ProcessExecution, ProcessExecutionPage, ProcessStatus } from '../types/process'
+import { useWorkspaceAccount } from '../components/WorkspaceAccount'
+import { TicketExecutionLogPage } from './TicketExecutionLogPage'
+import { ExecutionLogTabs } from '../components/ExecutionLogTabs'
 
 const fieldLabels = { application_type: '申请类型', applicant: '申请人', department: '所属部门', permission_level: '权限级别', approver: '审批人', additional_info: '补充信息' }
 const statusHelp: Record<ProcessStatus, string> = {
@@ -17,6 +20,10 @@ const statusHelp: Record<ProcessStatus, string> = {
 }
 
 export function ExecutionLogPage() {
+  return useWorkspaceAccount().supports_ticket_execution_logs ? <TicketExecutionLogPage /> : <LegacyExecutionLogPage />
+}
+
+function LegacyExecutionLogPage() {
   const [params, setParams] = useSearchParams()
   const requestedPage = Number(params.get('page'))
   const page = Number.isInteger(requestedPage) && requestedPage > 0 && requestedPage <= 100000 ? requestedPage : 1
@@ -78,6 +85,7 @@ export function ExecutionLogPage() {
   return <section className="page-stack">
     <header className="page-header"><div><h2>每一次申请，都有记录。</h2><p>查看流程状态、核对申请字段，追溯已保存的模拟回执。</p></div>
       <button type="button" className="ghost-button" disabled={loading} onClick={() => setRevision(v => v + 1)}><RefreshCw size={16} className={loading ? 'spin' : ''} aria-hidden="true" />刷新记录</button></header>
+    <ExecutionLogTabs />
     <div className="metric-grid log-metrics" aria-label="全部流程记录统计">
       {[['全部申请', total, '所有已记录的流程申请'], ['模拟完成', counts?.simulated, '有效回执已保存'], ['待核对', counts ? counts.running + counts.timeout : undefined, '执行中或响应超时'], ['执行失败', counts?.failed, '请核对失败原因']].map(([label, value, note], index) =>
         <div className={`metric-card metric-${index}`} key={label}><span>{label}</span><strong>{value ?? '—'}</strong><small>{note}</small></div>)}

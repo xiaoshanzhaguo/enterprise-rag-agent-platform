@@ -24,6 +24,7 @@ export interface WorkspaceUser {
   enabled: boolean
   department: string | null
   module_permissions: WorkspaceModule[]
+  supports_ticket_execution_logs?: boolean
 }
 
 export interface ManagedWorkspaceUser extends WorkspaceUser {

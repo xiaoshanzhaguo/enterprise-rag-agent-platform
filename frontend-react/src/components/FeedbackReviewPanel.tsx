@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ClipboardCheck, MessageSquare, RefreshCw } from 'lucide-react'
-import { feedbackRatingLabels, feedbackReasons, fetchFeedback, reviewStatuses } from '../api/feedbackApi'
+import { feedbackRatingLabels, feedbackReasons, fetchFeedback, formatFeedbackTime, reviewStatuses } from '../api/feedbackApi'
 import type { FeedbackList, FeedbackRecord } from '../api/feedbackApi'
 import { formatApiError } from '../api/httpClient'
 import { EmptyState, ErrorNotice } from './WorkspaceUI'
@@ -72,7 +72,7 @@ export function FeedbackReviewPanel() {
               <td>{item.rating === 'unhelpful'
                 ? <span className={`review-badge review-${item.review_status}`}>{reviewStatuses[item.review_status]}</span>
                 : <span aria-label="仅供查看">—</span>}</td>
-              <td><time>{item.updated_at.replace('T', ' ')}</time></td>
+              <td><time dateTime={item.updated_at.replace(' ', 'T')}>{formatFeedbackTime(item.updated_at)}</time></td>
               <td><button type="button" className="text-button" onClick={event => {
                 detailTrigger.current = event.currentTarget
                 setSelected(item)

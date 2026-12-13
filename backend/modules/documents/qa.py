@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
 from backend.modules.conversations.models import Conversation, Message
-from backend.rag.service import build_source_label, render_rag_context
+from backend.rag.service import NO_RAG_EVIDENCE_MESSAGE, build_source_label, render_rag_context
 from backend.services.agent_service import _build_agent_answer_system_prompt
 from .indexing import timestamp
 from .models import LogicalDocument
@@ -37,6 +37,7 @@ async def generate_deltas(runtime, evidence, question):
         yield REFUSAL
         return
     prompt = _build_agent_answer_system_prompt(True)
+    prompt += f'如果参考片段不足以回答，请只输出“{NO_RAG_EVIDENCE_MESSAGE}。”'
     context = render_rag_context(evidence)
     if runtime.stream_answer is None:
         yield await run_in_threadpool(runtime.answer, prompt, context, question)
@@ -57,15 +58,25 @@ async def generate_deltas(runtime, evidence, question):
 
 
 def validate_citations(answer, evidence):
-    if not answer.strip():
+    text = answer.strip()
+    if not text:
         raise ValueError('生成服务未返回有效文本')
+    # 仅允许独立的拒答语句免引，避免拒答提示后附带未经引用的结论。
+    if text.rstrip('。.!！') in {REFUSAL.rstrip('。'), NO_RAG_EVIDENCE_MESSAGE}:
+        return set()
+    cited = {value.strip() for value in _SOURCE.findall(text)}
     allowed = {build_source_label(row) for row in evidence}
-    if any(value.strip() not in allowed for value in _SOURCE.findall(answer)):
+    if not cited:
+        raise ValueError('回答缺少本轮证据引用')
+    if not cited <= allowed:
         raise ValueError('回答引用不属于本轮证据')
+    if not _SOURCE.sub('', text).strip():
+        raise ValueError('回答缺少正文')
+    return cited
 
 
 async def persist_answer(factory, *, session_id, user_id, knowledge_base_id, question, evidence, answer):
-    validate_citations(answer, evidence)
+    cited_sources = validate_citations(answer, evidence)
     async with factory.begin() as session:
         thread = await session.scalar(select(Conversation).where(
             Conversation.id == session_id, Conversation.owner_user_id == user_id).with_for_update())
@@ -86,7 +97,7 @@ async def persist_answer(factory, *, session_id, user_id, knowledge_base_id, que
             {**{field: row[field] for field in ('file_name', 'chunk_id', 'db_chunk_id', 'document_id', 'score')},
              'source': build_source_label(row), 'text_preview': row['text'][:360],
              'retrieval_mode': row.get('retrieval_mode', 'vector')}
-            for row in evidence
+            for row in evidence if build_source_label(row) in cited_sources
         ]}
         session.add(Message(session_id=session_id, role='user', content=question, created_at=now,
                             message_order=number+1))

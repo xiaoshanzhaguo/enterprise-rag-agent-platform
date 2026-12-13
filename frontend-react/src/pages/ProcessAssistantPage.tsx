@@ -139,8 +139,8 @@ export function ProcessAssistantPage() {
     <section className="page-stack process-assistant">
       <header className="page-header">
         <div className="application-page-heading">
-          <Link to="/tickets" className="text-button application-back"><ArrowLeft size={16} aria-hidden="true" />返回工单中心</Link>
           <h2>新建申请</h2>
+          <Link to="/tickets" className="text-button application-back"><ArrowLeft size={16} aria-hidden="true" />返回工单中心</Link>
         </div>
       </header>
 

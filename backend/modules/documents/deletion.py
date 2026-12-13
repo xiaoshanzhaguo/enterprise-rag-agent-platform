@@ -37,10 +37,13 @@ async def stage_deletion(factory, *, knowledge_base_id, logical_id, document_id,
                 raise VersionConflict('正在替换文档，请等待索引结束后再删除')
         target = _target(store)
         # 历史 Chroma 删除任务和未绑定当前 Milvus Profile 的版本需另行核验。
-        if not index or index.target_profile_json != target or index.target_sha256 != _digest(target):
+        text_only = index is not None and index.status == 'not_requested'
+        if not text_only and (not index or index.target_profile_json != target or index.target_sha256 != _digest(target)):
             raise VersionConflict('版本未绑定当前向量集合')
-        ids = await session.scalars(select(Chunk.id).where(Chunk.document_id == document_id).order_by(Chunk.id))
-        vectors = _json([f'{version.session_id}:{identity}' for identity in ids])
+        vectors = '[]'
+        if not text_only:
+            ids = await session.scalars(select(Chunk.id).where(Chunk.document_id == document_id).order_by(Chunk.id))
+            vectors = _json([f'{version.session_id}:{identity}' for identity in ids])
         version.lifecycle_state = 'deleting'
         version.lifecycle_version += 1
         now = timestamp()

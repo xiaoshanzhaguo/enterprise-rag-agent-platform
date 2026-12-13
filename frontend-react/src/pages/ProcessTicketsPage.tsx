@@ -64,9 +64,9 @@ export function ProcessTicketsPage({ view }: { view: 'mine' | 'assigned' }) {
       const updated = await decideTicket(decision.ticket.request_id, decision.value, note.trim())
       setTickets(items => items?.map(item => item.request_id === updated.request_id ? updated : item) ?? null)
       setDecision(null)
+      if (updated.status === 'approved') setDetailId(null)
     } catch (err) {
       setDecision(null)
-      setDetailId(null)
       setError(formatApiError(err, '审批结果待确认，请刷新列表。'))
     } finally { submitting.current = false; setBusy(false); refreshPendingApprovals() }
   }
@@ -91,7 +91,7 @@ export function ProcessTicketsPage({ view }: { view: 'mine' | 'assigned' }) {
           <RefreshCw size={16} aria-hidden="true" />刷新
         </button>
       </div>
-      {error && <div className="alert error" role="alert">{error}</div>}
+      {error && !detail && <div className="alert error" role="alert">{error}</div>}
       {!tickets && !error && <p className="ticket-empty" role="status">正在加载…</p>}
       {tickets?.length === 0 && <p className="ticket-empty">{assigned ? '暂无分配给你的审批。' : '你还没有提交工单。'}</p>}
       {visibleTickets.length > 0 && <>
@@ -121,6 +121,7 @@ export function ProcessTicketsPage({ view }: { view: 'mine' | 'assigned' }) {
       </>}
     </section>
     {detail && <SessionActionDialog title="工单详情" busy={busy} returnFocusTo={detailTrigger} onClose={() => setDetailId(null)}>
+      {error && <div className="alert error" role="alert">{error}</div>}
       <div className="ticket-details">
         <section aria-labelledby="ticket-application-title">
           <h4 id="ticket-application-title">申请信息</h4>

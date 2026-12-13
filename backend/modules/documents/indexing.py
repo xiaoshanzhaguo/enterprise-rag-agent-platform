@@ -76,7 +76,8 @@ async def stage_version(factory, *, knowledge_base_id, category_id, logical_id, 
         # 2. 锁定知识库，再锁定已有逻辑文档，串行分配同一文档的版本号。
         catalog = await session.scalar(select(KnowledgeBase).where(KnowledgeBase.id == knowledge_base_id)
                                        .with_for_update())
-        category = await session.get(DocumentCategory, category_id)
+        # 在文档版本提交前保留分类共享锁，避免并发删除后留下失效分类。
+        category = await session.get(DocumentCategory, category_id, with_for_update={'read': True})
         if catalog is None or category is None or not category.enabled:
             raise VersionConflict('知识库或文档分类不存在')
         logical = await _lock_or_create_logical_document(session, knowledge_base_id, logical_id, filename, now)
@@ -204,6 +205,39 @@ async def execute_index(factory, *, knowledge_base_id, logical_id, document_id, 
     return await _finish_index(factory, knowledge_base_id, logical_id, document_id, token=token, error=error)
 
 
+async def prepare_existing_index(factory, *, knowledge_base_id, document_id, store):
+    """为已保存正文建立索引，沿用文档和片段 ID。"""
+    async with factory.begin() as session:
+        logical_id = await session.scalar(select(Document.logical_document_id).where(
+            Document.id == document_id, Document.knowledge_base_id == knowledge_base_id))
+        if logical_id is None:
+            raise LookupError('当前知识库没有可建立索引的此文档')
+        logical, document, task = await _lock_version(session, knowledge_base_id, logical_id, document_id)
+        if (not logical.enabled or document.lifecycle_state != 'active'
+                or document.version_number != logical.version_counter):
+            raise VersionConflict('只能为当前可维护的文档建立索引')
+        if task and task.status != 'not_requested':
+            return logical_id, task.operation_id, None
+        chunks = list(await session.scalars(select(Chunk).where(Chunk.document_id == document_id)
+                                           .order_by(Chunk.chunk_index)))
+        if not chunks:
+            raise VersionConflict('文档没有可建立索引的文本片段')
+        now = timestamp()
+        if task is None:
+            task = IndexTask(operation_id=uuid4().hex, document_id=document_id, state_version=1, created_at=now)
+            session.add(task)
+        else:
+            task.state_version += 1
+        manifest = _chunk_manifest(chunks)
+        target = _index_target(store)
+        task.status = 'pending'
+        task.input_manifest_json, task.input_sha256 = manifest, _digest(manifest)
+        task.target_profile_json, task.target_sha256 = target, _digest(target)
+        task.expected_chunk_count, task.updated_at = len(chunks), now
+        document.auto_publish_version = logical.state_version
+        return logical_id, task.operation_id, task.state_version
+
+
 async def _claim_index(factory, knowledge_base_id, logical_id, document_id, *, token, target, expected_version):
     async with factory.begin() as session:
         logical, version, task = await _lock_version(session, knowledge_base_id, logical_id, document_id)
@@ -250,6 +284,17 @@ async def _finish_index(factory, knowledge_base_id, logical_id, document_id, *, 
                      and version.auto_publish_version == logical.state_version)
         if published:
             # 与 ready 状态在同一事务提交，检索才能看见新内容。
+            if version.file_name and logical.current_document_id != version.id:
+                if logical.current_document_id is None:
+                    previous_name = await session.scalar(select(Document.file_name).where(
+                        Document.logical_document_id == logical_id, Document.version_number < version.version_number,
+                    ).order_by(Document.version_number).limit(1))
+                else:
+                    previous_name = await session.scalar(select(Document.file_name).where(
+                        Document.id == logical.current_document_id))
+                # 展示名称仍等于原文件名时才跟随新文件，保留用户手动命名。
+                if logical.display_name == previous_name:
+                    logical.display_name = version.file_name
             logical.current_document_id = version.id
             logical.state_version += 1
             logical.updated_at = version.published_at = task.updated_at

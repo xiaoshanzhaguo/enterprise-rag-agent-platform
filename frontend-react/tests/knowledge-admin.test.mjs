@@ -11,11 +11,20 @@ async function moduleUrl(path, rewrite = source => source) {
   return `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
 }
 const versions = await moduleUrl('../src/api/documentVersionState.ts')
-const { knowledgeAdminView, documentFileError, searchKnowledgeBases, isPlainTextDocument, MAX_DOCUMENT_BYTES } = await import(
+const { knowledgeAdminView, documentFileError, searchDocuments, searchKnowledgeBases, isPlainTextDocument, MAX_DOCUMENT_BYTES } = await import(
   await moduleUrl('../src/api/knowledgeAdminView.ts', source => source.replace("'./documentVersionState'", JSON.stringify(versions))))
 
 const document = extra => ({ document_id: 1, logical_document_id: 'one', version_number: 1,
   file_name: 'policy.md', display_name: '差旅制度', lifecycle_state: 'active', logical_enabled: 1, ...extra })
+
+test('文档搜索匹配显示名称或当前文件名，忽略大小写和首尾空格', () => {
+  const { groups } = knowledgeAdminView([document({ is_current_version: true }),
+    document({ document_id: 2, logical_document_id: 'two', display_name: '报销制度', file_name: 'invoice.md' })])
+  assert.deepEqual(searchDocuments(groups, ' POLICY ').map(group => group.id), ['one'])
+  assert.deepEqual(searchDocuments(groups, '报销').map(group => group.id), ['two'])
+  assert.deepEqual(searchDocuments(groups, '其他知识库'), [])
+  assert.equal(searchDocuments(groups, '  ').length, 2)
+})
 
 test('每份文档一行，替换失败时保留当前内容和重试入口', () => {
   const documents = [document({ is_current_version: true }), document({ document_id: 2, version_number: 2, vector_index: { status: 'failed' } }),

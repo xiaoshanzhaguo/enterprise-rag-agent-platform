@@ -26,9 +26,21 @@ const icons = 'data:text/javascript,export const Check=()=>null;export const Che
 const dialog = await moduleUrl('../src/components/SessionActionDialog.tsx',
   source => source.replace("'lucide-react'", JSON.stringify('data:text/javascript,export const X=()=>null')))
 const feedbackApi = await moduleUrl('../src/api/feedbackApi.ts', source => source.replace("'./httpClient'", JSON.stringify(http)))
+const { formatFeedbackTime } = await import(feedbackApi)
 const { AnswerFeedbackForm } = await import(await moduleUrl('../src/components/AnswerFeedbackForm.tsx', source => source
   .replace("'lucide-react'", JSON.stringify(icons)).replace("'../api/feedbackApi'", JSON.stringify(feedbackApi))
   .replace("'../api/httpClient'", JSON.stringify(http)).replace("'./SessionActionDialog'", JSON.stringify(dialog))))
+
+test('问答反馈按浏览器时区显示到秒，旧 SQLite 时间保留原值', () => {
+  const instant = new Date('2026-12-12T13:14:39.817Z')
+  const twoDigits = value => String(value).padStart(2, '0')
+  const expected = `${instant.getFullYear()}-${twoDigits(instant.getMonth() + 1)}-${twoDigits(instant.getDate())} `
+    + `${twoDigits(instant.getHours())}:${twoDigits(instant.getMinutes())}:${twoDigits(instant.getSeconds())}`
+  assert.equal(formatFeedbackTime('2026-12-12 13:14:39.817561+00:00'), expected)
+  assert.equal(formatFeedbackTime('2026-12-12T21:14:39.817561+08:00'), expected)
+  assert.equal(formatFeedbackTime('2026-12-12 13:14:39'), '2026-12-12 13:14:39')
+  assert.equal(formatFeedbackTime('invalid'), '时间不可用')
+})
 
 test('仅非空内容的普通Enter发送，Shift+Enter换行', () => {
   assert.equal(shouldSendOnEnter({ key: 'Enter' }, '怎么报销？', false), true)

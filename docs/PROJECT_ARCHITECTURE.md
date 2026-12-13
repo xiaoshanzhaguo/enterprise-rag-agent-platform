@@ -1,6 +1,6 @@
 # 知行工作台项目架构与阅读指南
 
-从 [开发指南](phase1-dev.md) 选择运行入口。日常阅读以 `dev` 的 PostgreSQL + Milvus Lite 链路为主。需要了解完整的工单、审批和通知功能时，再沿稳定版入口阅读。
+从 [开发指南](phase1-dev.md) 选择运行入口。日常阅读以 `dev` 的 PostgreSQL + Milvus Lite 链路为主，覆盖知识问答、工单审批和通知。
 
 ## 目录导航
 
@@ -44,7 +44,7 @@ docs/                   架构、开发、部署和历史交付记录
 | 关系数据 | SQLite 保存用户、工单、消息、文档与任务 | PostgreSQL 保存已迁移的用户、消息、文档与任务。Alembic 独立管理 Schema 升级 |
 | 向量 | ChromaDB，支持配置 SQLite 关键词检索或失败回退 | Milvus Lite 或独立 Standalone，开发入口执行 Milvus 检索 |
 | 模型 | `backend/config.py` 读取环境与本地配置 | `PostgresSettings` 读取 `RAG_MIGRATION_PG_URL`，`dev_app.py` 读取 Milvus 配置并要求指定 `fixture` 或 `live` |
-| 业务范围 | SQLite + ChromaDB 的完整工作台 | 已接通核心 RAG。尚未接入的接口返回不可用，工单审批只在独立 PostgreSQL 集成入口验收 |
+| 业务范围 | SQLite + ChromaDB 的完整工作台 | 已接通核心 RAG、工单提交与审批、审批规则、Dify 投递记录及重试 |
 
 FastAPI 的 `Depends(get_postgres_session)` 在每个请求作用域打开 `AsyncSession`。连接池由应用 lifespan 创建并释放。Router 校验输入、鉴权和转换错误。Service 定义事务边界，Repository 发出查询、行锁及写入。以重命名为例，`KnowledgeBaseService.rename()` 启动事务，Repository 锁定并刷新记录，数据库唯一约束决出并发同名请求，Router 把对应冲突映射为 409。
 
@@ -59,10 +59,10 @@ FastAPI 的 `Depends(get_postgres_session)` 在每个请求作用域打开 `Asyn
 | 文档上传与索引 | `modules/documents/router.py:extract(), upload_compatible()` → `rag/document_text.py:extract_document_text()`、`modules/documents/indexing.py:stage_version(), execute_index()` → `rag/milvus_adapter.py:MilvusChunkStore`。元数据与任务先提交，向量 RPC 在数据库事务外执行，随后核对任务状态 | `api/chat.py:read_document_text(), index_document()` → `IndexManagementService` → `services/rag_indexing.py` → `rag/index_adapters.py` |
 | 版本发布与删除 | `modules/documents/router.py:publish(), remove()` → `service.py:publish_version()`、`deletion.py:stage_deletion(), execute_deletion()`。PostgreSQL 当前版本指针控制可见性，Milvus 按稳定 ID 写入或清理。部分管理操作保留 Phase 1C 专用 HTTP 路径 | `api/document_versions.py` → `DocumentVersionService`。删除由 `api/document_deletion.py:delete_document(), retry_deletion()` → `services/document_deletion.py` |
 | RAG 检索 | `modules/documents/qa.py:load_evidence()` → `retrieval.py:retrieve()` → `repository.py:eligible_document_ids()` → Milvus 预过滤 → `hydrate_visible_chunks()` 二次检查并回读正文 | `api/chat.py:agent_stream()` → `services/agent_service.py:run_agent_stream()` → `services/agent_router.py:route_question()` → `rag/tools.py:create_knowledge_search_tool()`，按配置走向量或关键词，结合改写及回退 |
-| Agent、审批与通知 | `/agent_stream` 提供新栈知识问答。工单审批的 `modules/tickets/router.py:decide_ticket()` → `service.py:decide()` 在独立集成入口验证事务和事件，默认开发入口未注册工单路由 | Agent 意图、工具调用与工单中心分别见 `services/agent_service.py`、`api/process_tickets.py:create_ticket(), decide_ticket()`。工单和通知事件先落库，随后由 `services/process_ticket_events.py:deliver_ticket_event()` 投递 |
+| Agent、审批与通知 | `/agent_stream` 提供知识问答。`modules/tickets/router.py` 调用 `service.py:submit(), decide()` 在 PostgreSQL 事务中保存工单和通知事件，提交后由 `delivery.py:deliver_event()` 领取和投递 | Agent 意图、工具调用与工单中心分别见 `services/agent_service.py`、`api/process_tickets.py:create_ticket(), decide_ticket()`。工单和通知事件先落库，随后由 `services/process_ticket_events.py:deliver_ticket_event()` 投递 |
 | SSE 与历史 | `modules/documents/router.py:stream()` → `qa.py:generate_deltas()` → `persist_answer()`。事件为 `workflow_start → delta → final`，失败发 `error`。最终校验引用和当前生效版本，提交消息后才发 `final`。刷新由 `modules/conversations/router.py:session_detail()` → `owned_history()` 恢复 | `api/chat.py:agent_stream(), chat_session_detail()`，分别进入稳定版 Agent 服务和 SQLite 会话读取。两条链路使用 `utils/stream_helper.py:to_sse()` |
 
-React 从 `frontend-react/src/pages/` 发起操作，经 `src/api/` 请求 FastAPI。开发时在 Vite 的 `BACKEND_PROXY_TARGET` 选择相应后端。新栈仍缺完整的账户管理、分类编辑、工单入口与通知投递，也有部分版本管理接口尚未与稳定版 URL 对齐。
+React 从 `frontend-react/src/pages/` 发起操作，经 `src/api/` 请求 FastAPI。开发时在 Vite 的 `BACKEND_PROXY_TARGET` 选择相应后端。新栈支持管理员维护用户、部门和审批规则。部门改名会同步更新用户归属和审批规则，工单仍可查看其提交时的部门名称。文档分类支持新增、编辑和删除，已有文档按稳定分类 ID 关联。部分版本管理接口仍待对齐。
 
 ## 阅读顺序
 
@@ -77,7 +77,7 @@ React 从 `frontend-react/src/pages/` 发起操作，经 `src/api/` 请求 FastA
 
 ## 保留的兼容边界
 
-- 正式切换到 PostgreSQL + Milvus 前，先补齐工单提交与列表、审批通知投递、用户和部门管理，以及知识库与文档管理剩余接口。用相同的 React 页面验收权限、状态恢复和持久化后，再退役旧运行入口。
+- 正式切换到 PostgreSQL + Milvus 前，先补齐知识库与文档管理剩余接口。用相同的 React 页面验收权限、状态恢复和持久化后，再退役旧运行入口。
 - 当前的 `api/`、`services/`、`schema/` 和 SQLite Repository 仍被稳定入口或两栈共享逻辑调用。等相应业务迁移并通过 API、权限和回归验收后再整理各模块。
 - `tests/phase1c_smoke.py` 是使用独立临时 Lite 集合的 FastAPI 工厂。`tests/phase1c_browser_smoke.py` 是连接运行中 React 的验收脚本。真实服务专项由测试环境变量控制，运行命令见[开发指南](phase1-dev.md)。
 - `backend/cli/` 的数据导入、手动恢复和向量核验面向不同操作，Alembic 历史版本供旧库升级。Gold 与历史实验依赖文件路径和摘要，继续保留在 `eval/`。

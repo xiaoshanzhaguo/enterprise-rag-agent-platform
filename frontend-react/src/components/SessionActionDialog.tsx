@@ -17,7 +17,7 @@ export function SessionActionDialog({ title, busy, onClose, returnFocusTo, child
     const element = dialog.current
     const trigger = returnFocusTo.current
     element?.showModal()
-    const input = element?.querySelector<HTMLInputElement>('input')
+    const input = element?.querySelector<HTMLInputElement>('input:not([readonly])')
     input?.focus()
     input?.select()
     return () => {

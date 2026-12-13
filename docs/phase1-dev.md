@@ -1,6 +1,6 @@
 # PostgreSQL 与 Milvus 开发指南
 
-`master` 用于 SQLite + ChromaDB 稳定演示。`dev` 保留该演示入口，同时提供 PostgreSQL + Milvus Lite 核心 RAG 开发入口。以下 PowerShell 命令均从仓库根目录执行，前端启动命令另开终端。
+`master` 用于 SQLite + ChromaDB 稳定演示。`dev` 保留该演示入口，同时提供 PostgreSQL + Milvus Lite 开发入口，涵盖核心 RAG 和工单审批。以下 PowerShell 命令均从仓库根目录执行，前端启动命令另开终端。
 
 ## 稳定演示
 
@@ -22,7 +22,15 @@ npm.cmd run dev
 
 如果当前仓库已有本机验收依赖和数据，复用 Git 忽略的 `eval/local`。新环境先安装 `requirements.txt`、`requirements-postgres.txt` 与 `requirements-milvus-lite.txt`，再准备本机 PostgreSQL 与独立的 `rag_migration_dev_*` 数据库。连接字符串使用 `postgresql+asyncpg`，由 `RAG_MIGRATION_PG_URL` 注入。
 
-本机已有的验收配置可以这样使用：
+本机已有 `eval/local` 验收配置时，可以从仓库根目录一键启动：
+
+```powershell
+.\start-dev-backend.ps1
+```
+
+脚本复用固定模型验收库和 Milvus Lite 数据，必要时启动本机 PostgreSQL，并在 `127.0.0.1:8000` 前台运行后端。按 Ctrl+C 停止后端。如果端口上已有固定模型后端，脚本会提示直接访问。使用此脚本时，前端的 `BACKEND_PROXY_TARGET` 设为 `http://127.0.0.1:8000`。
+
+需要手动配置时，可以用下面的命令在 8001 端口启动：
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
@@ -61,6 +69,30 @@ $env:RAG_PHASE1C_MILVUS_COLLECTION = 'rag_migration_hybrid_dev'
 ```
 
 继续使用 `fixture` 模式的启动命令，上传少量 Markdown 测试资料。混合集合保存带章节路径的子块正文，由 Milvus 生成 BM25 稀疏向量。两路各取最多 10 个候选，RRF 融合后复核生效版本、回查并去重父块，再按问答的 Top-K 截断。Lite 使用 Jieba，Standalone 使用课程配置中的中文分析器。
+
+### 工单审批与 Dify 通知
+
+在已运行 `alembic upgrade head` 的本机独立开发库创建演示账号。已有符合角色、部门和权限要求的账号可以直接使用。初始化命令保留已有同名账号的原设置，请为演示选用新用户名。
+
+```powershell
+& $py -m backend.cli.seed_phase1c_dev --username demo-applicant --ticket-role applicant
+& $py -m backend.cli.seed_phase1c_dev --username demo-approver --ticket-role approver
+& $py -m backend.cli.seed_phase1c_dev --username demo-admin --ticket-role admin
+```
+
+三个账号归属「工单演示部」。已有管理员时，可以直接在「设置 → 用户管理」新增账号、编辑工作邮箱或调整模块权限。用 `demo-admin` 登录后，在「设置 → 审批规则」把「工单演示部 / 请假」分配给 `demo-approver`。用申请人提交请假，再用审批人到「工单中心」处理。管理员可在侧栏「执行日志 → 工单自动化记录」查看投递状态。
+
+未开启投递时，通知事件会留在「待发送」。需要验证真实投递时，在「设置 → 用户管理」为申请人和审批人填写你能控制的测试邮箱，并确认 Dify 工单工作流已发布。在 `.env` 中配置 `DIFY_TICKET_API_BASE_URL`、`DIFY_TICKET_API_KEY`，再设置以下开关。地址和密钥的配置见 [Dify 工单工作流](deployment.md#dify-工单工作流)。
+
+```dotenv
+RAG_PHASE1C_ENABLE_TICKET_DELIVERY=1
+DIFY_TICKET_APPROVER_EMAIL_ENABLED=true
+DIFY_TICKET_APPLICANT_EMAIL_ENABLED=true
+```
+
+停止旧后端后，在项目根目录重新执行 `powershell -ExecutionPolicy Bypass -File .\start-dev-backend.ps1`。如果曾在 PowerShell 中设置同名环境变量，先执行 `Remove-Item Env:RAG_PHASE1C_ENABLE_TICKET_DELIVERY -ErrorAction SilentlyContinue`，让启动读取 `.env`。用管理员登录，在「执行日志 → 工单自动化记录」确认页面显示「Dify 投递已开启」。此前积压的事件可在详情中逐个发送。
+
+「已收到回执」表示 Dify 返回了成功回执。需要确认邮件送达时，再核对测试邮箱和邮件服务记录。投递失败可在核对 Dify 日志后使用同一事件编号重试。进程在发送中断开时，事件可能停在「发送中」，需要先核对 Dify 结果再处理，当前没有自动回收机制。
 
 ### 回归命令
 

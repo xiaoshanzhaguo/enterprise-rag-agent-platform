@@ -241,10 +241,11 @@ a {
   font-weight: 700;
 }
 
-/* 表单输入、选择框、文本域的统一外观。 */
+/* 表单控件与只读展示区域的统一外观。 */
 .field input,
 .field select,
-.field textarea {
+.field textarea,
+.field-control-surface {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 8px;

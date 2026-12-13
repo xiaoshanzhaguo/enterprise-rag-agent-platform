@@ -110,14 +110,15 @@ async def run(key, action):
 
         if action.startswith('index'):
             if action == 'index-commit-fail':
-                from sqlalchemy import event, text
+                from sqlalchemy import event, inspect, text
                 from sqlalchemy.exc import DBAPIError
                 from sqlalchemy.orm import Session
 
                 def disconnect(session):
-                    if any(isinstance(row, IndexTask) and row.document_id == two['document_id']
-                           and row.status == 'ready' for row in session.dirty):
+                    if any(isinstance(row, LogicalDocument) and row.current_document_id == two['document_id']
+                           and inspect(row).attrs.current_document_id.history.has_changes() for row in session.dirty):
                         # 只断开本测试的数据库连接，模拟向量已落盘时发布事务丢失。
+                        # 索引任务可能已被查询触发的 autoflush 刷新，改用生效指针定位提交。
                         session.connection().execute(text('SELECT pg_terminate_backend(pg_backend_pid())'))
 
                 event.listen(Session, 'before_commit', disconnect)

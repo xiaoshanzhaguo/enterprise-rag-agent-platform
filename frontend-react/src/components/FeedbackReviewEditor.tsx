@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { ClipboardCheck } from 'lucide-react'
-import { feedbackRatingLabels, feedbackReasons, reviewStatuses, saveFeedbackReview } from '../api/feedbackApi'
+import { feedbackRatingLabels, feedbackReasons, formatFeedbackTime, reviewStatuses, saveFeedbackReview } from '../api/feedbackApi'
 import type { FeedbackRecord, ReviewStatus } from '../api/feedbackApi'
 import { ApiError, formatApiError } from '../api/httpClient'
 import { ScopeSelect } from './ScopeSelect'
@@ -47,6 +47,7 @@ export function FeedbackReviewEditor({ item, onSaved, onClose, returnFocusTo }: 
       <dl className="feedback-detail-content">
         <div><dt>问题</dt><dd>{item.question || '历史问题未记录'}</dd></div>
         <div><dt>回答</dt><dd>{answerBody(item.answer)}</dd></div>
+        <div><dt>更新时间</dt><dd><time dateTime={item.updated_at.replace(' ', 'T')}>{formatFeedbackTime(item.updated_at)}</time></dd></div>
         {item.comment && <div><dt>用户建议</dt><dd>{item.comment}</dd></div>}
         {item.rating === 'helpful' && item.review_note && <div><dt>历史处理说明</dt><dd>{item.review_note}</dd></div>}
       </dl>

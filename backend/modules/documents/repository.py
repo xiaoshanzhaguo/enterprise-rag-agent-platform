@@ -27,6 +27,34 @@ async def eligible_document_ids(session, knowledge_base_id):
     return list(await session.scalars(visible_documents(knowledge_base_id)))
 
 
+async def document_preview(session, knowledge_base_id, document_id):
+    # 预览只读取详情页可管理的当前正文，首版待索引时也可查看。
+    document = await session.scalar(select(Document).join(
+        LogicalDocument, LogicalDocument.logical_document_id == Document.logical_document_id,
+    ).where(
+        Document.id == document_id, Document.knowledge_base_id == knowledge_base_id,
+        LogicalDocument.knowledge_base_id == knowledge_base_id,
+        Document.session_id == LogicalDocument.storage_session_id,
+        Document.lifecycle_state == 'active', LogicalDocument.enabled == 1,
+        or_(LogicalDocument.current_document_id == Document.id,
+            and_(LogicalDocument.current_document_id.is_(None),
+                 LogicalDocument.version_counter == Document.version_number)),
+    ).with_for_update(read=True, of=LogicalDocument))
+    if document is None:
+        return None
+
+    parents = (await session.execute(select(ParentChunk.section_path, ParentChunk.chunk_text).where(
+        ParentChunk.document_id == document_id).order_by(ParentChunk.chunk_index))).all()
+    if parents:
+        parts = ['\n'.join([*headings, text]) for headings, text in parents]
+        kind = 'sections'
+    else:
+        parts = list(await session.scalars(select(Chunk.chunk_text).where(Chunk.document_id == document_id)
+                                           .order_by(Chunk.chunk_index)))
+        kind = 'chunks'
+    return {'file_name': document.file_name, 'text': '\n\n'.join(parts), 'kind': kind}
+
+
 async def hydrate_visible_chunks(session, knowledge_base_id, hits):
     if not hits:
         return []

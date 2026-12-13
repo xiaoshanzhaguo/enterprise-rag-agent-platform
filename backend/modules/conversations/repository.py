@@ -1,6 +1,8 @@
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert
 
-from .models import Conversation, Feedback, Message
+from backend.modules.documents.models import Document
+from .models import Conversation, DeletedConversation, Feedback, Message
 
 
 async def owned_history(session, session_id, user_id):
@@ -15,3 +17,25 @@ async def owned_history(session, session_id, user_id):
         .order_by(Message.message_order, Message.id)
     )
     return result.mappings().all()
+
+
+async def rename_owned_conversation(session, session_id, user_id, title, now):
+    return await session.scalar(
+        update(Conversation).where(Conversation.id == session_id, Conversation.owner_user_id == user_id)
+        .values(title=title, updated_at=now).returning(Conversation.id)
+    )
+
+
+async def delete_owned_conversation(session, session_id, user_id, now):
+    conversation = await session.scalar(select(Conversation).where(
+        Conversation.id == session_id, Conversation.owner_user_id == user_id,
+    ).with_for_update())
+    if conversation is None:
+        return 'missing'
+    # 旧会话可能关联文档，先阻止 PostgreSQL 级联删除绕过 Milvus 清理流程。
+    if await session.scalar(select(Document.id).where(Document.session_id == session_id).limit(1)) is not None:
+        return 'has_documents'
+    await session.execute(insert(DeletedConversation).values(session_id=session_id, deleted_at=now)
+                          .on_conflict_do_nothing(index_elements=[DeletedConversation.session_id]))
+    await session.delete(conversation)
+    return 'deleted'

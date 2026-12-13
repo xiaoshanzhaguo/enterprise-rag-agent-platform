@@ -21,6 +21,7 @@ class PostgresCatalogTests(unittest.TestCase):
             self.fail('Use the dedicated local rag_migration_tests database')
         self.settings = PostgresSettings(url=TEST_URL)
         self.id = uuid4().hex
+        self.created_ids = []
         asyncio.run(self.seed())
         self.addCleanup(lambda: asyncio.run(self.cleanup()))
 
@@ -47,7 +48,7 @@ class PostgresCatalogTests(unittest.TestCase):
         try:
             async with engine.begin() as connection:
                 await connection.execute(delete(KnowledgeBase).where(
-                    KnowledgeBase.id.in_([f'{self.id}-a', f'{self.id}-b'])
+                    KnowledgeBase.id.in_([f'{self.id}-a', f'{self.id}-b', *self.created_ids])
                 ))
         finally:
             await engine.dispose()
@@ -84,6 +85,26 @@ class PostgresCatalogTests(unittest.TestCase):
         with self.open_client() as client:
             self.assertEqual(client.patch(endpoint, json={'name': '  '}).status_code, 422)
             self.assertEqual(client.patch('/knowledge_bases/missing', json={'name': '新名字'}).status_code, 404)
+
+    def test_create_and_delete_use_the_existing_management_contract(self):
+        with self.open_client(allowed=False) as client:
+            self.assertEqual(client.post('/knowledge_bases', json={'name': self.id, 'user_role': 'kb_admin'}).status_code, 403)
+            self.assertEqual(client.delete(f'/knowledge_bases/{self.id}-a').status_code, 403)
+        with self.open_client() as client:
+            created = client.post('/knowledge_bases', json={
+                'name': f' {self.id} ', 'description': '测试空知识库', 'user_role': 'kb_admin',
+            })
+            self.assertEqual(created.status_code, 201, created.text)
+            result = created.json()
+            identity = result['knowledge_base_id']
+            self.created_ids.append(identity)
+            self.assertEqual(result['name'], self.id)
+            self.assertEqual(result['description'], '测试空知识库')
+            self.assertEqual(result['owner_role'], 'kb_admin')
+            self.assertEqual(client.post('/knowledge_bases', json={'name': self.id.upper()}).status_code, 409)
+            self.assertEqual(client.delete('/knowledge_bases/enterprise_default').status_code, 409)
+            self.assertEqual(client.delete(f'/knowledge_bases/{identity}').json(), {'deleted': True})
+            self.assertEqual(client.delete(f'/knowledge_bases/{identity}').status_code, 404)
 
     def test_duplicate_rolls_back_and_session_remains_usable(self):
         from sqlalchemy import select

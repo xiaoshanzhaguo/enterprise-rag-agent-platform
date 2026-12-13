@@ -21,6 +21,7 @@ import type {
   RagStatusResponse,
   IndexOperationResponse,
   IndexOperationScope,
+  DocumentPreview,
 } from '../types/knowledgeBase'
 
 // 获取企业知识库列表，用于渲染“知识库范围”下拉框。
@@ -40,6 +41,11 @@ export function updateKnowledgeBase(id: string, name: string, description: strin
 
 export function deleteKnowledgeBase(id: string) {
   return apiDelete<{ deleted: boolean }>(`/knowledge_bases/${encodeURIComponent(id)}`)
+}
+
+export function fetchDocumentPreview(documentId: number, knowledgeBaseId: string, signal: AbortSignal) {
+  const query = new URLSearchParams({ knowledge_base_id: knowledgeBaseId })
+  return apiGet<DocumentPreview>(`/documents/${documentId}/preview?${query}`, signal)
 }
 
 // 获取知识库分类列表，用于渲染 HR / 财务 / IT / 产品等分类选项。

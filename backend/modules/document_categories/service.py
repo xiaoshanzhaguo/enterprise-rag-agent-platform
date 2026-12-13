@@ -6,7 +6,7 @@ from . import repository
 from .defaults import CATEGORY_BY_TYPE, DEFAULT_KNOWLEDGE_BASE_TYPE
 
 
-def _with_category_metadata(category: dict[str, Any]) -> dict[str, Any]:
+def with_category_metadata(category: dict[str, Any]) -> dict[str, Any]:
     defaults = CATEGORY_BY_TYPE.get(category["category_id"])
     return dict(category, builtin=defaults is not None, department=defaults["department"] if defaults else None)
 
@@ -15,11 +15,11 @@ def list_knowledge_base_categories() -> list[dict[str, Any]]:
     categories = {row["category_id"]: row for row in repository.list_categories()}
     # 保留内置分类的原有顺序，再展示自定义分类。
     ordered = [categories.pop(category_id) for category_id in CATEGORY_BY_TYPE if category_id in categories]
-    return [_with_category_metadata(category) for category in (*ordered, *categories.values())]
+    return [with_category_metadata(category) for category in (*ordered, *categories.values())]
 
 
 def save_document_category(label: str, description: str, category_id: str | None = None) -> dict[str, Any]:
-    return _with_category_metadata(repository.save_category(label, description, category_id))
+    return with_category_metadata(repository.save_category(label, description, category_id))
 
 
 def remove_document_category(category_id: str) -> None:

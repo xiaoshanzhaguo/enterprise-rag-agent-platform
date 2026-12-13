@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager
 import json
 import os
+import re
 from pathlib import Path
 
 from sqlalchemy import select
@@ -13,6 +14,14 @@ from backend.modules.documents.models import IndexTask
 from backend.modules.documents.router import Runtime
 from backend.rag.milvus_adapter import EmbeddingProfile, MilvusChunkStore
 from backend.postgres_app import create_postgres_app
+
+
+def fixture_answer(prompt, context, question):
+    # 固定回答只用于测试，引用直接取自本轮渲染后的证据标题。
+    yield '这是固定模型的'
+    yield '验收回答，请核对引用。'
+    for source in re.findall(r'^\[参考片段 \d+ \| [^\r\n]+ \| source=([^\]\r\n]+)\]$', context, re.MULTILINE):
+        yield f'[来源: {source}]'
 
 
 # 决定用什么配置和资源运行。
@@ -37,9 +46,7 @@ def create_app():
         def embed(texts):
             return [[1., 0.] for _ in texts]
 
-        def answer(prompt, evidence, question):
-            yield '这是固定模型的'
-            yield '验收回答，请核对引用。'
+        answer = fixture_answer
     else:
         from backend.phase1c_models import live_model_adapters
 
@@ -82,7 +89,8 @@ def create_app():
     # 混合模式与课程一样按子块检索并回查父块。默认向量模式继续使用原来的平铺入口。
     runtime = Runtime(store, embed, answer=None, stream_answer=answer, allow_writes=mode == 'fixture',
                       parent_child=hybrid)
-    app = create_postgres_app(settings, rag_runtime=runtime)
+    app = create_postgres_app(settings, rag_runtime=runtime, mount_tickets=True,
+                              ticket_delivery_enabled=os.getenv('RAG_PHASE1C_ENABLE_TICKET_DELIVERY') == '1')
     from starlette.exceptions import HTTPException as StarletteHTTPException
     from fastapi.responses import JSONResponse
 

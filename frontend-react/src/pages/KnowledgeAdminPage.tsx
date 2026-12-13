@@ -1,14 +1,15 @@
-import { AlertCircle, ChevronRight, FileText, FolderOpen, Layers3, Plus, RefreshCw, Search, UploadCloud, X } from 'lucide-react'
+import { AlertCircle, FileText, FolderOpen, Layers3, Plus, RefreshCw, Search, UploadCloud, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ChangeEvent } from 'react'
 import { formatApiError } from '../api/httpClient'
 import { versionUploadMetadata } from '../api/documentVersionState'
 import { renameDocument } from '../api/documentVersions'
-import { DOCUMENT_ACCEPT, documentFileError, isPlainTextDocument, knowledgeAdminView, searchKnowledgeBases } from '../api/knowledgeAdminView'
+import { DOCUMENT_ACCEPT, documentFileError, isPlainTextDocument, knowledgeAdminView, searchDocuments, searchKnowledgeBases } from '../api/knowledgeAdminView'
 import * as knowledgeBaseApi from '../api/knowledgeBaseApi'
 import { indexPresentation, KnowledgeIndexController } from '../api/knowledgeIndexState'
 import { DocumentIndexStatus } from '../components/DocumentIndexStatus'
 import { DocumentDeletionControls } from '../components/DocumentDeletionControls'
+import { DocumentPreviewControls } from '../components/DocumentPreviewControls'
 import { DocumentCategoryManager } from '../components/DocumentCategoryManager'
 import { SessionActionDialog } from '../components/SessionActionDialog'
 import { DEFAULT_TABLE_PAGE_SIZE, TablePagination } from '../components/TablePagination'
@@ -80,12 +81,11 @@ export const KnowledgeAdminPage = () => {
   const selectedCategory = categories.find(item => item.category_id === selectedCategoryId)
   const view = knowledgeAdminView(ragStatus?.documents ?? [])
   const activeBase = knowledgeBases.find(item => item.knowledge_base_id === selectedKnowledgeBaseId)
-  const searchingBases = Boolean(search.trim())
-  const matchingBases = searchKnowledgeBases(knowledgeBases, search)
   const libraryRows = searchKnowledgeBases(knowledgeBases, librarySearch)
-  const documentTotal = view.groups.length
+  const matchingDocuments = searchDocuments(view.groups, search)
+  const documentTotal = matchingDocuments.length
   const currentPage = Math.min(page, Math.max(1, Math.ceil(documentTotal / pageSize)))
-  const visibleGroups = view.groups.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const visibleGroups = matchingDocuments.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const hasStatus = ragStatus !== null
   const targetGroup = view.groups.find(group => group.id === versionTarget)
   const detailGroup = view.groups.find(group => group.id === detailId)
@@ -128,6 +128,19 @@ export const KnowledgeAdminPage = () => {
     uploadController.start()
     return () => uploadController.dispose()
   }, [uploadController, indexController])
+
+  useEffect(() => {
+    if (!versionTarget) return
+    return uploadController.subscribe(() => {
+      const { upload, uploading, uploadUncertain, uncertain } = uploadController.getSnapshot()
+      if (!uploading && !uploadUncertain && upload?.logical_document_id === versionTarget
+        && upload.state_confirmed && upload.is_current_version && upload.vector_index?.status === 'ready'
+        && !uncertain.includes(upload.operation_id ?? '')) {
+        setVersionTarget(null)
+        setDetailId(null)
+      }
+    })
+  }, [uploadController, versionTarget])
 
   function handleKnowledgeBaseChange(value: string) {
     setSearch('')
@@ -349,26 +362,60 @@ export const KnowledgeAdminPage = () => {
       onExecute={operationId ? action => { void indexController.execute(operationId, action) } : undefined} />
   }
 
-  function renderDocument(document: RagStatusDocument, replacement?: RagStatusDocument) {
+  function renderDocument(group: NonNullable<typeof detailGroup>) {
+    const { primary: document, replacement } = group
     const category = categories.find(item => item.knowledge_base_type === document.knowledge_base_type)
-    const canBuildIndex = ragStatus?.effective_retrieval_mode === 'vector' && document.document_id
+    const canBuildIndex = ['vector', 'hybrid'].includes(ragStatus?.effective_retrieval_mode ?? '') && document.document_id
       && ['unknown', 'not_requested'].includes(document.vector_index?.status ?? 'unknown')
-    return <div className="kb-version-content">
-        <dl className="kb-version-facts">
-          <div><dt>当前文件</dt><dd>{document.file_name ?? '未命名文档'}</dd></div>
-          <div><dt>分类</dt><dd>{category?.label || document.knowledge_base_type || '未分类'}</dd></div>
-          <div><dt>文本片段</dt><dd>{document.chunk_count ?? 0}</dd></div>
-          {document.department ? <div><dt>所属部门</dt><dd>{document.department}</dd></div> : null}
+    const canManageContent = document.lifecycle_state !== 'deleting' && document.logical_enabled !== 0
+    const canReplace = document.logical_document_id && canManageContent
+    return <div className="kb-document-detail">
+        <dl className="kb-document-facts">
+          <div>
+            <dt>文档名称</dt>
+            <dd className="field kb-fact-with-action">
+              <input aria-label="文档名称" value={group.name} readOnly />
+              {canReplace ? <button type="button" className="ghost-button kb-detail-secondary-action" disabled={indexingDocument !== null}
+                onClick={event => openName(event.currentTarget, 'rename')}>编辑名称</button> : null}
+            </dd>
+          </div>
+          <div>
+            <dt>当前文件</dt>
+            <dd className="field kb-fact-with-action">
+              <input aria-label="当前文件" value={document.file_name ?? '未命名文档'} readOnly />
+              {ragStatus?.supports_document_preview && document.document_id && canManageContent
+                && (document.chunk_count ?? 0) > 0 ? <DocumentPreviewControls
+                  key={document.document_id} documentId={document.document_id} knowledgeBaseId={selectedKnowledgeBaseId} /> : null}
+            </dd>
+          </div>
+          <div><dt>分类</dt><dd className="field">
+            <input aria-label="分类" value={category?.label || document.knowledge_base_type || '未分类'} readOnly />
+          </dd></div>
+          <div><dt>文本片段</dt><dd className="field">
+            <input aria-label="文本片段" value={document.chunk_count ?? 0} readOnly />
+          </dd></div>
+          {document.department ? <div><dt>所属部门</dt><dd className="field">
+            <input aria-label="所属部门" value={document.department} readOnly />
+          </dd></div> : null}
+          {document.lifecycle_state !== 'deleting' ? <div>
+            <dt>索引状态</dt>
+            <dd className="kb-fact-with-action">
+              <div className="field-control-surface">{renderIndexStatus(document)}</div>
+              {canBuildIndex ? <button type="button" className="ghost-button"
+                disabled={indexingDocument !== null} onClick={() => { if (document.document_id) void buildIndex(document.document_id) }}
+                >{indexingDocument === document.document_id ? '正在建立索引…' : '建立向量索引'}</button> : null}
+            </dd>
+          </div> : null}
         </dl>
-        {document.lifecycle_state !== 'deleting' ? renderIndexStatus(document) : null}
         {replacement ? <div className="upload-result-card">
           <strong>{replacement.vector_index?.status === 'failed' ? '替换失败，原内容仍可检索' : '正在准备替换，原内容仍可检索'}</strong>
           {renderIndexStatus(replacement)}
         </div> : null}
         <div className="kb-document-actions">
-          {document.lifecycle_state !== 'deleting' && canBuildIndex ? <button type="button" className="ghost-button"
-            disabled={indexingDocument !== null} onClick={() => void buildIndex(document.document_id!)}
-            >{indexingDocument === document.document_id ? '正在建立索引…' : '建立向量索引'}</button> : null}
+          {canReplace ? <button type="button" className="primary-button kb-version-upload"
+            disabled={!canUpload || indexingDocument !== null} onClick={event => openUpload(event.currentTarget, group.id)}>
+            <UploadCloud size={16} aria-hidden="true" />替换文档
+          </button> : null}
           <DocumentDeletionControls document={document} knowledgeBaseId={selectedKnowledgeBaseId}
             allowCurrent={ragStatus?.supports_content_replacement} replacementRunning={replacement?.vector_index?.execution_claimed}
             onChanged={indexController.refreshAfterDocumentChange} />
@@ -441,17 +488,16 @@ export const KnowledgeAdminPage = () => {
     </section>
     <section className="panel kb-library" id="kb-panel-documents" role="tabpanel"
       aria-labelledby="kb-tab-documents" hidden={tab !== 'documents'}>
-      <form className="kb-toolbar" onSubmit={event => {
-        event.preventDefault()
-        if (searchingBases && matchingBases.length === 1) handleKnowledgeBaseChange(matchingBases[0].knowledge_base_id)
-      }}>
+      <form className="kb-toolbar" onSubmit={event => event.preventDefault()}>
         <ScopeSelect label="当前知识库" hideLabel icon={<FolderOpen size={17} aria-hidden="true" />}
           value={selectedKnowledgeBaseId} disabled={isLoading || isUploading} onChange={handleKnowledgeBaseChange}
           placeholder={isLoading ? '正在加载…' : '暂无可用知识库'}
           options={knowledgeBases.map(item => ({ value: item.knowledge_base_id, label: item.name, description: item.description }))} />
         <label className="kb-search"><Search size={17} aria-hidden="true" />
-          <input aria-label="搜索知识库" type="search" value={search} onChange={event => setSearch(event.target.value)}
-            placeholder="输入知识库名称" disabled={isLoading || isUploading} />
+          <input aria-label="搜索文档名称" type="search" value={search} onChange={event => {
+            setSearch(event.target.value)
+            setPage(1)
+          }} placeholder="输入文档名称" disabled={isLoading || isUploading} />
         </label>
         <div className="workspace-panel-actions">
           <button type="button" className="primary-button" disabled={!canOpenUpload} onClick={event => openUpload(event.currentTarget)}>
@@ -459,15 +505,10 @@ export const KnowledgeAdminPage = () => {
           </button>
         </div>
       </form>
-      {searchingBases ? (matchingBases.length ? <ul className="kb-search-results" aria-label="匹配的知识库">
-        {matchingBases.map(base => <li key={base.knowledge_base_id}><button type="button" disabled={isUploading}
-          onClick={() => handleKnowledgeBaseChange(base.knowledge_base_id)}>
-          <FolderOpen size={18} aria-hidden="true" /><span><strong>{base.name}</strong>
-            {base.description ? <small>{base.description}</small> : null}</span><ChevronRight size={16} aria-hidden="true" />
-        </button></li>)}
-      </ul> : <div className="kb-empty" role="status"><Search size={25} aria-hidden="true" /><h3>没有找到匹配的知识库</h3></div>) : <>
       {activeBase ? <div className="kb-library-heading"><h3>{activeBase.name}</h3>
-        {hasStatus ? <p className="kb-count" aria-live="polite">{documentTotal} 份文档 · {view.currentCount} 份生效</p> : null}
+        {hasStatus ? <p className="kb-count" aria-live="polite">{search.trim()
+          ? `匹配 ${documentTotal} 份文档，共 ${view.groups.length} 份`
+          : `${view.groups.length} 份文档 · ${view.currentCount} 份生效`}</p> : null}
       </div> : null}
       {!hasStatus ? <div className="kb-empty" role="status">
         {isLoading || indexState.loading ? <><RefreshCw className="kb-spinning" size={25} aria-hidden="true" /><h3>正在加载文档</h3></>
@@ -477,6 +518,8 @@ export const KnowledgeAdminPage = () => {
       </div> : view.groups.length === 0 ? <div className="kb-empty">
         <span className="kb-empty-icon"><FolderOpen size={27} aria-hidden="true" /></span><h3>这个知识库还没有文档</h3>
         <p>点击「上传文档」添加资料。</p>
+      </div> : !matchingDocuments.length ? <div className="kb-empty" role="status">
+        <Search size={25} aria-hidden="true" /><h3>没有找到匹配的文档</h3>
       </div> : <>
       <div className="admin-table-scroll kb-table-scroll" tabIndex={0} role="region" aria-label="文档列表"><table className="admin-table kb-table">
         <caption className="sr-only">当前知识库的文档</caption>
@@ -505,7 +548,6 @@ export const KnowledgeAdminPage = () => {
         <TablePagination label="文档分页" total={documentTotal} page={currentPage} pageSize={pageSize}
           onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1) }} />
       </div></>}
-      </>}
     </section>
 
     <section className="panel kb-library" id="kb-panel-categories" role="tabpanel"
@@ -515,20 +557,8 @@ export const KnowledgeAdminPage = () => {
 
     {detailGroup ? <SessionActionDialog title="文档详情" busy={indexingDocument !== null}
       returnFocusTo={detailTrigger} onClose={() => setDetailId(null)}>
-      <div className="kb-detail-heading">
-        <h4>{detailGroup.name}</h4>
-        {detailGroup.primary.logical_document_id && detailGroup.primary.lifecycle_state !== 'deleting'
-          && detailGroup.primary.logical_enabled !== 0 ? <div className="kb-header-actions">
-          <button type="button" className="ghost-button" disabled={indexingDocument !== null}
-            onClick={event => openName(event.currentTarget, 'rename')}>编辑名称</button>
-          <button type="button" className="primary-button kb-version-upload" disabled={!canUpload || indexingDocument !== null}
-            onClick={event => openUpload(event.currentTarget, detailGroup.id)}>
-            <UploadCloud size={16} aria-hidden="true" />替换文档
-          </button>
-        </div> : null}
-      </div>
       {detailError ? <p className="alert error" role="alert">{detailError}</p> : null}
-      {renderDocument(detailGroup.primary, detailGroup.replacement)}
+      {renderDocument(detailGroup)}
     </SessionActionDialog> : null}
 
     {nameMode ? <SessionActionDialog title={nameMode === 'create' ? '新建知识库' : nameMode === 'edit-base' ? '编辑知识库'

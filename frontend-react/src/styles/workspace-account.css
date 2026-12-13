@@ -84,6 +84,7 @@
 .settings-module-copy small { color: var(--muted); font-size: var(--text-sm); }
 .settings-module-arrow { color: var(--muted); }
 .settings-back { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.page-header.settings-page-heading { flex-direction: column; align-items: flex-start; gap: 6px; }
 .settings-list-toolbar { display: flex; justify-content: flex-end; }
 .settings-row-action {
   display: inline-flex;

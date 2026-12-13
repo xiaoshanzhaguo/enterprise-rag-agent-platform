@@ -104,6 +104,7 @@ export interface RagStatusDocument {
 // /rag_status/{session_id} 接口返回的数据结构。
 export interface RagStatusResponse {
   supports_content_replacement?: boolean
+  supports_document_preview?: boolean
   session_id: string // 当前查询状态使用的会话 ID；企业知识库模式下它只用于兼容接口路径。
   knowledge_base_id?: string | null // 当前状态对应的企业知识库 ID。
   has_document: boolean // 是否已经有可检索文档。
@@ -114,6 +115,12 @@ export interface RagStatusResponse {
   expires_in_seconds: number // 兼容旧前端字段；SQLite 持久化后一般不会真正过期。
   vector_index_summary?: Partial<Record<VectorIndexStatus['status'], number>>
   effective_retrieval_mode?: 'keyword' | 'vector' | 'hybrid' | null
+}
+
+export interface DocumentPreview {
+  file_name: string | null
+  text: string
+  kind: 'sections' | 'chunks'
 }
 
 export interface VectorIndexStatus {

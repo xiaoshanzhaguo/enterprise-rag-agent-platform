@@ -5,7 +5,7 @@ import { useWorkspaceAccount } from '../components/WorkspaceAccount'
 const sections = [
   { slug: 'users', title: '用户管理', description: '创建工作台账号，查看部门与角色，管理启停状态。', icon: Users },
   { slug: 'departments', title: '部门管理', description: '维护用户归属和审批规则共用的部门列表。', icon: Building2 },
-  { slug: 'approvals', title: '审批与自动化', description: '配置审批人分配规则，查看和重试 Dify 自动化事件。', icon: ClipboardCheck },
+  { slug: 'approvals', title: '审批规则', description: '按部门和申请类型配置审批人。', icon: ClipboardCheck },
 ]
 
 export function SettingsLayout() {
@@ -15,7 +15,7 @@ export function SettingsLayout() {
   if (account.role !== 'admin') return <Navigate to="/" replace />
 
   return <section className={`page-stack settings-page${section ? ' settings-detail-page' : ' settings-overview-page'}`}>
-    <header className="page-header"><h2>{section?.title ?? '设置'}</h2>
+    <header className="page-header settings-page-heading"><h2>{section?.title ?? '设置'}</h2>
       {section && <Link to="/settings" className="ghost-button settings-back"><ArrowLeft size={16} aria-hidden="true" />返回设置</Link>}
     </header>
     <Outlet />

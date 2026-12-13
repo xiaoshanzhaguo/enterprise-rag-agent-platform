@@ -1,4 +1,5 @@
 """在真实 PostgreSQL 和独立 Milvus Lite 上对照两种切分。"""
+import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -21,12 +22,12 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
 
         from backend.api.workspace_auth import password_digest
         from backend.db.postgres import PostgresSettings
-        from backend.modules.conversations.models import Conversation
+        from backend.modules.conversations.models import Conversation, DeletedConversation, Message
         from backend.modules.document_categories.models import DocumentCategory
         from backend.modules.documents.deletion import execute_deletion, stage_deletion
         from backend.modules.documents.indexing import stage_version, timestamp
         from backend.modules.documents.models import Chunk, DeletionTask, Document, LogicalDocument, ParentChunk
-        from backend.modules.documents.qa import load_evidence, validate_citations
+        from backend.modules.documents.qa import REFUSAL, load_evidence, validate_citations
         from backend.modules.documents.repository import hydrate_visible_chunks
         from backend.modules.documents.retrieval import retrieve
         from backend.modules.documents.router import Runtime
@@ -56,9 +57,14 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         def embed(texts):
             return [[1., 0.] if 'TAXI-7319' in text else [0., 1.] for text in texts]
 
+        def answer(prompt, context, question):
+            self.assertIn('source=policy.md#parent-1', context)
+            self.assertIn('source=policy.md#parent-2', context)
+            yield '打车报销需提交电子发票与行程单。[来源: policy.md#parent-1]'
+
         settings = PostgresSettings(url=pg_url)
         flat_app = create_postgres_app(settings, rag_runtime=Runtime(store, embed, None))
-        parent_runtime = Runtime(store, embed, None, parent_child=True)
+        parent_runtime = Runtime(store, embed, None, stream_answer=answer, parent_child=True)
         parent_app = create_postgres_app(settings, rag_runtime=parent_runtime)
         await self.enterAsyncContext(flat_app.router.lifespan_context(flat_app))
         await self.enterAsyncContext(parent_app.router.lifespan_context(parent_app))
@@ -67,7 +73,8 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         async def cleanup():
             async with factory.begin() as session:
                 await session.execute(delete(DeletionTask).where(DeletionTask.knowledge_base_id == scope))
-                await session.execute(delete(Conversation).where(Conversation.id == 'knowledge_base:' + scope))
+                await session.execute(delete(Conversation).where(Conversation.id.in_([scope, 'knowledge_base:' + scope])))
+                await session.execute(delete(DeletedConversation).where(DeletedConversation.session_id == scope))
                 await session.execute(delete(LogicalDocument).where(LogicalDocument.knowledge_base_id == scope))
                 await session.execute(delete(KnowledgeBase).where(KnowledgeBase.id.in_([scope, other])))
                 await session.execute(delete(DocumentCategory).where(DocumentCategory.id == scope))
@@ -98,6 +105,11 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         flat_client = await login(flat_app, scope)
         parent_client = await login(parent_app, scope)
         denied_client = await login(parent_app, other)
+        categories_path = '/knowledge_base_categories'
+        self.assertEqual((await denied_client.get(categories_path)).status_code, 200)
+        self.assertEqual((await denied_client.post(categories_path, json={'label': '越权新增'})).status_code, 403)
+        self.assertEqual((await denied_client.patch(f'{categories_path}/{scope}', json={'label': '越权编辑'})).status_code, 403)
+        self.assertEqual((await denied_client.delete(f'{categories_path}/{scope}')).status_code, 403)
         exception = '缺少行程单时，先请部门主管审批并附书面说明。'
         filler = '\n\n'.join('请保存凭证以供财务复核。' * 8 for _ in range(9))
         markdown = (f'# 差旅制度\n\n## 打车报销\n\nTAXI-7319：报销需提交电子发票与行程单。'
@@ -143,6 +155,17 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(exception, parent_hit['text'])
         self.assertNotIn('住宿发票', parent_hit['text'])
         self.assertEqual(build_source_label(parent_hit), 'policy.md#parent-1')
+        preview_path = f'/documents/{parent_doc["document_id"]}/preview'
+        self.assertEqual((await denied_client.get(preview_path, params={'knowledge_base_id': scope})).status_code, 403)
+        self.assertEqual((await parent_client.get(preview_path, params={'knowledge_base_id': other})).status_code, 404)
+        self.assertEqual((await parent_client.get(f'/documents/{flat_doc["document_id"]}/preview',
+                                                    params={'knowledge_base_id': scope})).status_code, 404)
+        preview = await parent_client.get(preview_path, params={'knowledge_base_id': scope})
+        self.assertEqual(preview.status_code, 200, preview.text)
+        self.assertEqual(preview.headers['cache-control'], 'no-store')
+        self.assertEqual(preview.json()['kind'], 'sections')
+        self.assertIn(exception, preview.json()['text'])
+        self.assertIn('住宿发票须单独归档。', preview.json()['text'])
         # 查询向量只接近 TAXI 子块，关键词命中住宿子块，两路分别召回候选并回查父块。
         query = 'TAXI-7319 住宿发票'
         dense_hits = await retrieve(factory, store, [1., 0.], knowledge_base_id=scope, profile=profile,
@@ -155,6 +178,22 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await load_evidence(factory, parent_runtime, knowledge_base_id=other, question=query, limit=2), [])
         self.assertEqual(await retrieve(factory, store, [9., 9.], knowledge_base_id=scope, profile=profile,
                                         threshold=.6, question='zxquniqueunmatched'), [])
+
+        self.assertEqual((await parent_client.post('/chat_session', json={'session_id': scope, 'mode': 'agent'})).status_code, 200)
+        for knowledge_base, source in ((scope, 'policy.md#parent-1'), (other, None)):
+            response = await parent_client.post('/agent_stream', json={
+                'session_id': scope, 'input_text': query, 'rag_top_k': 2,
+                'user_options': {'knowledge_base_id': knowledge_base},
+            })
+            events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
+            self.assertEqual(events[-1]['event_type'], 'final')
+            self.assertEqual([row['source'] for row in events[-1]['metadata']['rag_preview_chunks']], [source] if source else [])
+            if source is None:
+                self.assertEqual(events[-1]['content'], REFUSAL)
+            history = await parent_client.get('/chat_session/' + scope)
+            self.assertEqual(history.json()['messages'][-1]['rag_preview_chunks'],
+                             events[-1]['metadata']['rag_preview_chunks'])
+
         # 替换只切换当前指针，旧向量仍在集合中，普通问答只能召回新内容。
         old_vector_id = f'knowledge_base:{scope}:{flat_hit["db_chunk_id"]}'
         self.assertTrue(await run_in_threadpool(store.client.get, collection_name=store.collection,
@@ -245,3 +284,18 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         listing = (await parent_client.get('/rag_status/' + scope, params={'knowledge_base_id': scope})).json()
         self.assertEqual(listing['documents'], [])
         self.assertEqual(await search(), [])
+
+        endpoint = '/chat_session/' + scope
+        self.assertEqual((await denied_client.patch(endpoint, json={'title': '越权修改'})).status_code, 404)
+        self.assertEqual((await denied_client.delete(endpoint)).status_code, 404)
+        self.assertEqual((await parent_client.delete('/chat_session/knowledge_base:' + scope)).status_code, 403)
+        renamed = await parent_client.patch(endpoint, json={'title': '差旅材料'})
+        self.assertEqual(renamed.status_code, 200, renamed.text)
+        self.assertEqual((await parent_client.get(endpoint)).json()['title'], '差旅材料')
+        self.assertEqual((await parent_client.delete(endpoint)).status_code, 200)
+        self.assertEqual((await parent_client.get(endpoint)).status_code, 404)
+        self.assertEqual((await parent_client.post('/chat_session', json={
+            'session_id': scope, 'mode': 'agent',
+        })).status_code, 409)
+        async with factory() as session:
+            self.assertIsNone(await session.scalar(select(Message.id).where(Message.session_id == scope).limit(1)))

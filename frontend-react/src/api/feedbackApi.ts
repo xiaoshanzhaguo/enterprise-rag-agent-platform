@@ -8,6 +8,17 @@ export const feedbackReasons = {
 }
 export const reviewStatuses = { pending: '待处理', in_progress: '处理中', resolved: '已解决' }
 export type ReviewStatus = keyof typeof reviewStatuses
+
+const feedbackTimeFormat = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'medium' })
+
+export function formatFeedbackTime(value: string) {
+  // 旧版 SQLite 记录是已经按本地时间保存的字符串，不能再当作 UTC 转换。
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)) return value
+  const iso = value.replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1')
+  const date = new Date(iso)
+  return Number.isNaN(date.valueOf()) ? '时间不可用' : feedbackTimeFormat.format(date)
+}
+
 export type FeedbackRecord = AnswerFeedback & {
   message_id: number; session_id: string; question: string | null; answer: string
   review_status: ReviewStatus; review_note: string; revision: number

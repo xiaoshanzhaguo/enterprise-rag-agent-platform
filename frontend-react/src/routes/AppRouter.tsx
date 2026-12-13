@@ -16,6 +16,7 @@ import { ChatWorkspacePage } from '../pages/ChatWorkspacePage'
 import { EvaluationResultPage } from '../pages/EvaluationResultPage'
 // 执行日志页面。
 import { ExecutionLogPage } from '../pages/ExecutionLogPage'
+import { TicketAutomationLogPage } from '../pages/TicketAutomationLogPage'
 import { KnowledgeAdminPage } from '../pages/KnowledgeAdminPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 // 流程助手页面。
@@ -43,6 +44,10 @@ function ModuleAccess({ module, children, exact = false }: { module: WorkspaceMo
 
 function FeedbackAccess() {
   return useWorkspaceAccount().role === 'admin' ? <FeedbackReviewPanel /> : <Navigate to="/" replace />
+}
+
+function AutomationLogAccess() {
+  return useWorkspaceAccount().role === 'admin' ? <TicketAutomationLogPage /> : <Navigate to="/" replace />
 }
 
 // 定义一个 React 函数组件，并将这个组件导出
@@ -77,6 +82,7 @@ export function AppRouter() {
           </Route>
           {/* 执行日志路由。 */}
           <Route path="/logs" element={<ModuleAccess module="logs"><ExecutionLogPage /></ModuleAccess>} />
+          <Route path="/logs/automation" element={<AutomationLogAccess />} />
           {/* 评测结果路由。 */}
           <Route path="/eval" element={<ModuleAccess module="evaluation"><EvaluationResultPage /></ModuleAccess>} />
           {/* *表示：匹配所有没有被前面 Route 匹配到的路径。整行含义：如果用户访问了不存在的页面，就显示 NotFoundPage。*/}

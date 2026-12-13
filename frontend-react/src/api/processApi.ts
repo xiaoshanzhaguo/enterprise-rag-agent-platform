@@ -27,12 +27,49 @@ export interface TicketEvent {
   error_message: string | null
 }
 
+export interface TicketExecutionSummary {
+  request_id: string
+  ticket_number: string
+  application_type: string | null
+  applicant: string | null
+  department: string | null
+  status: ProcessTicket['status']
+  created_at: string
+  delivery_statuses: TicketEvent['status'][]
+}
+
+export interface TicketExecutionPage {
+  items: TicketExecutionSummary[]
+  total: number
+  page: number
+  page_size: number
+}
+
+export interface TicketExecutionDetail {
+  ticket: ProcessTicket
+  events: (Omit<TicketEvent, 'ticket_number'> & { updated_at: string })[]
+}
+
+export const fetchTicketExecutionPage = (query: URLSearchParams, signal: AbortSignal) =>
+  apiGet<TicketExecutionPage>(`/process_execution_logs?${query}`, signal)
+export const fetchTicketExecutionDetail = (id: string, signal: AbortSignal) =>
+  apiGet<TicketExecutionDetail>(`/process_execution_logs/${encodeURIComponent(id)}`, signal)
+
 export const getApprovalRoutes = (signal: AbortSignal) => apiGet<ApprovalRoutes>('/process_ticket_routes', signal)
 export const listApprovalRules = () => apiGet<ApprovalRule[]>('/process_approval_rules')
 export const saveApprovalRule = (data: ApprovalRuleInput) => apiPost<ApprovalRuleInput, { saved: boolean }>('/process_approval_rules', data, AbortSignal.timeout(15000))
 export const updateApprovalRule = (id: number, approver_id: number) => apiPatch<{ saved: boolean }>(`/process_approval_rules/${id}`, { approver_id })
 export const deleteApprovalRule = (id: number) => apiDelete<{ deleted: boolean }>(`/process_approval_rules/${id}`)
-export const listTicketEvents = () => apiGet<TicketEvent[]>('/process_ticket_events')
+export interface TicketDeliveryStatus {
+  enabled: boolean
+  configured: boolean
+  approver_email_enabled: boolean
+  applicant_email_enabled: boolean
+}
+
+export const listTicketEvents = (signal?: AbortSignal) => apiGet<TicketEvent[]>('/process_ticket_events', signal)
+export const getTicketDeliveryStatus = (signal: AbortSignal) =>
+  apiGet<TicketDeliveryStatus>('/process_ticket_delivery_status', signal)
 export const retryTicketEvent = (id: string, expected_attempts: number) => apiPost<{ expected_attempts: number }, { queued: boolean }>(
   `/process_ticket_events/${encodeURIComponent(id)}/retry`, { expected_attempts }, AbortSignal.timeout(15000),
 )
