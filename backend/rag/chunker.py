@@ -1,232 +1,141 @@
-"""
-RAG 文档切块模块。
+"""按章节和自然分隔符切分正文，保留原文顺序与块内排版。"""
 
-职责：
-1. 规范化上传文档文本，统一换行和空行格式。
-2. 按段落优先切分文档，让每个 chunk 尽量保持语义完整。
-3. 对企业制度、员工手册这类结构化文档，控制 chunk 粒度，避免引用片段过长。
-4. 在必要时保留少量上下文重叠，但遇到新章节标题时不继承上一节尾部内容。
-
-说明：
-- 当前切块策略面向求职展示项目中的企业知识库问答场景。
-- chunk 太大会导致检索命中片段冗长，前端引用面板难以阅读。
-- chunk 太小会导致回答缺少上下文，因此默认使用中等偏小的切块粒度。
-- 这里不引入复杂 NLP 分句器，优先使用可解释、易维护的规则。
-"""
-
-# 导入正则表达式模块，用于识别标题、压缩空行和处理文本切分
 import re
+from collections.abc import Iterator
 
 
-# 默认文本块大小。企业制度类文档通常结构清晰，使用较小 chunk 更利于引用展示。
 DEFAULT_CHUNK_SIZE = 360
-# 默认重叠长度。只保留很少上下文，避免上一节内容大量混入下一节。
 DEFAULT_CHUNK_OVERLAP = 40
+_MARKDOWN_HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*$")
+_PLAIN_HEADING = re.compile(r"^(?:第[一二三四五六七八九十百千万\d]+[章节条]|\d+(?:\.\d+)+\s*[\u4e00-\u9fffA-Za-z])")
+_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_PARAGRAPH_BREAK = re.compile(r"\n(?:[ \t]*\n)+")
+_LINE_BREAK = re.compile(r"\n")
+_SENTENCE_END = re.compile(r"[。！？；!?;]+|[.](?=\s)")
+_CLAUSE_END = re.compile(r"[，、,：:]")
+_SPACE = re.compile(r"[ \t]+")
 
 
 def normalize_text(text: str) -> str:
-    """
-    规范化文档文本。
-
-    函数说明：
-    1. 统一 Windows、Mac 和 Linux 换行符。
-    2. 将连续 3 个及以上空行压缩成 2 个换行。
-    3. 去除首尾空白，避免生成空 chunk。
-
-    :param text: 原始文档文本
-    :return: 规范化后的文档文本
-    """
-    # 统一换行符，避免不同系统上传的文件切分结果不一致
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    # 压缩过多空行，保留段落之间的基本分隔
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    # 去除首尾空白
-    return text.strip()
+    """统一换行符，保留代码缩进、空行和 Markdown 行尾空格。"""
+    return text.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
 
 
-def is_section_heading(paragraph: str) -> bool:
-    """
-    判断段落是否像一个新章节标题。
-
-    函数说明：
-    1. 支持 Markdown 标题，例如：## 试用期制度。
-    2. 支持中文章节标题，例如：第八章 试用期制度。
-    3. 支持编号标题，例如：8.1 试用期长度。
-    4. 用于决定切块时是否应该清除上一块的重叠内容。
-
-    :param paragraph: 当前段落文本
-    :return: True 表示当前段落像新章节标题；False 表示普通段落
-    """
-    # 取第一行判断标题，避免长段落中间内容影响识别
-    first_line = paragraph.strip().splitlines()[0].strip() if paragraph.strip() else ""
-    # 空段落不是标题
-    if not first_line:
-        return False
-
-    # Markdown 标题，例如：# 标题、## 标题
-    if re.match(r"^#{1,6}\s+", first_line):
-        return True
-    # 中文章节标题，例如：第一章、第八节、第十条
-    if re.match(r"^第[一二三四五六七八九十百千万\d]+[章节条]", first_line):
-        return True
-    # 多级编号标题，例如：1.1 标题、8.1 试用期长度
-    if re.match(r"^\d+(?:\.\d+)+\s*[\u4e00-\u9fffA-Za-z]", first_line):
-        return True
-
-    # 其他情况按普通段落处理
-    return False
+def section_headings(text: str, *, include_plain: bool = False) -> Iterator[tuple[int, int, int, str]]:
+    """按顺序返回标题起止坐标、层级和名称，跳过围栏内的示例代码。"""
+    fence = ""
+    start = 0
+    for line in text.splitlines(keepends=True):
+        end = start + len(line)
+        content = line.rstrip("\n")
+        marker = _FENCE.match(content)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+        elif marker:
+            fence = marker[1]
+        elif heading := _MARKDOWN_HEADING.match(content):
+            title = re.sub(r"[ \t]+#+$", "", heading[2]).strip()
+            if title:
+                yield start, end, len(heading[1]), title
+        elif include_plain and _PLAIN_HEADING.match(content):
+            yield start, end, 1, content
+        start = end
 
 
-def build_overlap_text(chunk_text: str, overlap: int) -> str:
-    """
-    从上一块文本中提取少量重叠上下文。
-
-    函数说明：
-    1. overlap 小于等于 0 时不保留重叠。
-    2. 优先按字符长度截取上一块尾部，降低切块导致的信息断裂。
-    3. 去除截取结果首尾空白，避免新 chunk 开头出现多余空行。
-
-    :param chunk_text: 上一个 chunk 的文本
-    :param overlap: 希望保留的重叠字符数
-    :return: 上一个 chunk 尾部的重叠文本
-    """
-    # 不需要重叠时直接返回空字符串
-    if overlap <= 0:
-        return ""
-
-    # 清理上一块文本
-    normalized_chunk = chunk_text.strip()
-    # 上一块为空时没有可重叠内容
-    if not normalized_chunk:
-        return ""
-
-    # 截取上一块尾部少量文本，并清理空白
-    return normalized_chunk[-overlap:].strip()
+def split_section(text: str, size: int, overlap: int) -> list[str]:
+    """在同一节内优先按段落、行和句子切分，重叠计入长度上限。"""
+    chunks = []
+    start = 0
+    previous_end = 0
+    while start < len(text):
+        limit = min(start + size, len(text))
+        end = limit
+        if limit < len(text):
+            # 跳过重叠区内的分隔符，保证下一块包含新的正文。
+            search_from = max(start + size // 2, previous_end)
+            for pattern in (_PARAGRAPH_BREAK, _LINE_BREAK, _SENTENCE_END, _CLAUSE_END, _SPACE):
+                boundary = None
+                for match in pattern.finditer(text, search_from, limit):
+                    boundary = match
+                if boundary and text[previous_end:boundary.end()].strip():
+                    end = boundary.end()
+                    break
+        # 只裁掉块外的换行。代码缩进和 Markdown 硬换行用到的空格仍保留。
+        part = text[start:end].strip("\n")
+        if text[previous_end:end].strip():
+            chunks.append(part)
+        if end == len(text):
+            break
+        # 空行本身不充当重叠正文。
+        body_end = start + len(text[start:end].rstrip("\n"))
+        start = body_end - overlap if overlap and body_end - overlap > start else end
+        previous_end = end
+    return chunks
 
 
 def split_long_paragraph(paragraph: str, chunk_size: int) -> list[str]:
-    """
-    将超长段落进一步切成较短片段。
-
-    函数说明：
-    1. 普通段落如果超过 chunk_size，会导致单个 chunk 仍然过长。
-    2. 这里优先按行聚合，适合 Markdown 列表和制度条款。
-    3. 单行仍然过长时，再按固定长度切分。
-
-    :param paragraph: 当前段落文本
-    :param chunk_size: 单个 chunk 的目标最大长度
-    :return: 切分后的短段落列表
-    """
-    # 段落没有超长时直接返回
-    if len(paragraph) <= chunk_size:
-        return [paragraph]
-
-    # 按行切分，保留 Markdown 列表和制度条款的自然边界
-    lines = [line.strip() for line in paragraph.splitlines() if line.strip()]
-    # 存放切分后的短段落
-    parts: list[str] = []
-    # 当前正在聚合的短段落
-    current_part = ""
-
-    for line in lines:
-        # 单行过长时，先提交当前聚合内容，再按固定长度切分这一行
-        if len(line) > chunk_size:
-            if current_part:
-                parts.append(current_part)
-                current_part = ""
-            for start in range(0, len(line), chunk_size):
-                parts.append(line[start:start + chunk_size])
-            continue
-
-        # 尝试把当前行合并到现有短段落中
-        candidate = f"{current_part}\n{line}".strip() if current_part else line
-        # 合并后没有超过 chunk_size，就继续聚合
-        if len(candidate) <= chunk_size:
-            current_part = candidate
-        else:
-            # 合并后过长，则先提交已有内容，再从当前行重新开始
-            if current_part:
-                parts.append(current_part)
-            current_part = line
-
-    # 提交最后一段聚合内容
-    if current_part:
-        parts.append(current_part)
-
-    # 返回非空短段落
-    return [part for part in parts if part.strip()]
+    """切开超长段落，评估脚本也使用这条无重叠切分路径。"""
+    if chunk_size <= 0:
+        raise ValueError("切分长度必须为正数")
+    return split_section(paragraph, chunk_size, 0)
 
 
 def split_text_into_chunks(
-    text: str,
-    chunk_size: int = DEFAULT_CHUNK_SIZE,
-    overlap: int = DEFAULT_CHUNK_OVERLAP
+    text: str,                                # 待切分的完整文档正文。
+    chunk_size: int = DEFAULT_CHUNK_SIZE,     # 单个 Chunk 的默认长度预算。
+    overlap: int = DEFAULT_CHUNK_OVERLAP,     # 相邻 Chunk 的默认重叠长度。
 ) -> list[str]:
     """
-    将长文本切分成多个 RAG 文本块。
+    普通文档切分函数（平铺切分）。
 
-    函数说明：
-    1. 先规范化文本，再按空行拆成段落。
-    2. 优先尊重章节标题边界，避免不同章节被合并到同一个 chunk。
-    3. 再把相邻短段落合并到 chunk_size 范围内。
-    4. 超长段落会进一步按行切成较短片段。
-    5. 普通段落切换时保留少量重叠，减少语义断裂。
-    6. 遇到新章节标题时不保留上一节重叠，避免引用片段混入上一章内容。
-
-    :param text: 上传文档的完整文本
-    :param chunk_size: 单个 chunk 的目标最大长度
-    :param overlap: 相邻 chunk 的重叠字符数
-    :return: 文本块列表
+    职责：
+    1. 校验 Chunk 长度和重叠长度配置是否合法。
+    2. 对文档正文进行标准化处理。
+    3. 根据章节边界分别对正文进行切分。
+    4. 在不同章节之间重新计算重叠，避免 Chunk 跨章节混合。
+    5. 返回所有切分完成的 Chunk 正文列表。
     """
-    # 规范化文本
+    # 1. 校验切分长度和重叠长度是否合法。
+    # 切分长度必须大于 0，重叠长度必须大于等于 0 且小于切分长度。
+    if chunk_size <= 0 or not 0 <= overlap < chunk_size:
+        raise ValueError("切分长度必须为正数，重叠必须小于切分长度且不能为负数")
+
+    # 2. 对原始正文进行标准化处理。
     text = normalize_text(text)
-    # 空文本不生成 chunk
-    if not text:
-        return []
 
-    # 按空行拆成段落，再把超长段落继续拆短
-    paragraphs: list[str] = []
-    for paragraph in [p.strip() for p in text.split("\n\n") if p.strip()]:
-        paragraphs.extend(split_long_paragraph(paragraph, chunk_size))
+    # 初始化切分结果列表及正文起始位置。
+    chunks = []  # 保存最终生成的所有 Chunk。
+    start = 0    # 记录当前待切分章节的起始位置。
 
-    # 存放最终 chunk
-    chunks: list[str] = []
-    # 当前正在构建的 chunk
-    current_chunk = ""
+    # 3. 遍历识别到的章节标题，仅使用标题起始位置。
+    # include_plain=True 表示同时启用普通文本标题识别模式。
+    for heading_start, _, _, _ in section_headings(
+        text,
+        include_plain=True   # 从参数名称来看，是启用普通文本标题的识别。
+    ):
+        # 按章节独立切分
+        # 提取当前章节之前尚未处理的正文，并执行独立切分。将本次生成的所有 Chunk 合并到最终结果列表。
+        # 这里需要掌握的核心业务逻辑是：每遇到一个章节标题，就对前一个章节进行独立切分，而不是直接对整篇文档执行连续滑动窗口。
+        chunks.extend(
+            split_section(
+                text[start:heading_start],
+                chunk_size,
+                overlap
+            )
+        )
 
-    for paragraph in paragraphs:
-        # 当前 chunk 为空时，直接放入段落
-        if not current_chunk:
-            current_chunk = paragraph
-            continue
+        # 将起始位置更新为当前标题的开始位置，使当前标题能够作为下一章节正文的一部分参与切分。
+        start = heading_start
 
-        # 遇到新章节标题时，即使当前 chunk 还没超过长度，也单独开启新块，避免跨章节引用过长
-        if is_section_heading(paragraph):
-            chunks.append(current_chunk)
-            current_chunk = paragraph
-            continue
+    # 4. 对最后一个标题之后的剩余文本进行切分，避免最后一个章节的正文被遗漏。
+    chunks.extend(
+        split_section(
+            text[start:],
+            chunk_size,
+            overlap
+        )
+    )
 
-        # 尝试将段落合并进当前 chunk
-        candidate = f"{current_chunk}\n\n{paragraph}"
-        # 合并后未超过目标大小，则继续聚合
-        if len(candidate) <= chunk_size:
-            current_chunk = candidate
-            continue
-
-        # 当前 chunk 已满，先提交
-        chunks.append(current_chunk)
-
-        # 普通段落保留少量上一块尾部上下文
-        overlap_text = build_overlap_text(current_chunk, overlap)
-        # 有重叠文本时拼接重叠和当前段落
-        if overlap_text:
-            current_chunk = f"{overlap_text}\n\n{paragraph}".strip()
-        else:
-            current_chunk = paragraph
-
-    # 提交最后一个 chunk
-    if current_chunk:
-        chunks.append(current_chunk)
-
-    # 清理空白 chunk 后返回
-    return [chunk.strip() for chunk in chunks if chunk.strip()]
+    # 5. 返回所有普通 Chunk 的正文列表。
+    return chunks

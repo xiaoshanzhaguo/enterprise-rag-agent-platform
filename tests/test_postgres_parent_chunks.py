@@ -112,8 +112,9 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await denied_client.delete(f'{categories_path}/{scope}')).status_code, 403)
         exception = '缺少行程单时，先请部门主管审批并附书面说明。'
         filler = '\n\n'.join('请保存凭证以供财务复核。' * 8 for _ in range(9))
+        example = "~~~python\n    print('住宿发票')\n# 围栏内的注释\n~~~"
         markdown = (f'# 差旅制度\n\n## 打车报销\n\nTAXI-7319：报销需提交电子发票与行程单。'
-                    f'\n\n{filler}\n\n{exception}\n\n## 住宿报销\n\n住宿发票须单独归档。')
+                    f'\n\n{filler}\n\n{exception}\n\n## 住宿报销\n\n住宿发票须单独归档。\n\n{example}')
         body = dict(session_id=scope, knowledge_base_id=scope, knowledge_base_type=scope,
                     file_name='policy.md', document_text=markdown)
         self.assertEqual((await denied_client.post('/index_document', json=body)).status_code, 403)
@@ -166,6 +167,7 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(preview.json()['kind'], 'sections')
         self.assertIn(exception, preview.json()['text'])
         self.assertIn('住宿发票须单独归档。', preview.json()['text'])
+        self.assertIn(example, preview.json()['text'])
         # 查询向量只接近 TAXI 子块，关键词命中住宿子块，两路分别召回候选并回查父块。
         query = 'TAXI-7319 住宿发票'
         dense_hits = await retrieve(factory, store, [1., 0.], knowledge_base_id=scope, profile=profile,

@@ -110,6 +110,8 @@ class RagIndexApiTests(unittest.TestCase):
                             and base["description"] == "交付文档" for base in bases))
 
     def test_binary_upload_extraction_and_retrieval_in_selected_knowledge_base(self):
+        # 使用本地解析，避免测试行为受开发环境的 MinerU 配置影响。
+        self.enterContext(patch("backend.rag.document_text.settings", replace(settings, document_parser="local")))
         self.manager.mode = "keyword"
         created = self.client.post("/knowledge_bases", json={"name": "测试资料", "user_role": "kb_admin"}).json()
         base_id = created["knowledge_base_id"]

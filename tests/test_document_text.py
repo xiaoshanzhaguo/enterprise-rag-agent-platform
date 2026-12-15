@@ -67,6 +67,29 @@ class DocumentTextTests(TestCase):
     def test_word_preserves_paragraphs_and_table_text(self):
         self.assertEqual(extract_document_text("制度.DOCX", word_file()), "年度差旅制度\n差旅报销提交行程单和发票")
 
+    def test_word_keeps_heading_and_table_cell_boundaries_in_order(self):
+        buffer = BytesIO()
+        with ZipFile(buffer, "w") as archive:
+            archive.writestr("word/document.xml", f"""<w:document xmlns:w="{WORD_NS[1:-1]}"><w:body>
+                <w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>限额</w:t></w:r></w:p>
+                <w:tbl><w:sdt><w:sdtContent><w:tr>
+                    <w:tc><w:p><w:r><w:t>住宿</w:t></w:r></w:p></w:tc>
+                    <w:tc><w:p><w:r><w:t>300 元</w:t></w:r></w:p></w:tc>
+                </w:tr></w:sdtContent></w:sdt></w:tbl>
+                <w:p><w:r><w:t>保留发票</w:t></w:r></w:p>
+            </w:body></w:document>""")
+        self.assertEqual(read_index_text("制度.docx", buffer.getvalue()), "## 限额\n住宿\t300 元\n保留发票")
+
+    def test_index_text_errors_are_actionable(self):
+        for data, message, status in [
+            (b"\x00 ", "文本文件为空", 422), (b"\xff", "UTF-8", 422),
+            (b"x" * (MAX_DOCUMENT_BYTES + 1), "大小限制", 413),
+        ]:
+            with self.subTest(status=status), self.assertRaisesRegex(DocumentExtractionError, message) as error:
+                read_index_text("制度.md", data)
+            self.assertEqual(error.exception.status, status)
+
+
     def test_pdf_extracts_text_and_rejects_textless_pdf(self):
         self.assertIn("Travel approval requires a receipt.", extract_document_text("policy.pdf", pdf_file()))
         with self.assertRaisesRegex(DocumentExtractionError, "没有可提取文字"):
