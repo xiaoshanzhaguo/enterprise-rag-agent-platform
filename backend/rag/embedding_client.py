@@ -1,19 +1,5 @@
-"""
-Embedding 客户端模块。
+"""通过 OpenAI 兼容接口为检索和索引生成 Embedding。"""
 
-职责：
-1. 根据 EMBEDDING_PROVIDER 在本地 embedding 和云端 embedding 之间切换。
-2. 本地模式默认使用 BAAI/bge-m3，便于离线演示和降低费用风险。
-3. 云端模式兼容 OpenAI SDK，便于后续接入 OpenAI、火山方舟或其他兼容服务。
-4. 为 RAG 向量检索层提供统一的 embedding 生成入口。
-5. 云端 embedding 会按小批次请求，兼容部分厂商单次最多 10 条输入的限制。
-
-说明：
-- local 模式会通过 sentence-transformers 加载本地开源模型。
-- openai 模式会优先读取 EMBEDDING_BASE_URL / EMBEDDING_API_KEY。
-- 如果没有单独配置云端 embedding 地址和 Key，则回退复用项目已有的 OpenAI 兼容配置。
-- EMBEDDING_MODEL 控制使用哪个 embedding 模型。
-"""
 
 from __future__ import annotations
 
@@ -34,31 +20,6 @@ from backend.llm.client import get_openai_compatible_client
 # 云端 embedding 单批次最大文本数量。
 # 阿里云等 OpenAI 兼容服务可能限制 input.contents 一次最多 10 条，因此这里统一按 10 条拆分。
 REMOTE_EMBEDDING_BATCH_SIZE = 10
-
-
-@lru_cache(maxsize=1)
-def get_local_embedding_model(model_name: str | None = None, *, local_files_only: bool = False) -> Any:
-    """
-    加载并缓存本地 embedding 模型。
-
-    函数说明：
-    1. 延迟导入 sentence-transformers，避免 keyword 模式启动时强制加载大依赖。
-    2. 使用 settings.embedding_model 指定本地模型名称。
-    3. 通过 lru_cache 缓存模型对象，避免每次请求都重新加载模型。
-
-    :return: sentence-transformers 模型对象
-    """
-    try:
-        # 延迟导入本地 embedding 依赖，只有 local provider 真正使用时才加载
-        # sentence_transformers: 专门用来生成文本向量的工具包, SentenceTransformer: 向量模型加载器
-        from sentence_transformers import SentenceTransformer
-    except ImportError as exc:
-        raise ImportError(
-            "当前启用了本地 embedding，但未安装 sentence-transformers，请先执行 pip install sentence-transformers。"
-        ) from exc
-
-    # 加载本地 embedding 模型；首次运行会从模型仓库下载，之后会复用本地缓存
-    return SentenceTransformer(model_name or settings.embedding_model, local_files_only=local_files_only)
 
 
 @lru_cache(maxsize=1)
@@ -116,66 +77,19 @@ def generate_embedding(text: str) -> list[float]:
 
 
 def generate_embeddings(
-    texts: list[str], *, local_files_only: bool = False,
+    texts: list[str], *,
     before_batch: Callable[[], None] | None = None,
     client_options: Callable[[], dict[str, Any]] | None = None,
 ) -> list[list[float]]:
-    """
-    为多段文本批量生成 embedding。
-
-    函数说明：
-    1. 过滤空文本，避免向 embedding 服务发送无意义内容。
-    2. 使用 settings.embedding_model 指定模型。
-    3. 按服务返回顺序提取 embedding 列表。
-
-    :param texts: 需要生成 embedding 的文本列表
-    :return: embedding 向量列表
-    """
-    # 过滤空字符串，避免 embedding 模型收到空输入
+    """去除空文本并调用配置的 OpenAI 兼容 Embedding 服务。"""
     cleaned_texts = [text for text in texts if text and text.strip()]
-
-    # 如果没有有效文本，直接返回空列表
     if not cleaned_texts:
         return []
-
-    # 本地模式使用开源 embedding 模型，适合演示、离线运行和控制成本
-    if settings.embedding_provider == "local":
-        if before_batch is not None:
-            before_batch()
-        return generate_local_embeddings(cleaned_texts, local_files_only=local_files_only)
-
-    # 云端 OpenAI 兼容模式，适合后续接入 OpenAI、火山方舟、阿里云等服务
-    if settings.embedding_provider == "openai":
-        return generate_remote_embeddings(cleaned_texts, before_batch=before_batch, client_options=client_options)
-
-    # 如果配置了未知 provider，则主动报错，避免静默走错模型
-    raise ValueError(f"不支持的 EMBEDDING_PROVIDER：{settings.embedding_provider}")
-
-
-def generate_local_embeddings(texts: list[str], *, local_files_only: bool = False) -> list[list[float]]:
-    """
-    使用本地开源模型生成 embedding。
-
-    函数说明：
-    1. 加载并复用本地 sentence-transformers 模型。
-    2. 对输入文本批量生成向量。
-    3. 开启 normalize_embeddings，便于后续向量相似度检索。
-
-    :param texts: 已过滤后的有效文本列表
-    :return: embedding 向量列表
-    """
-    # 获取缓存后的本地 embedding 模型
-    model = get_local_embedding_model(settings.embedding_model, local_files_only=local_files_only)
-    # 批量生成归一化向量，减少后续相似度计算的尺度差异
-    vectors = model.encode(
-        texts,
-        normalize_embeddings=True, # 自动归一化向量，只比较方向，不比较长度，使得向量检索更稳定
+    if settings.embedding_provider != "openai":
+        raise ValueError("向量模式需要设置 EMBEDDING_PROVIDER=openai。")
+    return generate_remote_embeddings(
+        cleaned_texts, before_batch=before_batch, client_options=client_options,
     )
-    # 将 numpy 向量转换为普通 Python list，便于 ChromaDB 写入
-    return [
-        vector.tolist() if hasattr(vector, "tolist") else list(vector)
-        for vector in vectors
-    ]
 
 
 def generate_remote_embeddings(

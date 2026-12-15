@@ -144,9 +144,9 @@ class Settings:
     document_parser: str = _get_str_env("DOCUMENT_PARSER", "local").lower()
     mineru_token: str | None = field(default=_get_optional_str_env("MINERU_TOKEN"), repr=False)
     # Embedding 提供方。local 表示本地开源模型，openai 表示 OpenAI 兼容云端接口。
-    embedding_provider: str = _get_str_env("EMBEDDING_PROVIDER", "local").lower()
+    embedding_provider: str = _get_str_env("EMBEDDING_PROVIDER", "openai").lower()
     # Embedding 模型名称。用于把文档 chunk 和用户 query 转成向量。
-    embedding_model: str = _get_str_env("EMBEDDING_MODEL", "BAAI/bge-m3")
+    embedding_model: str = _get_str_env("EMBEDDING_MODEL", "qwen3.7-text-embedding-flash")
     # 云端 Embedding 服务地址。为空时复用 BASE_URL。
     embedding_base_url: str | None = _get_optional_str_env("EMBEDDING_BASE_URL")
     # 云端 Embedding 服务 Key。为空时复用 DEEPSEEK_API_KEY。

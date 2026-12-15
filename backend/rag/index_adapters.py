@@ -21,26 +21,24 @@ def _fingerprint(value: str) -> str:
 def _embedding_profile() -> dict[str, Any]:
     config = embedding_client.settings
     provider = config.embedding_provider
-    if provider not in ("local", "openai"):
+    if provider != "openai":
         raise IndexExecutionError("index_configuration_changed")
-    endpoint = None
-    if provider == "openai":
-        if bool(config.embedding_base_url) != bool(config.embedding_api_key):
-            raise IndexExecutionError("index_configuration_changed")
-        url = config.embedding_base_url or config.base_url
-        if not url:
-            raise IndexExecutionError("index_configuration_changed")
-        parsed = urlsplit(url)
-        if parsed.scheme not in ("http", "https") or not parsed.hostname:
-            raise IndexExecutionError("index_configuration_changed")
-        # 持久化身份只使用无凭据的 origin/path，不保存 userinfo、查询串或 fragment。
-        host = parsed.hostname.lower()
-        if ":" in host:
-            host = f"[{host}]"
-        origin = host + (f":{parsed.port}" if parsed.port is not None else "")
-        endpoint = _fingerprint(urlunsplit((parsed.scheme.lower(), origin, parsed.path.rstrip("/"), "", "")))
+    if bool(config.embedding_base_url) != bool(config.embedding_api_key):
+        raise IndexExecutionError("index_configuration_changed")
+    url = config.embedding_base_url or config.base_url
+    if not url:
+        raise IndexExecutionError("index_configuration_changed")
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise IndexExecutionError("index_configuration_changed")
+    # 持久化身份只使用无凭据的 origin/path，不保存 userinfo、查询串或 fragment。
+    host = parsed.hostname.lower()
+    if ":" in host:
+        host = f"[{host}]"
+    origin = host + (f":{parsed.port}" if parsed.port is not None else "")
+    endpoint = _fingerprint(urlunsplit((parsed.scheme.lower(), origin, parsed.path.rstrip("/"), "", "")))
     return {"provider": provider, "model": config.embedding_model,
-            "endpoint_fingerprint": endpoint, "normalize_embeddings": provider == "local",
+            "endpoint_fingerprint": endpoint, "normalize_embeddings": False,
             "embedding_dimension": None}
 
 
@@ -80,7 +78,7 @@ def _dimension(vectors, expected_count: int) -> int:
 
 
 class ExistingEmbeddingAdapter:
-    """复用已有 provider/客户端和批处理；索引调用禁止临时下载或 SDK 隐式重试。"""
+    """复用 Embedding 客户端和批处理，由索引任务统一控制超时与重试。"""
 
     def embed(
         self, texts: tuple[str, ...], *, target_profile: dict[str, Any], context: IndexExecutionContext,
@@ -100,7 +98,7 @@ class ExistingEmbeddingAdapter:
 
         try:
             vectors = embedding_client.generate_embeddings(
-                list(texts), local_files_only=True, before_batch=context.check_budget, client_options=client_options,
+                list(texts), before_batch=context.check_budget, client_options=client_options,
             )
         except (TimeoutError, httpx.TimeoutException, APITimeoutError) as exc:
             raise IndexExecutionError("embedding_timeout") from exc

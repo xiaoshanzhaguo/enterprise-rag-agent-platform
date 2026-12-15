@@ -17,6 +17,17 @@ export function isPlainTextDocument(fileName: string) {
   return /\.(md|txt)$/i.test(fileName)
 }
 
+export async function readPlainTextDocument(file: Blob): Promise<string | null> {
+  const bytes = await file.arrayBuffer()
+  try {
+    // 遇到无效 UTF-8 就停止，避免把替换字符写进正文和索引。
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch (error) {
+    if (error instanceof TypeError) return null
+    throw error
+  }
+}
+
 /**
  * 校验文档文件是否合法。
  *

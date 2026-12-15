@@ -23,14 +23,6 @@ from backend.services.rag_indexing import RagIndexingService, create_rag_indexin
 from tests import test_index_repository as fixture
 
 
-class ArrayRow:
-    def __init__(self, values):
-        self.values = values
-
-    def tolist(self):
-        return self.values
-
-
 class FakeCollection:
     def __init__(self):
         self.name = "rag_chunks"
@@ -106,7 +98,7 @@ class RagIndexAdapterTests(unittest.TestCase):
     def setUp(self):
         fixture.IndexRepositoryTests.setUp(self)
         self.config = SimpleNamespace(
-            embedding_provider="local", embedding_model="fake-local-model", embedding_base_url=None,
+            embedding_provider="openai", embedding_model="fake-remote-model", embedding_base_url=None,
             embedding_api_key=None, base_url="https://example.invalid/v1", api_key="not-a-real-key",
             vector_store_dir=str(Path(self.url.removeprefix("sqlite:///")).parent / "vectors"),
             rag_preview_text_limit=80, rag_vector_score_threshold=0.0, rag_retrieval_mode="vector",
@@ -120,11 +112,12 @@ class RagIndexAdapterTests(unittest.TestCase):
         collection_patch = patch.object(vector_store, "get_chroma_collection", return_value=self.collection)
         self.collection_factory = collection_patch.start()
         self.addCleanup(collection_patch.stop)
-        self.model = Mock()
-        self.model.encode.side_effect = lambda texts, **kwargs: [ArrayRow([1.0, 0.0, 0.0]) for _ in texts]
-        model_patch = patch.object(embedding_client, "get_local_embedding_model", return_value=self.model)
-        self.model_factory = model_patch.start()
-        self.addCleanup(model_patch.stop)
+        self.embedding_patch = patch.object(
+            embedding_client, "generate_embeddings",
+            side_effect=lambda texts, **kwargs: [[1.0, 0.0, 0.0] for _ in texts],
+        )
+        self.embedding = self.embedding_patch.start()
+        self.addCleanup(self.embedding_patch.stop)
         self.service = RagIndexingService(ExistingEmbeddingAdapter(), ChromaVectorStoreAdapter(),
                                           owner_instance_id="adapter-test", execution_gate=BoundedSemaphore(1))
 
@@ -141,15 +134,14 @@ class RagIndexAdapterTests(unittest.TestCase):
                                      "test-token", task["storage_session_id"], 100.0, lambda: 0.0)
 
     def remote(self):
-        self.config.embedding_provider = "openai"
-        self.config.embedding_model = "fake-remote-model"
+        self.embedding_patch.stop()
         client = FakeRemoteClient()
         client_patch = patch.object(embedding_client, "get_remote_embedding_client", return_value=client)
         client_patch.start()
         self.addCleanup(client_patch.stop)
         return client
 
-    def test_local_integration_binds_before_upsert_and_preserves_metadata(self):
+    def test_integration_binds_before_upsert_and_preserves_metadata(self):
         task = self.task(knowledge_base_id="enterprise_default", knowledge_base_type="finance",
                          department="财务", process_type="reimbursement")
         def inspect_before_write(payload):
@@ -161,8 +153,7 @@ class RagIndexAdapterTests(unittest.TestCase):
         result = self.resume(task)
         self.assertEqual(result.reason, "ready")
         self.assertTrue(result.state_confirmed)
-        self.model_factory.assert_called_once_with("fake-local-model", local_files_only=True)
-        self.assertTrue(self.model.encode.call_args.kwargs["normalize_embeddings"])
+        self.assertFalse(result.operation["target_profile"]["normalize_embeddings"])
         payload = self.collection.upsert_calls[0]
         self.assertEqual(payload["documents"], ["第一条制度", "第二条制度"])
         chunks = repository.load_index_input(task["operation_id"])["chunks"]
@@ -209,7 +200,7 @@ class RagIndexAdapterTests(unittest.TestCase):
         self.assertEqual(payload["documents"], texts)
         self.assertEqual([v[0] for v in payload["embeddings"]], list(range(1, 24)))
         self.assertFalse(result.operation["target_profile"]["normalize_embeddings"])
-        self.assertEqual(self.model_factory.call_count, 0)
+        self.assertEqual(self.embedding.call_count, 0)
 
     def test_duplicate_missing_and_out_of_range_response_indexes_prevent_upsert(self):
         client = self.remote()
@@ -277,7 +268,7 @@ class RagIndexAdapterTests(unittest.TestCase):
         task = self.task(target_profile=profile)
         result = self.resume(task)
         self.assertEqual(result.error_code, "index_configuration_changed")
-        self.model.encode.assert_not_called()
+        self.embedding.assert_not_called()
         self.assertEqual(self.collection.upsert_calls, [])
         self.collection.modify.assert_not_called()
         self.collection.delete.assert_not_called()
@@ -291,7 +282,7 @@ class RagIndexAdapterTests(unittest.TestCase):
             result = self.resume(task)
             self.assertEqual(result.operation["status"], "failed")
             self.assertIn(result.error_code, ("collection_profile_unverified", "index_configuration_changed"))
-        self.model.encode.assert_not_called()
+        self.embedding.assert_not_called()
         self.assertEqual(self.collection.upsert_calls, [])
 
     def test_legacy_explicit_metadata_metric_can_be_verified(self):
@@ -316,7 +307,7 @@ class RagIndexAdapterTests(unittest.TestCase):
         task = self.task(target_profile=dict(build_index_target_profile(), embedding_dimension=3))
         result = self.resume(task)
         self.assertEqual(result.error_code, "index_configuration_changed")
-        self.model.encode.assert_not_called()
+        self.embedding.assert_not_called()
 
     def test_known_profile_executes_without_overwriting_configuration(self):
         task = self.task(target_profile=dict(build_index_target_profile(), embedding_dimension=3, distance_metric="l2"))
@@ -324,10 +315,10 @@ class RagIndexAdapterTests(unittest.TestCase):
         self.assertEqual(self.collection.upsert_calls[0]["embeddings"], [[1.0, 0.0, 0.0]] * 2)
 
     def test_inconsistent_or_nonfinite_embedding_shape_never_upserts(self):
-        for index, rows in enumerate(([ArrayRow([1, 0, 0])],
-            [ArrayRow([1, 0, 0]), ArrayRow([1, 0])], [ArrayRow([math.nan, 0, 0])] * 2)):
-            self.model.encode.side_effect = None
-            self.model.encode.return_value = rows
+        for index, rows in enumerate(([[1, 0, 0]],
+            [[1, 0, 0], [1, 0]], [[math.nan, 0, 0]] * 2)):
+            self.embedding.side_effect = None
+            self.embedding.return_value = rows
             task = self.task(file_name=f"bad-shape-{index}")
             self.assertEqual(self.resume(task).operation["status"], "failed")
         self.assertEqual(self.collection.upsert_calls, [])
@@ -343,14 +334,14 @@ class RagIndexAdapterTests(unittest.TestCase):
         self.assertIsNone(profile["embedding_dimension"])
         self.assertIsNone(profile["distance_metric"])
         self.collection_factory.assert_not_called()
-        self.model_factory.assert_not_called()
+        self.embedding.assert_not_called()
 
     def test_factory_builds_real_adapters_without_io(self):
         service = create_rag_indexing_service(owner_instance_id="factory", retrieval_mode="vector")
         self.assertIsInstance(service.embedding, ExistingEmbeddingAdapter)
         self.assertIsInstance(service.vector_store, ChromaVectorStoreAdapter)
         self.collection_factory.assert_not_called()
-        self.model_factory.assert_not_called()
+        self.embedding.assert_not_called()
 
     def test_noncreating_collection_lookup_uses_existing_name_and_no_embedding_function(self):
         fake_client = Mock()

@@ -12,7 +12,7 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 
 填写 `DEEPSEEK_API_KEY`、`BASE_URL`、`LLM_MODEL`。示例为官方 DeepSeek 接口，兼容服务的地址与模型名由该服务决定。历史基线使用 `deepseek-chat`；示例模型名称变化不代表旧指标已对新模型验证。官方接口参数见 [DeepSeek 文档](https://api-docs.deepseek.com/)。
 
-先以 keyword 模式启动可避免首次下载 Embedding 权重。切换 vector 前配置 `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL`，必要时配置云端 Embedding 的地址与 Key；已有关键词文档不自动代表向量索引完整，也不会批量重建历史文档。模型切换须先确认目标 Collection 兼容，详见下节。
+keyword 模式可直接启动。切换 vector 前配置 `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL`，必要时配置云端 Embedding 的地址与 Key；已有关键词文档不自动代表向量索引完整，也不会批量重建历史文档。模型切换须先确认目标 Collection 兼容，详见下节。
 
 ## 2. 本地开发
 

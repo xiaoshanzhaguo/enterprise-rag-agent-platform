@@ -11,7 +11,7 @@ async function moduleUrl(path, rewrite = source => source) {
   return `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
 }
 const versions = await moduleUrl('../src/api/documentVersionState.ts')
-const { knowledgeAdminView, documentFileError, searchDocuments, searchKnowledgeBases, isPlainTextDocument, MAX_DOCUMENT_BYTES } = await import(
+const { knowledgeAdminView, documentFileError, searchDocuments, searchKnowledgeBases, isPlainTextDocument, readPlainTextDocument, MAX_DOCUMENT_BYTES } = await import(
   await moduleUrl('../src/api/knowledgeAdminView.ts', source => source.replace("'./documentVersionState'", JSON.stringify(versions))))
 
 const document = extra => ({ document_id: 1, logical_document_id: 'one', version_number: 1,
@@ -74,4 +74,9 @@ test('空文件及超限文件在提交前被拒绝，2MB边界可以上传', ()
   assert.match(documentFileError({ name: 'policy.md', size: 0 }), /为空/)
   assert.equal(documentFileError({ name: 'policy.md', size: MAX_DOCUMENT_BYTES }), '')
   assert.match(documentFileError({ name: 'policy.md', size: MAX_DOCUMENT_BYTES + 1 }), /超过/)
+})
+
+test('读取 UTF-8 正文和 BOM，拒绝格式非法的字节', async () => {
+  assert.equal(await readPlainTextDocument(new Blob(['\ufeff# 差旅制度\r\n  保留缩进'])), '# 差旅制度\r\n  保留缩进')
+  assert.equal(await readPlainTextDocument(new Blob([Uint8Array.of(0xff, 0xfe)])), null)
 })

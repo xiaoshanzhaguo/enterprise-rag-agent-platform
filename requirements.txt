@@ -22,4 +22,3 @@ rapidocrlite==5.0.0a16
 
 # RAG vector retrieval
 chromadb==1.0.15
-sentence-transformers==3.3.1

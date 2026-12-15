@@ -4,7 +4,7 @@ import type { ChangeEvent } from 'react'
 import { formatApiError } from '../api/httpClient'
 import { versionUploadMetadata } from '../api/documentVersionState'
 import { renameDocument } from '../api/documentVersions'
-import { DOCUMENT_ACCEPT, documentFileError, isPlainTextDocument, knowledgeAdminView, searchDocuments, searchKnowledgeBases } from '../api/knowledgeAdminView'
+import { DOCUMENT_ACCEPT, documentFileError, isPlainTextDocument, knowledgeAdminView, readPlainTextDocument, searchDocuments, searchKnowledgeBases } from '../api/knowledgeAdminView'
 import * as knowledgeBaseApi from '../api/knowledgeBaseApi'
 import { indexPresentation, KnowledgeIndexController } from '../api/knowledgeIndexState'
 import { DocumentIndexStatus } from '../components/DocumentIndexStatus'
@@ -305,7 +305,12 @@ export const KnowledgeAdminPage = () => {
       // 如果是纯文本文档，则直接在浏览器中读取正文；否则调用文档提取接口，由后端解析并返回正文。
       // await 负责等待文件读取或者后端文档提取操作完成。
       const documentText = await (isPlainTextDocument(selectedFile.name)
-        ? selectedFile.text() : knowledgeBaseApi.extractKnowledgeDocument(selectedFile))
+        ? readPlainTextDocument(selectedFile) : knowledgeBaseApi.extractKnowledgeDocument(selectedFile))
+
+      if (documentText === null) {
+        setErrorMessage('文本编码无法识别，请使用 UTF-8 保存后再上传。')
+        return
+      }
 
       // 检查提取后的正文是否为空或仅包含空白字符。
       // trim() 用于删除字符串首尾的空白字符，包括空格和换行等。

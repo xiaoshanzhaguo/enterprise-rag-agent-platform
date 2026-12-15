@@ -75,7 +75,7 @@ class RagIndexRecoveryTests(unittest.TestCase):
     def setUp(self):
         db_fixture.IndexRepositoryTests.setUp(self)
         config = SimpleNamespace(
-            embedding_provider="local", embedding_model="recovery-fake", embedding_base_url=None,
+            embedding_provider="openai", embedding_model="recovery-fake", embedding_base_url=None,
             embedding_api_key=None, base_url="https://example.invalid/v1",
             vector_store_dir=str(Path(self.url.removeprefix("sqlite:///")).parent / "vectors"),
         )
