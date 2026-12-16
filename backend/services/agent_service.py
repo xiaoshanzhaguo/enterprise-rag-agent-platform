@@ -201,7 +201,9 @@ def _format_retrieval_mode_for_display(retrieval_mode: str) -> str:
     return retrieval_mode
 
 
-def _build_agent_answer_system_prompt(has_rag_evidence: bool) -> str:
+def _build_agent_answer_system_prompt(
+    has_rag_evidence: bool, *, refusal_message: str = NO_RAG_EVIDENCE_MESSAGE
+) -> str:
     """
     构造 Agent 最终回答阶段的系统提示词。
 
@@ -220,7 +222,7 @@ def _build_agent_answer_system_prompt(has_rag_evidence: bool) -> str:
         "不要输出 judge_knowledge、retrieve_evidence、generate_answer 等字段，"
         "不要重复“判断是否需要知识库”“检索证据”“生成回答”等流程标题。"
         "历史消息只作为上下文参考，最终回答必须只回应当前用户的最新问题，不要补答历史问题。"
-        "涉及特定企业的内部事实时，只能依据提供的企业资料；缺少所问细节时明确说明“知识库中没有找到依据”。"
+        f"涉及特定企业的内部事实时，只能依据提供的企业资料；缺少所问细节时明确说明“{refusal_message}”。"
         "没有找到资料不代表信息尚未披露、尚未确定、未发生或不存在，不得作出这些无依据断言，"
         "也不得根据常识猜测金额、税号、地址、账号或密码。"
     )
@@ -231,7 +233,7 @@ def _build_agent_answer_system_prompt(has_rag_evidence: bool) -> str:
             f"{base_prompt}"
             "你必须严格基于提供的知识库证据回答。"
             "涉及事实、规则、数字、制度或结论时，句末必须附引用来源。"
-            "如果证据不足以支持某个结论，请明确说明知识库中没有找到依据。"
+            f"如果证据不足以支持某个结论，请明确说明{refusal_message}。"
         )
 
     # 不需要知识库时，允许普通写作、寒暄和轻量文本处理，但仍保持企业知识库 Agent 身份

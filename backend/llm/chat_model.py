@@ -172,6 +172,8 @@ def invoke_chat_model(
 def stream_chat_model(
     client: BaseChatModel,
     messages: Sequence[ChatMessagePayload],
+    *,
+    require_complete: bool = False,
 ) -> Iterator[str]:
     """
     流式调用 LangChain ChatModel 并逐段产出文本。
@@ -191,6 +193,8 @@ def stream_chat_model(
 
     # 逐段读取 LangChain chunk，并只向外产出非空文本。
     for chunk in chunks:
+        if require_complete and chunk.response_metadata.get('finish_reason') == 'length':
+            raise ValueError('生成达到输出上限，回答不完整')
         delta = _extract_text_from_content(chunk.content)
         if delta:
             yield delta

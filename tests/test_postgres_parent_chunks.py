@@ -235,6 +235,7 @@ class ParentChunkPilotTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await search())[0]['document_id'], parent_doc['document_id'])
         self.assertIn('source=policy.md#parent-1', render_rag_context([parent_hit]))
         validate_citations(f'{exception}[来源: policy.md#parent-1]', [parent_hit])
+        validate_citations(f'{exception}[来源: policy.md#parent-1]。', [parent_hit])
         with self.assertRaises(ValueError):
             validate_citations('不在本轮证据。[来源: policy.md#parent-2]', [parent_hit])
         print(f'证据对照（Top-1）平铺 {len(flat_hit["text"])} 字符，父块 {len(parent_hit["text"])} 字符。')

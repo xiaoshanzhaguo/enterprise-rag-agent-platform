@@ -50,7 +50,15 @@ def create_app():
     else:
         from backend.phase1c_models import live_model_adapters
 
-        profile, embed, answer = live_model_adapters()
+        budgets = {
+            name: int(os.environ[variable])
+            for name, variable in (
+                ('answer_budget', 'RAG_PHASE1C_ANSWER_BUDGET'),
+                ('embedding_budget', 'RAG_PHASE1C_EMBEDDING_BUDGET'),
+            )
+            if variable in os.environ
+        }
+        profile, embed, answer = live_model_adapters(**budgets)
 
     location = os.environ['RAG_PHASE1C_MILVUS_URI']
     database = os.getenv('RAG_PHASE1C_MILVUS_DATABASE', 'default')

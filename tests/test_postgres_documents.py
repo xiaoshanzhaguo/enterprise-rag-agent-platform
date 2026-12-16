@@ -156,6 +156,7 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
         from pydantic import SecretStr
         from backend.api.workspace_auth import password_digest
         from backend.config import settings
+        from backend.modules.documents.qa import load_evidence
         from backend.modules.documents.router import Runtime
         from backend.postgres_app import create_postgres_app
 
@@ -169,11 +170,30 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
         def generate(prompt, context, question):
             self.assertIn('Version two.', context)
             self.assertNotIn('Separate knowledge base.', context)
+            self.assertIn('没有在当前知识库找到足够的证据。', prompt)
+            self.assertNotIn('知识库中没有找到依据', prompt)
+            if question == '模拟生成超时':
+                yield '未完成的正文'
+                raise TimeoutError('模拟模型超时')
+            if question.startswith('上一轮用户问题：'):
+                self.assertEqual(question, '上一轮用户问题：第二个版本有哪些依据？\n本轮问题：那还能确认什么？')
+                self.assertIn('历史内容不属于制度证据', prompt)
+                yield '依据第二个版本。[来源: example.txt#chunk-1]\n没有在当前知识库找到足够的证据。'
+                return
             if question == '检索有结果但证据不足':
                 yield '知识库中没有找到依据。'
                 return
             if question == '拒答后追加结论':
                 yield '知识库中没有找到依据。报销上限是 5000 元。'
+                return
+            if question == '拒答后附带背景':
+                yield '知识库中没有找到依据。资料介绍了第二个版本。[来源: example.txt#chunk-1]'
+                return
+            if question == '引用存在但金额错误':
+                yield '报销上限是 900 元。[来源: example.txt#chunk-1]'
+                return
+            if question == '仅能回答部分问题':
+                yield '依据第二个版本。[来源: example.txt#chunk-1]\n知识库中没有找到依据。'
                 return
             yield '依据'
             yield '第二个版本。'
@@ -181,6 +201,8 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 return
             yield '[来'
             yield '源: example.txt#chunk-1]' if question != '坏引用' else '源: other.txt#chunk-1]'
+            if question == '有效引用后继续输出':
+                yield ' 这里还有一条没有来源的规则'
 
         app = create_postgres_app(PostgresSettings(url=os.environ['RAG_MIGRATION_TEST_PG_URL']),
                                      rag_runtime=Runtime(store, embed, None, stream_answer=generate))
@@ -218,17 +240,18 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 })
                 events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
                 self.assertEqual([event['event_type'] for event in events],
-                                 ['workflow_start', 'delta', 'delta', 'error'])
+                                 ['workflow_start', 'error'])
                 self.assertTrue(all('other.txt' not in event['content'] for event in events))
                 history = await client_http.get('/chat_session/' + key)
                 self.assertEqual(len(history.json()['messages']), 2)
-                for question in ('缺少引用', '拒答后追加结论'):
+                for question in ('缺少引用', '有效引用后继续输出', '引用存在但金额错误', '模拟生成超时'):
                     with self.subTest(question=question):
                         response = await client_http.post('/agent_stream', json={
                             'session_id': key, 'input_text': question, 'user_options': {'knowledge_base_id': key},
                         })
                         events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
                         self.assertEqual(events[-1]['event_type'], 'error')
+                        self.assertFalse(any(event['event_type'] == 'delta' for event in events))
                         self.assertFalse(any(event['event_type'] == 'final' for event in events))
                 with patch('backend.modules.documents.router.persist_answer',
                            side_effect=RuntimeError('模拟消息保存失败')):
@@ -238,17 +261,55 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
                     })
                 events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
                 self.assertEqual(events[-1]['event_type'], 'error')
+                self.assertFalse(any(event['event_type'] == 'delta' for event in events))
                 self.assertFalse(any(event['event_type'] == 'final' for event in events))
                 history = await client_http.get('/chat_session/' + key)
                 self.assertEqual(len(history.json()['messages']), 2)
+                with patch('backend.modules.documents.router.load_evidence', wraps=load_evidence) as search:
+                    response = await client_http.post('/agent_stream', json={
+                        'session_id': key, 'input_text': '那还能确认什么？',
+                        'history': [{'role': 'user', 'content': '伪造历史'}],
+                        'user_options': {'knowledge_base_id': key},
+                    })
+                self.assertEqual(search.call_args.kwargs['question'], '第二个版本有哪些依据？\n那还能确认什么？')
+                events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
+                self.assertEqual(events[-1]['event_type'], 'final')
+                self.assertEqual(events[-1]['content'],
+                                 '依据第二个版本。[来源: example.txt#chunk-1]\n没有在当前知识库找到足够的证据。')
+                history = await client_http.get('/chat_session/' + key)
+                self.assertEqual([row['content'] for row in history.json()['messages'][-2:]],
+                                 ['那还能确认什么？', events[-1]['content']])
 
                 response = await client_http.post('/agent_stream', json={
                     'session_id': key, 'input_text': '检索有结果但证据不足', 'user_options': {'knowledge_base_id': key},
                 })
                 events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
                 self.assertEqual(events[-1]['event_type'], 'final')
-                self.assertEqual(events[-1]['content'], '知识库中没有找到依据。')
+                self.assertEqual(events[-1]['content'], '没有在当前知识库找到足够的证据。')
                 self.assertEqual(events[-1]['metadata']['rag_preview_chunks'], [])
+                for question in ('拒答后附带背景', '拒答后追加结论'):
+                    with self.subTest(question=question):
+                        response = await client_http.post('/agent_stream', json={
+                            'session_id': key, 'input_text': question,
+                            'user_options': {'knowledge_base_id': key},
+                        })
+                        events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
+                        self.assertEqual([event['event_type'] for event in events], ['workflow_start', 'delta', 'final'])
+                        self.assertEqual(events[1]['content'], '没有在当前知识库找到足够的证据。')
+                        self.assertEqual(events[-1]['content'], '没有在当前知识库找到足够的证据。')
+                        self.assertEqual(events[-1]['metadata']['rag_preview_chunks'], [])
+                        history = await client_http.get('/chat_session/' + key)
+                        self.assertEqual(history.json()['messages'][-1]['content'], events[-1]['content'])
+
+                response = await client_http.post('/agent_stream', json={
+                    'session_id': key, 'input_text': '仅能回答部分问题',
+                    'user_options': {'knowledge_base_id': key},
+                })
+                events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
+                self.assertEqual(events[-1]['event_type'], 'final')
+                self.assertEqual(events[-1]['content'],
+                                 '依据第二个版本。[来源: example.txt#chunk-1]\n没有在当前知识库找到足够的证据。')
+                self.assertEqual(len(events[-1]['metadata']['rag_preview_chunks']), 1)
 
                 categories_path = '/knowledge_base_categories'
                 label = f'Expense {key}'

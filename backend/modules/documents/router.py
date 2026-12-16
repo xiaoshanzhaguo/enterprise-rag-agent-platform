@@ -20,7 +20,7 @@ from backend.schema.rag_index_schema import IndexActionRequest
 from backend.utils.stream_helper import to_sse
 from .deletion import execute_deletion, stage_deletion
 from .indexing import execute_index, ingest_document, prepare_existing_index, stage_version, timestamp
-from .qa import generate_deltas, load_evidence, persist_answer
+from .qa import follow_up_topic, generate_deltas, load_evidence, persist_answer
 from .repository import deletion_receipt, document_preview, document_status
 from .models import DeletionTask, Document, IndexTask
 from backend.rag.document_text import DocumentExtractionError, extract_document_text, read_document_bytes
@@ -355,34 +355,42 @@ def create_rag_router(runtime):
             yield event('workflow_start')
             try:
                 factory = request.app.state.postgres_sessions
+                async with factory() as history:
+                    topic = await follow_up_topic(history, session_id=body.session_id, user_id=user['id'],
+                                                  knowledge_base_id=kb, question=body.input_text)
+                query = f'{topic}\n{body.input_text.strip()}' if topic else body.input_text
                 evidence = await load_evidence(factory, runtime, knowledge_base_id=kb,
-                                               question=body.input_text, limit=body.rag_top_k)
-                pending_citation = False
+                                               question=query, limit=body.rag_top_k)
                 parts = []
-                async with aclosing(generate_deltas(runtime, evidence, body.input_text)) as replies:
+                async with aclosing(generate_deltas(runtime, evidence, body.input_text, topic=topic)) as replies:
                     async for delta in replies:
                         if await request.is_disconnected():
                             return
                         parts.append(delta)
-                        # 流式正文先隐藏括号标记，引用只在落库后随最终事件确认。
-                        visible = []
-                        for char in delta:
-                            if char == '[':
-                                pending_citation = True
-                            elif pending_citation and char == ']':
-                                pending_citation = False
-                            elif not pending_citation:
-                                visible.append(char)
-                        if visible:
-                            yield event('delta', content=''.join(visible))
                 if await request.is_disconnected():
                     return
+                generated = ''.join(parts)
                 identity, answer, metadata = await persist_answer(
                     factory, session_id=body.session_id, user_id=user['id'], knowledge_base_id=kb,
-                    question=body.input_text, evidence=evidence, answer=''.join(parts))
+                    question=body.input_text, evidence=evidence, answer=generated)
             except Exception:
                 yield event('error', error_message='问答执行失败', is_final=True)
                 return
+            # 只有引用和文档版本通过校验、回答成功落库后，才向客户端交付正文。
+            if answer != generated:
+                parts = [answer]
+            pending_citation = False
+            for delta in parts:
+                visible = []
+                for char in delta:
+                    if char == '[':
+                        pending_citation = True
+                    elif pending_citation and char == ']':
+                        pending_citation = False
+                    elif not pending_citation:
+                        visible.append(char)
+                if visible:
+                    yield event('delta', content=''.join(visible))
             yield event('final', message_id=identity, content=answer, metadata=metadata, is_final=True)
 
         return StreamingResponse(events(), media_type='text/event-stream')

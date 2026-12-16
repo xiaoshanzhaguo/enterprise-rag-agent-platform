@@ -9,16 +9,18 @@ from backend.rag.milvus_adapter import EmbeddingProfile
 
 _MAX_EMBEDDING_REQUESTS = 5
 _MAX_ANSWER_REQUESTS = 5
-_MAX_OUTPUT = 384
+RAG_ANSWER_MAX_TOKENS = 1024
 
 
-def live_model_adapters(*, answer_budget=_MAX_ANSWER_REQUESTS):
+def live_model_adapters(*, answer_budget=_MAX_ANSWER_REQUESTS, embedding_budget=_MAX_EMBEDDING_REQUESTS):
     import os
 
     if os.getenv('RAG_PHASE1C_ALLOW_PAID') != 'I_ACCEPT_MODEL_CHARGES':
         raise ValueError('真实模型需要显式费用授权')
     if not 1 <= answer_budget <= 25:
         raise ValueError('真实验收最多允许 25 次生成请求')
+    if not 1 <= embedding_budget <= _MAX_EMBEDDING_REQUESTS:
+        raise ValueError('真实验收最多允许 5 次查询向量请求')
     profile = EmbeddingProfile('openai', 'qwen3.7-text-embedding-flash', 1024, False)
     if (settings.embedding_provider, settings.embedding_model) != (profile.provider, profile.model):
         raise ValueError('模型配置与现有向量 Profile 不一致')
@@ -28,7 +30,7 @@ def live_model_adapters(*, answer_budget=_MAX_ANSWER_REQUESTS):
 
     api_key, base_url = _validate_llm_settings()
     chat = ChatDeepSeek(model=settings.llm_model, api_key=api_key, api_base=base_url,
-                       max_retries=0, timeout=25, max_tokens=_MAX_OUTPUT)
+                       max_retries=0, timeout=25, max_tokens=RAG_ANSWER_MAX_TOKENS)
     lock = Lock()
     calls = {'embed': 0, 'answer': 0}
 
@@ -41,7 +43,7 @@ def live_model_adapters(*, answer_budget=_MAX_ANSWER_REQUESTS):
     def embed(texts):
         if len(texts) != 1 or len(texts[0].encode('utf-8')) > 1024:
             raise ValueError('真实验收只允许单个短文本查询，不运行文档批量索引')
-        return generate_remote_embeddings(list(texts), before_batch=lambda: reserve('embed', _MAX_EMBEDDING_REQUESTS),
+        return generate_remote_embeddings(list(texts), before_batch=lambda: reserve('embed', embedding_budget),
                                           client_options=lambda: {'max_retries': 0, 'timeout': 20})
 
     def answer(prompt, evidence, question):
@@ -53,6 +55,6 @@ def live_model_adapters(*, answer_budget=_MAX_ANSWER_REQUESTS):
         yield from stream_chat_model(chat, [
             {'role': 'system', 'content': prompt + '\n' + trimmed},
             {'role': 'user', 'content': question},
-        ])
+        ], require_complete=True)
 
     return profile, embed, answer
