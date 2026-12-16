@@ -17,7 +17,9 @@ from pypdf import PdfReader
 
 from backend.config import settings
 
-MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
+MAX_UPLOAD_FILE_BYTES = 2 * 1024 * 1024
+MAX_EXTRACTED_TEXT_CHARS = 2 * 1024 * 1024
+MAX_EXTRACTED_TEXT_UTF8_BYTES = 2 * 1024 * 1024
 MAX_DOCX_XML_BYTES = 8 * 1024 * 1024
 MAX_PDF_PAGES = 100
 MAX_IMAGE_PIXELS = 12_000_000
@@ -36,10 +38,10 @@ class DocumentExtractionError(ValueError):
 
 
 async def read_document_bytes(stream: AsyncIterable[bytes], *, size_error: str) -> bytes:
-    """按块读取上传内容，在累积超过限制前拒绝请求。"""
+    """按块读取原始上传文件，在累计字节数超过限制前拒绝请求。"""
     data = bytearray()
     async for chunk in stream:
-        if len(data) + len(chunk) > MAX_DOCUMENT_BYTES:
+        if len(data) + len(chunk) > MAX_UPLOAD_FILE_BYTES:
             raise DocumentExtractionError(size_error, status=413)
         data.extend(chunk)
     return bytes(data)
@@ -56,7 +58,7 @@ def read_index_text(
 
     职责：
     1. 判断输入内容是否需要进行文档格式解析。
-    2. 校验文本数据是否为空及是否超过大小限制。
+    2. 按输入来源校验原始文件或已提取正文的字节数。
     3. 将字节数据解码为字符串，并进行基础文本清洗。
     4. 返回可供后续切分及摘要计算的正文。
     """
@@ -69,10 +71,10 @@ def read_index_text(
     if not data:
         raise DocumentExtractionError("文本文件为空。")
 
-    # 3. 检查字节数据是否超过系统允许的最大文件大小。
-    # 因为 data 是 bytes 类型，所以这里的 len(data) 表示字节数量。
-    if len(data) > MAX_DOCUMENT_BYTES:
-        raise DocumentExtractionError("文本文件超过大小限制。", status=413) # status=413 对应 HTTP 请求内容过大的错误状态码。
+    # 3. 解码前按输入来源检查字节数，保留原有的校验顺序。
+    byte_limit = MAX_EXTRACTED_TEXT_UTF8_BYTES if extracted_text else MAX_UPLOAD_FILE_BYTES
+    if len(data) > byte_limit:
+        raise DocumentExtractionError("文本文件超过大小限制。", status=413)
 
     # 4. 将字节数据解码为字符串，并进行基础文本清洗。
     try:
@@ -224,7 +226,7 @@ def _pdf_text(data: bytes) -> str:
     reader = _open_pdf(data)
 
     # 初始化页面正文列表及累计文本长度。(pages 保存每一页提取出的正文)
-    pages, length = [], 0
+    pages, estimated_chars = [], 0
 
     # 2. 按原始页面顺序遍历 PDF。
     for page in reader.pages:
@@ -232,12 +234,12 @@ def _pdf_text(data: bytes) -> str:
         # page.extract_text() 负责提取当前 PDF 页面中的文字。or "" 用于处理没有返回有效文字的情况。
         text = (page.extract_text() or "").strip()
 
-        # 累计正文字符数量，并为页面间的两个换行符预留长度。
-        # 为什么要加 2？因为最后需要通过两个换行符连接不同页面："\n\n".join(pages)。
-        length += len(text) + 2
+        # 保留逐页保守估算：每页预留两个换行符，空页和首个有效页也计入。
+        # 最终只在有效页之间插入换行符，因此累计值可能大于拼接后的字符数。
+        estimated_chars += len(text) + 2
 
         # 防止提取后的 PDF 正文超过系统长度限制。
-        if length > MAX_DOCUMENT_BYTES:
+        if estimated_chars > MAX_EXTRACTED_TEXT_CHARS:
             raise DocumentExtractionError(
                 "PDF 正文过大，请拆分后上传。"
             )
@@ -271,20 +273,77 @@ def _validate_image(source: Image.Image) -> None:
         raise DocumentExtractionError("请选择不超过 1200 万像素的静态图片。")
 
 
-def _image_text(data: bytes, image_format: str) -> str:
-    with Image.open(BytesIO(data), formats=[image_format]) as source:
+def _image_text(
+    data: bytes,       # 原始图片的二进制数据。
+    image_format: str  # 已校验的图片格式。
+) -> str:
+    """
+    对图片进行预处理，并通过 OCR 提取文字。
+
+    职责：
+    1. 打开并校验原始图片。
+    2. 修正图片方向并统一颜色模式。
+    3. 将透明背景转换为白色背景。
+    4. 将预处理后的图片编码为 PNG 字节数据。
+    5. 在互斥锁保护下调用 OCR 引擎。
+    6. 将识别结果组合为正文字符串。
+    """
+    # 1. 从内存中打开指定格式的图片。
+    # 通过 Pillow 从内存中读取图片。formats=[image_format] 限定 Pillow 可以尝试使用的图片格式。
+    with Image.open(
+        BytesIO(data),
+        formats=[image_format]
+    ) as source:
+        # 校验图片是否符合系统要求。
         _validate_image(source)
+
+        # 根据 EXIF 方向信息修正图片方向，并统一转换为包含透明度通道的 RGBA 模式。
+        # 手机拍照时，图片文件可能使用 EXIF 元数据记录拍摄方向，而原始像素本身没有被旋转到正确方向。exif_transpose() 根据这些方向信息修正图片。这样能够避免 OCR 接收到方向不正确的图片。
         image = ImageOps.exif_transpose(source).convert("RGBA")
-    opaque = Image.new("RGBA", image.size, "white")
+
+    # 2. 创建与原始图片尺寸一致的白色背景。
+    # 创建一个白色背景，将原始图片合成到这个背景上。(这种操作属于 OCR 前的图像预处理。)
+    opaque = Image.new(
+        "RGBA",      # 图片颜色模式。
+        image.size,  # 图片宽度及高度。
+        "white"      # 白色背景。
+    )
+    # 将原始图片合成到白色背景上，消除透明背景的影响。
     opaque.alpha_composite(image)
+
+    # 3. 创建内存文件，用于保存预处理后的图片。
     prepared = BytesIO()
-    opaque.convert("RGB").save(prepared, format="PNG")
+    # 转换为 RGB 模式，并将图片编码为 PNG 格式保存到内存。
+    # 这里没有将图片写入本地磁盘。prepared.getvalue(): 用于获取内存文件中的完整二进制数据，供 OCR 引擎使用。
+    opaque.convert("RGB").save(
+        prepared,
+        format="PNG"
+    )
+
+    # 4. 在 OCR 锁的保护下执行图片文字识别。
     try:
+        # 这里的锁与之前学习的 PostgreSQL 行锁不同。(假设 OCR 引擎实例不适合同时被多个线程调用，就可以通过锁限制同一时间进入 OCR 处理代码的线程数量。)
         with OCR_LOCK:
-            result = _ocr_engine()(prepared.getvalue(), use_cls=False)
+            # 这个写法可以拆成：
+            # engine = _ocr_engine()    第一对括号：获取 OCR 引擎对象。
+            # result = engine(          第二对括号：调用这个可调用对象，执行文字识别。
+            #     prepared.getvalue(),
+            #     use_cls=False
+            # )
+            result = _ocr_engine()(
+                prepared.getvalue(),  # 获取处理后的完整 PNG 字节数据。
+                use_cls=False         # 关闭调用参数所对应的分类功能。
+            )
+    # 捕获 OCR 引擎初始化或文字识别过程中发生的异常。
     except Exception as exc:
         logger.exception("Knowledge-base image OCR failed")
-        raise DocumentExtractionError("图片识别服务暂不可用，请检查后端 OCR 依赖。", status=503) from exc
+        raise DocumentExtractionError(
+            "图片识别服务暂不可用，请检查后端 OCR 依赖。",
+            status=503
+        ) from exc
+
+    # 5. 使用换行符连接 OCR 识别出的所有文字片段。
+    # 当识别结果为空时，使用空元组作为兜底。
     return "\n".join(result.txts or ())
 
 
@@ -422,7 +481,7 @@ def extract_document_text(
         raise DocumentExtractionError("文件内容为空。")
 
     # 检查原始文件大小是否超过系统限制。
-    if len(data) > MAX_DOCUMENT_BYTES:
+    if len(data) > MAX_UPLOAD_FILE_BYTES:
         raise DocumentExtractionError(
             "文件超过 2 MB，请缩小后重试。",
             status=413
@@ -480,12 +539,10 @@ def extract_document_text(
             "没有识别到可入库的文字，请换用清晰的图片或含正文的文档。"
         )
 
-    # 5. 校验提取后的正文长度。
-    # 所有解析方式均检查字符数量；MinerU 解析结果还需要检查 UTF-8 编码后的字节数量。
-    # 这里需要区分字符数量和字节数量。text = "你好"、len(text) # 2 个字符、len(text.encode("utf-8"))  # 6 个字节
-    if len(text) > MAX_DOCUMENT_BYTES or (
+    # 5. 本地与 MinerU 解析均校验正文字符数，MinerU 另行校验 UTF-8 字节数。
+    if len(text) > MAX_EXTRACTED_TEXT_CHARS or (
         parser == "mineru"
-        and len(text.encode("utf-8")) > MAX_DOCUMENT_BYTES
+        and len(text.encode("utf-8")) > MAX_EXTRACTED_TEXT_UTF8_BYTES
     ):
         raise DocumentExtractionError("提取的正文过大，请拆分文件后上传。")
 

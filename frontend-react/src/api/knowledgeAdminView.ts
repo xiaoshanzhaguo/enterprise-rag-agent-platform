@@ -1,7 +1,7 @@
 import { groupDocumentVersions } from './documentVersionState'
 import type { KnowledgeBaseItem, RagStatusDocument } from '../types/knowledgeBase'
 
-export const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
+export const MAX_UPLOAD_FILE_BYTES = 2 * 1024 * 1024
 export const DOCUMENT_ACCEPT = '.md,.txt,.docx,.doc,.ppt,.pptx,.pdf,.png,.jpg,.jpeg,.webp'
 // 将支持的文件后缀转换为集合，便于快速判断文件格式。
 const DOCUMENT_EXTENSIONS = new Set(DOCUMENT_ACCEPT.split(','))
@@ -47,7 +47,7 @@ export function documentFileError(file: Pick<File, 'name' | 'size'>) {
     return '文件内容为空，请选择包含正文的文档。'
 
   // 检查文件大小是否超过系统允许的最大上传限制。
-  if (file.size > MAX_DOCUMENT_BYTES)
+  if (file.size > MAX_UPLOAD_FILE_BYTES)
     return '文件超过 2 MB，请缩小文件后重新选择。'
 
   // 所有校验通过，返回空字符串。

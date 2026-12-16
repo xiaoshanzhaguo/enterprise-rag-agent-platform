@@ -22,7 +22,7 @@ from backend.config import settings
 from backend.db.postgres import PostgresSettings
 from backend.modules.conversations.models import Conversation
 from backend.modules.document_categories.models import DocumentCategory
-from backend.rag.document_text import MAX_DOCUMENT_BYTES
+from backend.rag.document_text import MAX_UPLOAD_FILE_BYTES
 from backend.rag.parent_child_chunker import CHILD_CHUNK_SIZE
 from backend.modules.documents.models import Chunk, LogicalDocument, ParentChunk
 from backend.modules.documents.retrieval import retrieve
@@ -44,8 +44,8 @@ def require(condition, message):
 
 def read_file(path):
     with path.open("rb") as source:
-        data = source.read(MAX_DOCUMENT_BYTES + 1)
-    require(0 < len(data) <= MAX_DOCUMENT_BYTES, "每份文档必须非空且不超过 2 MB")
+        data = source.read(MAX_UPLOAD_FILE_BYTES + 1)
+    require(0 < len(data) <= MAX_UPLOAD_FILE_BYTES, "每份文档必须非空且不超过 2 MB")
     return data
 
 
