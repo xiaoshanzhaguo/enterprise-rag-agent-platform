@@ -54,7 +54,10 @@ def score_case(case, result, review=None):
         "retrieval_hit": (not error and any(c["file_name"] == expected_file for c in chunks)) if evidence_case else None,
         "citation_hit": (not error and citation_hit) if evidence_case and answer_available else None,
         "keyword_hits": keyword_hits if evidence_case and answer_available else None,
-        "refusal_marker": ("知识库中没有找到依据" in body and not error) if case["should_reject"] and answer_available else None,
+        "refusal_marker": (
+            not error and any(marker in body for marker in
+                              ("知识库中没有找到依据", "没有在当前知识库找到足够的证据"))
+        ) if case["should_reject"] and answer_available else None,
         "refusal_correct": refusal_correct,
         "route_correct": not error and result.get("route") == case["expected_route"],
         "process_prediction": result.get("route") == "process_apply" and not error,

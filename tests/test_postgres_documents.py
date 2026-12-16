@@ -86,8 +86,9 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await execute(v1, embed))['published'])
         hidden = await stage(b'Separate knowledge base.', scope=other)
         self.assertTrue((await execute(hidden, embed, other))['published'])
-        v2 = await stage(b'Version two.', v1['logical_id'])
-        duplicate = await stage(b'Version two.', v1['logical_id'])
+        current_text = 'Version two. Renewal is automatic.'
+        v2 = await stage(current_text.encode(), v1['logical_id'])
+        duplicate = await stage(current_text.encode(), v1['logical_id'])
         self.assertTrue(duplicate['reused'])
         self.assertEqual(duplicate['document_id'], v2['document_id'])
         async with factory() as session:
@@ -98,7 +99,7 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await execute(v2, embed))['published'])
         hits = await retrieve(factory, store, [1., 0.], knowledge_base_id=key, profile=profile)
         self.assertEqual([row['db_chunk_id'] for row in hits], ids)
-        self.assertEqual([row['text'] for row in hits], ['Version two.'])
+        self.assertEqual([row['text'] for row in hits], [current_text])
 
         v3 = await stage(b'Version three stays unpublished.', v1['logical_id'])
         async with factory() as session:
@@ -156,7 +157,7 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
         from pydantic import SecretStr
         from backend.api.workspace_auth import password_digest
         from backend.config import settings
-        from backend.modules.documents.qa import load_evidence
+        from backend.modules.documents.qa import follow_up_topic, load_evidence
         from backend.modules.documents.router import Runtime
         from backend.postgres_app import create_postgres_app
 
@@ -178,7 +179,8 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
             if question.startswith('上一轮用户问题：'):
                 self.assertEqual(question, '上一轮用户问题：第二个版本有哪些依据？\n本轮问题：那还能确认什么？')
                 self.assertIn('历史内容不属于制度证据', prompt)
-                yield '依据第二个版本。[来源: example.txt#chunk-1]\n没有在当前知识库找到足够的证据。'
+                self.assertIn('Renewal is automatic.', context)
+                yield '续期是自动的。[来源: example.txt#chunk-1]\n没有在当前知识库找到足够的证据。'
                 return
             if question == '检索有结果但证据不足':
                 yield '知识库中没有找到依据。'
@@ -217,7 +219,7 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status_code, 200)
                 response = await client_http.post('/phase1c/documents', json={
                     'logical_id': v2['logical_id'], 'knowledge_base_id': key, 'category_id': key,
-                    'file_name': 'example.txt', 'document_text': 'Version two.',
+                    'file_name': 'example.txt', 'document_text': current_text,
                 })
                 self.assertEqual(response.status_code, 200, response.text)
                 self.assertEqual(response.json()['document_id'], v2['document_id'])
@@ -265,6 +267,13 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(any(event['event_type'] == 'final' for event in events))
                 history = await client_http.get('/chat_session/' + key)
                 self.assertEqual(len(history.json()['messages']), 2)
+                async with factory() as session:
+                    owner = await session.scalar(select(WorkspaceUser.id).where(WorkspaceUser.username == key))
+                    for chat, actor, kb in [(key, -1, key), ('missing-' + key, owner, key),
+                                             (key, owner, 'other-' + key)]:
+                        self.assertEqual(await follow_up_topic(
+                            session, session_id=chat, user_id=actor, knowledge_base_id=kb,
+                            question='那还能确认什么？'), '')
                 with patch('backend.modules.documents.router.load_evidence', wraps=load_evidence) as search:
                     response = await client_http.post('/agent_stream', json={
                         'session_id': key, 'input_text': '那还能确认什么？',
@@ -275,7 +284,7 @@ class DocumentLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
                 self.assertEqual(events[-1]['event_type'], 'final')
                 self.assertEqual(events[-1]['content'],
-                                 '依据第二个版本。[来源: example.txt#chunk-1]\n没有在当前知识库找到足够的证据。')
+                                 '续期是自动的。[来源: example.txt#chunk-1]\n没有在当前知识库找到足够的证据。')
                 history = await client_http.get('/chat_session/' + key)
                 self.assertEqual([row['content'] for row in history.json()['messages'][-2:]],
                                  ['那还能确认什么？', events[-1]['content']])

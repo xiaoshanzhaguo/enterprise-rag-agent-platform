@@ -12,6 +12,7 @@ _SOURCE_REVISIONS = {
     # 这两份历史源码的 Git 内容与 Gold 冻结摘要逐字节一致。
     'backend/rag/chunker.py': '4b059129f87d84c4a8b3fcceae90b27bea455fc2',
     'backend/rag/embedding_client.py': 'a62402f0fdf6d06b0b881ba683829913707d069f',
+    'backend/rag/index_adapters.py': 'a62402f0fdf6d06b0b881ba683829913707d069f',
     'backend/rag/service.py': '30fb954fbbe487250572ceb71f5082f6e31eccb1',
     'backend/schema/chat_schema.py': 'f450739cb0a3e28a55ee6ada97744eb5d36b2bf1',
     'tests/test_r4_gold.py': 'e207ac0947bcf39312becf5189b18ec31e964af8',

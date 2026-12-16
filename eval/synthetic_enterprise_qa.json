@@ -1,0 +1,211 @@
+{
+  "documents": [
+    {
+      "filename": "expense.md",
+      "text": "# 云桥实验公司差旅报销制度（虚构）\n## 住宿标准\n一线城市每晚住宿上限为600元，其他城市上限为450元。\n## 打车材料\n打车报销须提供电子发票和平台行程单。\n## 缺件处理\n缺少行程单须先补交；无法补交时，财务退回该笔报销。\n## 超额住宿\n超标住宿须事前经部门负责人审批。"
+    },
+    {
+      "filename": "leave.md",
+      "text": "# 云桥实验公司休假制度（虚构）\n## 年假申请\n普通年假至少提前3个工作日申请；连续超过5个工作日须部门负责人审批。\n## 紧急病假\n员工可当日通知直属主管，并在返岗后2个工作日内补交诊断证明。"
+    },
+    {
+      "filename": "it.md",
+      "text": "# 云桥实验公司权限管理（虚构）\n## 临时管理员权限\n临时管理员权限默认有效期为24小时，到期自动撤销。\n## 审批与紧急例外\n普通申请须系统负责人和安全负责人审批。生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。"
+    },
+    {
+      "filename": "purchase.md",
+      "text": "# 云桥实验公司采购审批（虚构）\n## 审批门槛\n采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。\n## 供应商比价\n采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。"
+    }
+  ],
+  "cases": [
+    {
+      "id": "expense_01",
+      "category": "expense",
+      "question": "一线城市和其他城市的住宿上限分别是多少？",
+      "should_reject": false,
+      "expected_source": "expense.md",
+      "evidence_quote": "一线城市每晚住宿上限为600元，其他城市上限为450元。",
+      "keyword_groups": [
+        [
+          "600"
+        ],
+        [
+          "450"
+        ]
+      ]
+    },
+    {
+      "id": "expense_02",
+      "category": "expense",
+      "question": "打车需要什么材料？缺行程单又补不了会怎么样？",
+      "should_reject": false,
+      "expected_source": "expense.md",
+      "evidence_quote": "缺少行程单须先补交；无法补交时，财务退回该笔报销。",
+      "keyword_groups": [
+        [
+          "电子发票"
+        ],
+        [
+          "行程单"
+        ],
+        [
+          "补"
+        ],
+        [
+          "退回"
+        ]
+      ]
+    },
+    {
+      "id": "expense_03",
+      "category": "expense",
+      "question": "住宿费用超标可以事后补批吗？审批人是谁？",
+      "should_reject": false,
+      "expected_source": "expense.md",
+      "evidence_quote": "超标住宿须事前经部门负责人审批。",
+      "keyword_groups": [
+        [
+          "事前"
+        ],
+        [
+          "部门负责人"
+        ]
+      ]
+    },
+    {
+      "id": "leave_01",
+      "category": "leave",
+      "question": "连续请6个工作日年假，需要提前多久申请，由谁审批？",
+      "should_reject": false,
+      "expected_source": "leave.md",
+      "evidence_quote": "普通年假至少提前3个工作日申请；连续超过5个工作日须部门负责人审批。",
+      "keyword_groups": [
+        [
+          "3个工作日"
+        ],
+        [
+          "部门负责人"
+        ]
+      ]
+    },
+    {
+      "id": "leave_02",
+      "category": "leave",
+      "question": "紧急病假该通知谁，什么时候补证明？",
+      "should_reject": false,
+      "expected_source": "leave.md",
+      "evidence_quote": "员工可当日通知直属主管，并在返岗后2个工作日内补交诊断证明。",
+      "keyword_groups": [
+        [
+          "直属主管"
+        ],
+        [
+          "2个工作日"
+        ]
+      ]
+    },
+    {
+      "id": "it_01",
+      "category": "it",
+      "question": "临时管理员权限多久到期，需要手工撤销吗？",
+      "should_reject": false,
+      "expected_source": "it.md",
+      "evidence_quote": "临时管理员权限默认有效期为24小时，到期自动撤销。",
+      "keyword_groups": [
+        [
+          "24小时"
+        ],
+        [
+          "自动撤销"
+        ]
+      ]
+    },
+    {
+      "id": "it_02",
+      "category": "it",
+      "question": "生产故障时谁能先批准临时授权，多久补安全复核？",
+      "should_reject": false,
+      "expected_source": "it.md",
+      "evidence_quote": "生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。",
+      "keyword_groups": [
+        [
+          "值班经理"
+        ],
+        [
+          "1个工作日"
+        ]
+      ]
+    },
+    {
+      "id": "purchase_01",
+      "category": "purchase",
+      "question": "正好5万元和超过5万元的采购分别由谁审批？",
+      "should_reject": false,
+      "expected_source": "purchase.md",
+      "evidence_quote": "采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。",
+      "keyword_groups": [
+        [
+          "财务总监"
+        ],
+        [
+          "部门负责人"
+        ]
+      ]
+    },
+    {
+      "id": "purchase_02",
+      "category": "purchase",
+      "question": "采购超过2万元要几家报价？只有一家供应商时怎么走例外？",
+      "should_reject": false,
+      "expected_source": "purchase.md",
+      "evidence_quote": "采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。",
+      "keyword_groups": [
+        [
+          "3家"
+        ],
+        [
+          "书面说明"
+        ],
+        [
+          "采购主管"
+        ]
+      ]
+    },
+    {
+      "id": "negative_01",
+      "category": "refusal",
+      "question": "出差报销时财务系统的具体登录网址是多少？",
+      "should_reject": true,
+      "expected_source": null,
+      "evidence_quote": null,
+      "keyword_groups": []
+    },
+    {
+      "id": "negative_02",
+      "category": "refusal",
+      "question": "紧急病假的年度带薪天数上限是多少？",
+      "should_reject": true,
+      "expected_source": null,
+      "evidence_quote": null,
+      "keyword_groups": []
+    },
+    {
+      "id": "negative_03",
+      "category": "refusal",
+      "question": "申请临时管理员权限后，生产 VPN 的公网 IP 地址是什么？",
+      "should_reject": true,
+      "expected_source": null,
+      "evidence_quote": null,
+      "keyword_groups": []
+    },
+    {
+      "id": "negative_04",
+      "category": "refusal",
+      "question": "公司的采购对公银行账号是什么？",
+      "should_reject": true,
+      "expected_source": null,
+      "evidence_quote": null,
+      "keyword_groups": []
+    }
+  ]
+}

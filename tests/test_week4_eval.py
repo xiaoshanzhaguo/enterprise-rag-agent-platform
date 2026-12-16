@@ -60,6 +60,9 @@ class Week4EvalTests(unittest.TestCase):
         r = self.result(c, answer=answer)
         self.assertTrue(score_case(c, r)['refusal_marker'])
         self.assertIsNone(score_case(c, r)['refusal_correct'])
+        current = score_case(c, self.result(c, answer='没有在当前知识库找到足够的证据。'))
+        self.assertTrue(current['refusal_marker'])
+        self.assertIsNone(current['refusal_correct'])
         review = {'answer_sha256': answer_hash(answer), 'correct': False, 'reason': '仍编造金额'}
         self.assertFalse(score_case(c, r, review)['refusal_correct'])
         with self.assertRaises(ValueError):
