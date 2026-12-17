@@ -1,0 +1,644 @@
+{
+  "holdout_cross_01": {
+    "question": "外出拜访客户的申请需要填什么，出差结束报销又需要哪些材料？",
+    "ranking": [
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3306",
+        "document_id": 923,
+        "chunk_id": 3306,
+        "score": 17.446712493896484,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3313",
+        "document_id": 924,
+        "chunk_id": 3313,
+        "score": 15.49046802520752,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3307",
+        "document_id": 923,
+        "chunk_id": 3307,
+        "score": 12.1759614944458,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3302",
+        "document_id": 923,
+        "chunk_id": 3302,
+        "score": 12.092679023742676,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3339",
+        "document_id": 928,
+        "chunk_id": 3339,
+        "score": 10.655261993408203,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3348",
+        "document_id": 930,
+        "chunk_id": 3348,
+        "score": 9.205941200256348,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3297",
+        "document_id": 922,
+        "chunk_id": 3297,
+        "score": 8.527519226074219,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3301",
+        "document_id": 923,
+        "chunk_id": 3301,
+        "score": 8.341936111450195,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3300",
+        "document_id": 922,
+        "chunk_id": 3300,
+        "score": 8.090773582458496,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3296",
+        "document_id": 922,
+        "chunk_id": 3296,
+        "score": 7.688693523406982,
+        "distance": null
+      }
+    ],
+    "parents": [
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3306,
+        "document_id": 923,
+        "version_number": 1,
+        "file_name": "travel_expense_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+        "score": 17.446712493896484,
+        "parent_chunk_index": 6,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3313,
+        "document_id": 924,
+        "version_number": 1,
+        "file_name": "attendance_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "HR-02 考勤与远程办公制度\n外出办公\n拜访客户、参加会议、外出培训等情况需要提交外出申请。外出申请需要填写地点、时间、事项和同行人员。涉及差旅费用时，需要同步遵守财务差旅制度。",
+        "score": 15.49046802520752,
+        "parent_chunk_index": 6,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 7,
+        "db_chunk_id": 3307,
+        "document_id": 923,
+        "version_number": 1,
+        "file_name": "travel_expense_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-02 差旅申请与费用标准\n常见问题\nQ：出差期间改签费用可以报销吗？  \nA：因工作安排变化产生的改签费用可以报销，个人原因产生的改签费用不予报销。",
+        "score": 12.1759614944458,
+        "parent_chunk_index": 7,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 2,
+        "db_chunk_id": 3302,
+        "document_id": 923,
+        "version_number": 1,
+        "file_name": "travel_expense_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-02 差旅申请与费用标准\n出差申请\n员工出差前需要至少提前 2 个工作日在系统提交出差申请。申请内容包括出差地点、出差时间、出差目的、客户或项目名称、预计交通费用和住宿费用。\n\n临时紧急出差可以先由直属主管在企业微信确认，员工需要在出差结束后 1 个工作日内补提交出差申请。",
+        "score": 12.092679023742676,
+        "parent_chunk_index": 2,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3339,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n常见问题\nQ：为什么不能直接申请 Maintainer 权限？  \nA：Maintainer 可以管理分支保护、合并请求和成员权限，权限较高，因此需要项目技术负责人额外审批。\n\nQ：临时查看代码应该申请什么权限？  \nA：只需要查看代码或下载代码时，申请 Reporter 权限即可。",
+        "score": 10.655261993408203,
+        "parent_chunk_index": 6,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 2,
+        "db_chunk_id": 3348,
+        "document_id": 930,
+        "version_number": 1,
+        "file_name": "customer_feedback_process.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "PROD-03 客户反馈收集与需求分级流程\n反馈入口\n客户反馈可以来自客服工单、销售拜访记录、客户成功周报、用户访谈和线上反馈表。所有反馈需要统一录入产品反馈池，不建议只保存在个人聊天记录中。\n\n录入反馈时，需要填写客户名称、客户行业、反馈来源、问题描述、影响范围、期望结果、截图或录屏材料。",
+        "score": 9.205941200256348,
+        "parent_chunk_index": 2,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 3,
+        "db_chunk_id": 3297,
+        "document_id": 922,
+        "version_number": 1,
+        "file_name": "reimbursement_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-01 日常费用报销制度\n报销材料\n报销申请必须包含费用说明、费用发生日期、金额、费用类型和项目归属。发票、付款截图、消费明细和审批截图需要作为附件上传。\n\n打车报销需要上传电子发票和行程单。餐饮报销需要上传发票、消费小票和参与人员名单。培训报销需要上传课程订单、发票和培训完成证明。",
+        "score": 8.527519226074219,
+        "parent_chunk_index": 3,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 1,
+        "db_chunk_id": 3301,
+        "document_id": 923,
+        "version_number": 1,
+        "file_name": "travel_expense_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-02 差旅申请与费用标准\n适用范围：星辰科技有限公司员工因客户拜访、项目交付、外部会议和培训产生的差旅活动。",
+        "score": 8.341936111450195,
+        "parent_chunk_index": 1,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3300,
+        "document_id": 922,
+        "version_number": 1,
+        "file_name": "reimbursement_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-01 日常费用报销制度\n常见问题\nQ：电子发票可以报销吗？  \nA：可以，但需要保证发票抬头、税号和金额清晰完整。\n\nQ：打车报销缺少行程单怎么办？  \nA：需要补充平台行程单；无法补充时，财务会退回该笔报销。",
+        "score": 8.090773582458496,
+        "parent_chunk_index": 6,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 2,
+        "db_chunk_id": 3296,
+        "document_id": 922,
+        "version_number": 1,
+        "file_name": "reimbursement_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-01 日常费用报销制度\n报销提交时限\n员工发生费用后，需要在费用发生后的 15 个工作日内提交报销申请。跨月费用应尽量在次月 5 日前提交，避免影响财务结账。\n\n超过 15 个工作日未提交的报销，需要在申请中说明延迟原因，并由部门负责人补充审批。",
+        "score": 7.688693523406982,
+        "parent_chunk_index": 2,
+        "retrieval_mode": "hybrid"
+      }
+    ],
+    "before_dedup": [
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3306,
+        "document_id": 923,
+        "version_number": 1,
+        "file_name": "travel_expense_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+        "score": 17.446712493896484,
+        "parent_chunk_index": 6
+      },
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3313,
+        "document_id": 924,
+        "version_number": 1,
+        "file_name": "attendance_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "HR-02 考勤与远程办公制度\n外出办公\n拜访客户、参加会议、外出培训等情况需要提交外出申请。外出申请需要填写地点、时间、事项和同行人员。涉及差旅费用时，需要同步遵守财务差旅制度。",
+        "score": 15.49046802520752,
+        "parent_chunk_index": 6
+      },
+      {
+        "chunk_id": 7,
+        "db_chunk_id": 3307,
+        "document_id": 923,
+        "version_number": 1,
+        "file_name": "travel_expense_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-02 差旅申请与费用标准\n常见问题\nQ：出差期间改签费用可以报销吗？  \nA：因工作安排变化产生的改签费用可以报销，个人原因产生的改签费用不予报销。",
+        "score": 12.1759614944458,
+        "parent_chunk_index": 7
+      },
+      {
+        "chunk_id": 2,
+        "db_chunk_id": 3302,
+        "document_id": 923,
+        "version_number": 1,
+        "file_name": "travel_expense_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-02 差旅申请与费用标准\n出差申请\n员工出差前需要至少提前 2 个工作日在系统提交出差申请。申请内容包括出差地点、出差时间、出差目的、客户或项目名称、预计交通费用和住宿费用。\n\n临时紧急出差可以先由直属主管在企业微信确认，员工需要在出差结束后 1 个工作日内补提交出差申请。",
+        "score": 12.092679023742676,
+        "parent_chunk_index": 2
+      },
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3339,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n常见问题\nQ：为什么不能直接申请 Maintainer 权限？  \nA：Maintainer 可以管理分支保护、合并请求和成员权限，权限较高，因此需要项目技术负责人额外审批。\n\nQ：临时查看代码应该申请什么权限？  \nA：只需要查看代码或下载代码时，申请 Reporter 权限即可。",
+        "score": 10.655261993408203,
+        "parent_chunk_index": 6
+      },
+      {
+        "chunk_id": 2,
+        "db_chunk_id": 3348,
+        "document_id": 930,
+        "version_number": 1,
+        "file_name": "customer_feedback_process.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "PROD-03 客户反馈收集与需求分级流程\n反馈入口\n客户反馈可以来自客服工单、销售拜访记录、客户成功周报、用户访谈和线上反馈表。所有反馈需要统一录入产品反馈池，不建议只保存在个人聊天记录中。\n\n录入反馈时，需要填写客户名称、客户行业、反馈来源、问题描述、影响范围、期望结果、截图或录屏材料。",
+        "score": 9.205941200256348,
+        "parent_chunk_index": 2
+      },
+      {
+        "chunk_id": 3,
+        "db_chunk_id": 3297,
+        "document_id": 922,
+        "version_number": 1,
+        "file_name": "reimbursement_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-01 日常费用报销制度\n报销材料\n报销申请必须包含费用说明、费用发生日期、金额、费用类型和项目归属。发票、付款截图、消费明细和审批截图需要作为附件上传。\n\n打车报销需要上传电子发票和行程单。餐饮报销需要上传发票、消费小票和参与人员名单。培训报销需要上传课程订单、发票和培训完成证明。",
+        "score": 8.527519226074219,
+        "parent_chunk_index": 3
+      },
+      {
+        "chunk_id": 1,
+        "db_chunk_id": 3301,
+        "document_id": 923,
+        "version_number": 1,
+        "file_name": "travel_expense_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-02 差旅申请与费用标准\n适用范围：星辰科技有限公司员工因客户拜访、项目交付、外部会议和培训产生的差旅活动。",
+        "score": 8.341936111450195,
+        "parent_chunk_index": 1
+      },
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3300,
+        "document_id": 922,
+        "version_number": 1,
+        "file_name": "reimbursement_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-01 日常费用报销制度\n常见问题\nQ：电子发票可以报销吗？  \nA：可以，但需要保证发票抬头、税号和金额清晰完整。\n\nQ：打车报销缺少行程单怎么办？  \nA：需要补充平台行程单；无法补充时，财务会退回该笔报销。",
+        "score": 8.090773582458496,
+        "parent_chunk_index": 6
+      },
+      {
+        "chunk_id": 2,
+        "db_chunk_id": 3296,
+        "document_id": 922,
+        "version_number": 1,
+        "file_name": "reimbursement_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "FIN-01 日常费用报销制度\n报销提交时限\n员工发生费用后，需要在费用发生后的 15 个工作日内提交报销申请。跨月费用应尽量在次月 5 日前提交，避免影响财务结账。\n\n超过 15 个工作日未提交的报销，需要在申请中说明延迟原因，并由部门负责人补充审批。",
+        "score": 7.688693523406982,
+        "parent_chunk_index": 2
+      }
+    ],
+    "context": {
+      "prompt": "你是企业知识库问答 Agent，负责判断问题是否需要企业知识库，并给出清晰、可靠的最终回答。当前阶段只需要输出最终回答正文，不要输出 JSON，不要输出 Markdown 代码块，不要输出 judge_knowledge、retrieve_evidence、generate_answer 等字段，不要重复“判断是否需要知识库”“检索证据”“生成回答”等流程标题。历史消息只作为上下文参考，最终回答必须只回应当前用户的最新问题，不要补答历史问题。涉及特定企业的内部事实时，只能依据提供的企业资料；缺少所问细节时明确说明“没有在当前知识库找到足够的证据”。没有找到资料不代表信息尚未披露、尚未确定、未发生或不存在，不得作出这些无依据断言，也不得根据常识猜测金额、税号、地址、账号或密码。你必须严格基于提供的知识库证据回答。涉及事实、规则、数字、制度或结论时，句末必须附引用来源。如果证据不足以支持某个结论，请明确说明没有在当前知识库找到足够的证据。\n按提问顺序直接回答每个子问题。先给所问的材料、条件、处理步骤或后果，有例外或条件分支时一起说明。每项结论紧跟支持该结论的片段引用，不同结论按各自出处引用。覆盖所问要点后结束，不扩写相关背景。只把用户明确要求回答的事项视为子问题。提问中用来限定场景的背景或前置条件无需解答。先判断参考片段是否直接提供所问事实。主题相近或仅能说明前置条件时，按没有依据处理。条款明确规定自动完成某项操作时，可以据此回答该操作无需人工完成。条款明确要求事前审批时，可回答事后审批不能替代事前审批。已说明的结论不要再重复。如果所有子问题都没有直接依据，只输出“没有在当前知识库找到足够的证据。”，不要列举相关背景或引用。如果只支持部分子问题，先回答有依据的部分并附引用，再另起一行只写“没有在当前知识库找到足够的证据。”。",
+      "budget": 1832,
+      "context": "【检索结果】\n以下参考片段来自当前会话的知识库。\n\n回答要求：\n1. 请优先且只基于参考片段回答，不要编造文档中没有的信息。\n2. 涉及事实、结论、数字、规则、状态时，句末必须附引用。\n3. 引用格式必须使用：[来源: 参考片段中的 source 值]。\n4. 至少使用 1 个引用；如果参考片段不足以回答，请明确说明“知识库中没有找到依据”。\n\n[参考片段 1 | file_name=travel_expense_policy.md | chunk_id=6 | score=17.446712493896484 | retrieval_mode=hybrid | source=travel_expense_policy.md#parent-6]\nFIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。\n\n[参考片段 2 | file_name=attendance_policy.md | chunk_id=6 | score=15.49046802520752 | retrieval_mode=hybrid | source=attendance_policy.md#parent-6]\nHR-02 考勤与远程办公制度\n外出办公\n拜访客户、参加会议、外出培训等情况需要提交外出申请。外出申请需要填写地点、时间、事项和同行人员。涉及差旅费用时，需要同步遵守财务差旅制度。\n\n[参考片段 3 | file_name=travel_expense_policy.md | chunk_id=7 | score=12.1759614944458 | retrieval_mode=hybrid | source=travel_expense_policy.md#parent-7]\nFIN-02 差旅申请与费用标准\n常见问题\nQ：出差期间改签费用可以报销吗？  \nA：因工作安排变化产生的改签费用可以报销，个人原因产生的改签费用不予报销。",
+      "original_context_bytes": 1600,
+      "visible_parent_texts": [
+        "FIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+        "HR-02 考勤与远程办公制度\n外出办公\n拜访客户、参加会议、外出培训等情况需要提交外出申请。外出申请需要填写地点、时间、事项和同行人员。涉及差旅费用时，需要同步遵守财务差旅制度。",
+        "FIN-02 差旅申请与费用标准\n常见问题\nQ：出差期间改签费用可以报销吗？  \nA：因工作安排变化产生的改签费用可以报销，个人原因产生的改签费用不予报销。"
+      ]
+    },
+    "version_violations": 0
+  },
+  "holdout_cross_02": {
+    "question": "临时只查看代码该用哪级GitLab权限，公司源代码能否上传个人网盘？",
+    "ranking": [
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3339",
+        "document_id": 928,
+        "chunk_id": 3339,
+        "score": 25.724647521972656,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3333",
+        "document_id": 927,
+        "chunk_id": 3333,
+        "score": 18.835594177246094,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3331",
+        "document_id": 927,
+        "chunk_id": 3331,
+        "score": 15.394609451293945,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3337",
+        "document_id": 928,
+        "chunk_id": 3337,
+        "score": 14.182883262634277,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3334",
+        "document_id": 928,
+        "chunk_id": 3334,
+        "score": 12.294425010681152,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3338",
+        "document_id": 928,
+        "chunk_id": 3338,
+        "score": 12.107319831848145,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3335",
+        "document_id": 928,
+        "chunk_id": 3335,
+        "score": 10.802001953125,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3336",
+        "document_id": 928,
+        "chunk_id": 3336,
+        "score": 10.07552719116211,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3366",
+        "document_id": 932,
+        "chunk_id": 3366,
+        "score": 8.06728744506836,
+        "distance": null
+      },
+      {
+        "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3340",
+        "document_id": 929,
+        "chunk_id": 3340,
+        "score": 7.322289943695068,
+        "distance": null
+      }
+    ],
+    "parents": [
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3339,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n常见问题\nQ：为什么不能直接申请 Maintainer 权限？  \nA：Maintainer 可以管理分支保护、合并请求和成员权限，权限较高，因此需要项目技术负责人额外审批。\n\nQ：临时查看代码应该申请什么权限？  \nA：只需要查看代码或下载代码时，申请 Reporter 权限即可。",
+        "score": 25.724647521972656,
+        "parent_chunk_index": 6,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3333,
+        "document_id": 927,
+        "version_number": 1,
+        "file_name": "device_security_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-03 办公设备与数据安全规范\n常见问题\nQ：可以把公司代码同步到个人 GitHub 吗？  \nA：不可以。公司源代码只能保存在公司授权的 GitLab 或代码托管平台。\n\nQ：测试数据能不能给外部供应商？  \nA：只有经过脱敏并获得业务负责人审批后，才可以提供给外部供应商。",
+        "score": 18.835594177246094,
+        "parent_chunk_index": 6,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 4,
+        "db_chunk_id": 3331,
+        "document_id": 927,
+        "version_number": 1,
+        "file_name": "device_security_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-03 办公设备与数据安全规范\n数据安全\n公司内部文档、客户资料、源代码、接口密钥和测试数据不得上传到个人网盘、私人邮箱或公开代码仓库。包含客户信息的数据需要脱敏后才能用于测试和演示。\n\n员工离职或转岗时，需要归还办公设备，并由 IT 检查本地数据、账号登录状态和设备完好情况。",
+        "score": 15.394609451293945,
+        "parent_chunk_index": 4,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 4,
+        "db_chunk_id": 3337,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n权限回收\n员工离职、转岗或项目结束后，直属主管需要在 3 个工作日内发起权限回收申请。临时项目权限默认有效期为 90 天，到期后需要重新申请。",
+        "score": 14.182883262634277,
+        "parent_chunk_index": 4,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 1,
+        "db_chunk_id": 3334,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n适用范围：研发、测试、产品、运维和需要访问代码仓库的项目成员。",
+        "score": 12.294425010681152,
+        "parent_chunk_index": 1,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 5,
+        "db_chunk_id": 3338,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n代码仓库规范\n主分支 `main` 和发布分支 `release/*` 禁止直接 push。研发成员需要通过 Merge Request 合并代码。涉及生产配置、数据库脚本和权限变更的 MR，需要至少 1 名 Maintainer 审核。",
+        "score": 12.107319831848145,
+        "parent_chunk_index": 5,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 2,
+        "db_chunk_id": 3335,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n权限等级\nGitLab 仓库权限分为 Guest、Reporter、Developer、Maintainer 和 Owner。普通研发成员默认申请 Developer 权限；测试和产品成员通常申请 Reporter 权限；Maintainer 权限仅授予项目技术负责人或模块负责人。\n\nOwner 权限由平台管理员保留，原则上不对普通项目成员开放。",
+        "score": 10.802001953125,
+        "parent_chunk_index": 2,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 3,
+        "db_chunk_id": 3336,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n申请流程\n申请人需要在 IT 服务台提交 GitLab 权限申请，填写项目名称、仓库地址、申请权限等级、申请原因和预计使用期限。直属主管需要先审批，涉及 Maintainer 权限时，还需要项目技术负责人审批。\n\nIT 支持人员会在审批完成后的 1 个工作日内开通权限，并在工单中回复处理结果。",
+        "score": 10.07552719116211,
+        "parent_chunk_index": 3,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 7,
+        "db_chunk_id": 3366,
+        "document_id": 932,
+        "version_number": 1,
+        "file_name": "release_process.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "PROD-02 产品版本发布流程\n常见问题\nQ：小版本还需要发布评审吗？  \nA：如果只修复低风险展示问题，可以简化评审；涉及权限、数据或核心链路时必须评审。",
+        "score": 8.06728744506836,
+        "parent_chunk_index": 7,
+        "retrieval_mode": "hybrid"
+      },
+      {
+        "chunk_id": 1,
+        "db_chunk_id": 3340,
+        "document_id": 929,
+        "version_number": 1,
+        "file_name": "vpn_troubleshooting.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-01 VPN 使用与故障排查指南\n适用范围：需要远程访问公司内网、测试环境、文档系统和代码仓库的员工。",
+        "score": 7.322289943695068,
+        "parent_chunk_index": 1,
+        "retrieval_mode": "hybrid"
+      }
+    ],
+    "before_dedup": [
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3339,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n常见问题\nQ：为什么不能直接申请 Maintainer 权限？  \nA：Maintainer 可以管理分支保护、合并请求和成员权限，权限较高，因此需要项目技术负责人额外审批。\n\nQ：临时查看代码应该申请什么权限？  \nA：只需要查看代码或下载代码时，申请 Reporter 权限即可。",
+        "score": 25.724647521972656,
+        "parent_chunk_index": 6
+      },
+      {
+        "chunk_id": 6,
+        "db_chunk_id": 3333,
+        "document_id": 927,
+        "version_number": 1,
+        "file_name": "device_security_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-03 办公设备与数据安全规范\n常见问题\nQ：可以把公司代码同步到个人 GitHub 吗？  \nA：不可以。公司源代码只能保存在公司授权的 GitLab 或代码托管平台。\n\nQ：测试数据能不能给外部供应商？  \nA：只有经过脱敏并获得业务负责人审批后，才可以提供给外部供应商。",
+        "score": 18.835594177246094,
+        "parent_chunk_index": 6
+      },
+      {
+        "chunk_id": 4,
+        "db_chunk_id": 3331,
+        "document_id": 927,
+        "version_number": 1,
+        "file_name": "device_security_policy.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-03 办公设备与数据安全规范\n数据安全\n公司内部文档、客户资料、源代码、接口密钥和测试数据不得上传到个人网盘、私人邮箱或公开代码仓库。包含客户信息的数据需要脱敏后才能用于测试和演示。\n\n员工离职或转岗时，需要归还办公设备，并由 IT 检查本地数据、账号登录状态和设备完好情况。",
+        "score": 15.394609451293945,
+        "parent_chunk_index": 4
+      },
+      {
+        "chunk_id": 4,
+        "db_chunk_id": 3337,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n权限回收\n员工离职、转岗或项目结束后，直属主管需要在 3 个工作日内发起权限回收申请。临时项目权限默认有效期为 90 天，到期后需要重新申请。",
+        "score": 14.182883262634277,
+        "parent_chunk_index": 4
+      },
+      {
+        "chunk_id": 1,
+        "db_chunk_id": 3334,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n适用范围：研发、测试、产品、运维和需要访问代码仓库的项目成员。",
+        "score": 12.294425010681152,
+        "parent_chunk_index": 1
+      },
+      {
+        "chunk_id": 5,
+        "db_chunk_id": 3338,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n代码仓库规范\n主分支 `main` 和发布分支 `release/*` 禁止直接 push。研发成员需要通过 Merge Request 合并代码。涉及生产配置、数据库脚本和权限变更的 MR，需要至少 1 名 Maintainer 审核。",
+        "score": 12.107319831848145,
+        "parent_chunk_index": 5
+      },
+      {
+        "chunk_id": 2,
+        "db_chunk_id": 3335,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n权限等级\nGitLab 仓库权限分为 Guest、Reporter、Developer、Maintainer 和 Owner。普通研发成员默认申请 Developer 权限；测试和产品成员通常申请 Reporter 权限；Maintainer 权限仅授予项目技术负责人或模块负责人。\n\nOwner 权限由平台管理员保留，原则上不对普通项目成员开放。",
+        "score": 10.802001953125,
+        "parent_chunk_index": 2
+      },
+      {
+        "chunk_id": 3,
+        "db_chunk_id": 3336,
+        "document_id": 928,
+        "version_number": 1,
+        "file_name": "gitlab_access_request.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-02 GitLab 权限申请与代码仓库规范\n申请流程\n申请人需要在 IT 服务台提交 GitLab 权限申请，填写项目名称、仓库地址、申请权限等级、申请原因和预计使用期限。直属主管需要先审批，涉及 Maintainer 权限时，还需要项目技术负责人审批。\n\nIT 支持人员会在审批完成后的 1 个工作日内开通权限，并在工单中回复处理结果。",
+        "score": 10.07552719116211,
+        "parent_chunk_index": 3
+      },
+      {
+        "chunk_id": 7,
+        "db_chunk_id": 3366,
+        "document_id": 932,
+        "version_number": 1,
+        "file_name": "release_process.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "PROD-02 产品版本发布流程\n常见问题\nQ：小版本还需要发布评审吗？  \nA：如果只修复低风险展示问题，可以简化评审；涉及权限、数据或核心链路时必须评审。",
+        "score": 8.06728744506836,
+        "parent_chunk_index": 7
+      },
+      {
+        "chunk_id": 1,
+        "db_chunk_id": 3340,
+        "document_id": 929,
+        "version_number": 1,
+        "file_name": "vpn_troubleshooting.md",
+        "knowledge_base_id": "hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7",
+        "text": "IT-01 VPN 使用与故障排查指南\n适用范围：需要远程访问公司内网、测试环境、文档系统和代码仓库的员工。",
+        "score": 7.322289943695068,
+        "parent_chunk_index": 1
+      }
+    ],
+    "context": {
+      "prompt": "你是企业知识库问答 Agent，负责判断问题是否需要企业知识库，并给出清晰、可靠的最终回答。当前阶段只需要输出最终回答正文，不要输出 JSON，不要输出 Markdown 代码块，不要输出 judge_knowledge、retrieve_evidence、generate_answer 等字段，不要重复“判断是否需要知识库”“检索证据”“生成回答”等流程标题。历史消息只作为上下文参考，最终回答必须只回应当前用户的最新问题，不要补答历史问题。涉及特定企业的内部事实时，只能依据提供的企业资料；缺少所问细节时明确说明“没有在当前知识库找到足够的证据”。没有找到资料不代表信息尚未披露、尚未确定、未发生或不存在，不得作出这些无依据断言，也不得根据常识猜测金额、税号、地址、账号或密码。你必须严格基于提供的知识库证据回答。涉及事实、规则、数字、制度或结论时，句末必须附引用来源。如果证据不足以支持某个结论，请明确说明没有在当前知识库找到足够的证据。\n按提问顺序直接回答每个子问题。先给所问的材料、条件、处理步骤或后果，有例外或条件分支时一起说明。每项结论紧跟支持该结论的片段引用，不同结论按各自出处引用。覆盖所问要点后结束，不扩写相关背景。只把用户明确要求回答的事项视为子问题。提问中用来限定场景的背景或前置条件无需解答。先判断参考片段是否直接提供所问事实。主题相近或仅能说明前置条件时，按没有依据处理。条款明确规定自动完成某项操作时，可以据此回答该操作无需人工完成。条款明确要求事前审批时，可回答事后审批不能替代事前审批。已说明的结论不要再重复。如果所有子问题都没有直接依据，只输出“没有在当前知识库找到足够的证据。”，不要列举相关背景或引用。如果只支持部分子问题，先回答有依据的部分并附引用，再另起一行只写“没有在当前知识库找到足够的证据。”。",
+      "budget": 1829,
+      "context": "【检索结果】\n以下参考片段来自当前会话的知识库。\n\n回答要求：\n1. 请优先且只基于参考片段回答，不要编造文档中没有的信息。\n2. 涉及事实、结论、数字、规则、状态时，句末必须附引用。\n3. 引用格式必须使用：[来源: 参考片段中的 source 值]。\n4. 至少使用 1 个引用；如果参考片段不足以回答，请明确说明“知识库中没有找到依据”。\n\n[参考片段 1 | file_name=gitlab_access_request.md | chunk_id=6 | score=25.724647521972656 | retrieval_mode=hybrid | source=gitlab_access_request.md#parent-6]\nIT-02 GitLab 权限申请与代码仓库规范\n常见问题\nQ：为什么不能直接申请 Maintainer 权限？  \nA：Maintainer 可以管理分支保护、合并请求和成员权限，权限较高，因此需要项目技术负责人额外审批。\n\nQ：临时查看代码应该申请什么权限？  \nA：只需要查看代码或下载代码时，申请 Reporter 权限即可。\n\n[参考片段 2 | file_name=device_security_policy.md | chunk_id=6 | score=18.835594177246094 | retrieval_mode=hybrid | source=device_security_policy.md#parent-6]\nIT-03 办公设备与数据安全规范\n常见问题\nQ：可以把公司代码同步到个人 GitHub 吗？  \nA：不可以。公司源代码只能保存在公司授权的 GitLab 或代码托管平台。\n\nQ：测试数据能不能给外部供应商？  \nA：只有经过脱敏并获得业务负责人审批后，才可以提供给外部供应商。\n\n[参考片段 3 | file_name=device_security_policy.md | chunk_id=4 | score=15.394609451293945 | retrieval_mode=hybrid | source=device_security_policy.md#parent-4]\nIT-03 办公设备与数据安全规范\n数据安全\n公司内部文档、客户资料、源代码、接口密钥和测试数据不得上传到个人网盘、",
+      "original_context_bytes": 2065,
+      "visible_parent_texts": [
+        "IT-02 GitLab 权限申请与代码仓库规范\n常见问题\nQ：为什么不能直接申请 Maintainer 权限？  \nA：Maintainer 可以管理分支保护、合并请求和成员权限，权限较高，因此需要项目技术负责人额外审批。\n\nQ：临时查看代码应该申请什么权限？  \nA：只需要查看代码或下载代码时，申请 Reporter 权限即可。",
+        "IT-03 办公设备与数据安全规范\n常见问题\nQ：可以把公司代码同步到个人 GitHub 吗？  \nA：不可以。公司源代码只能保存在公司授权的 GitLab 或代码托管平台。\n\nQ：测试数据能不能给外部供应商？  \nA：只有经过脱敏并获得业务负责人审批后，才可以提供给外部供应商。",
+        "IT-03 办公设备与数据安全规范\n数据安全\n公司内部文档、客户资料、源代码、接口密钥和测试数据不得上传到个人网盘、"
+      ]
+    },
+    "version_violations": 0
+  }
+}

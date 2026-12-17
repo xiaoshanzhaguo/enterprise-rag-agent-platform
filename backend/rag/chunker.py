@@ -148,6 +148,7 @@ def split_section(
             search_from = max(start + size // 2, previous_end)
 
             # 按照优先级依次尝试不同的自然语言分隔符。
+            # 这是一种基于自然语言边界优先级的切分策略。它与递归字符切分的设计思想相似，但当前代码并没有递归调用，而是在一个滑动窗口中按照优先级寻找切分边界。
             for pattern in (
                 _PARAGRAPH_BREAK,  # 段落分隔符，优先级最高。
                 _LINE_BREAK,       # 换行分隔符。
@@ -155,11 +156,10 @@ def split_section(
                 _CLAUSE_END,       # 分句结束标记。
                 _SPACE             # 空格分隔符。
             ):
-
                 # 初始化当前分隔符类型的候选边界。
                 boundary = None
 
-                # 在允许的搜索范围内查找所有匹配，保留当前位置最靠后的分隔符。
+                # 在允许的搜索范围内查找所有匹配，保留当前位置最靠后的分隔符。(因为在已经确定分隔符优先级之后，选择最靠后的有效边界，可以让当前 Chunk 尽可能接近长度上限，减少过度碎片化。)
                 for match in pattern.finditer(
                     text,
                     search_from,
@@ -167,28 +167,34 @@ def split_section(
                 ):
                     boundary = match
 
-                # 如果找到有效边界，且该边界之前包含新的非空白正文，
-                # 就使用该分隔符的结束位置作为 Chunk 的实际结束位置。
+                # 如果找到有效边界，且该边界之前包含新的非空白正文，就使用该分隔符的结束位置作为 Chunk 的实际结束位置。
+                # boundary: 表示找到了对应类型的分隔符。
+                # text[previous_end:boundary.end()].strip(): 用于确认上一个片段结束之后，到当前边界之间，确实存在新的非空白正文。
                 if boundary and text[previous_end:boundary.end()].strip():
+                    # 满足条件后，确定最终切分位置。
                     end = boundary.end()
+                    # 停止寻找其他低优先级分隔符。所以，如果找到了合适的段落边界，就不会再检查句子边界，即使某个句子边界更加靠近长度上限。
                     break
 
         # 4. 提取当前 Chunk 正文，仅删除首尾换行符，保留代码缩进和 Markdown 硬换行所需的空格。
         part = text[start:end].strip("\n")
 
         # 只有当前切分范围包含新的有效正文时，才保存该 Chunk，避免生成只包含重叠内容或空白字符的片段。
+        # previous_end 是防止重复切分的重要位置标记。
         if text[previous_end:end].strip():
             chunks.append(part)
 
-        # 5. 如果已经处理到全文末尾，则结束切分。
+        # 5. 如果已经处理到全文末尾，则结束切分。(否则，即使设置了重叠长度，也可能继续产生只有重复内容的 Chunk。)
         if end == len(text):
             break
 
         # 6. 计算当前 Chunk 去除末尾换行符后的正文结束位置，避免使用空白换行符占用重叠正文的长度预算。(当前片段去掉末尾换行符后的结束位置)
         body_end = start + len(text[start:end].rstrip("\n"))
 
-        # 如果能够安全地向前推进，则保留指定长度的正文重叠；
-        # 否则直接从当前 Chunk 的结束位置开始，避免无限循环。
+        # 如果能够安全地向前推进，则保留指定长度的正文重叠；否则直接从当前 Chunk 的结束位置开始，避免无限循环。
+        # 为什么需要 body_end - overlap > start?
+        # 假设当前起始位置为：start = 200, 由于某些原因，当前 Chunk 实际很短，body_end = 250 overlap = 80
+        # 如果直接计算 start = 250 - 80 = 170，新的起始位置反而比原来的200更靠前，这会导致算法重复处理已有内容，甚至陷入无限循环。因此，需要判断新位置是否能够真正向前推进。
         start = (
             body_end - overlap
             if overlap and body_end - overlap > start
@@ -238,13 +244,14 @@ def split_text_into_chunks(
 
     # 3. 遍历识别到的章节标题，仅使用标题起始位置。
     # include_plain=True 表示同时启用普通文本标题识别模式。
+    # 需要注意，_ 并不是 Python 的特殊占位符语法，它本质上仍然是一个普通变量名。这里只是一种表示“不关心该值”的编程惯例。
     for heading_start, _, _, _ in section_headings(
         text,
         include_plain=True   # 从参数名称来看，是启用普通文本标题的识别。
     ):
         # 按章节独立切分
         # 提取当前章节之前尚未处理的正文，并执行独立切分。将本次生成的所有 Chunk 合并到最终结果列表。
-        # 这里需要掌握的核心业务逻辑是：每遇到一个章节标题，就对前一个章节进行独立切分，而不是直接对整篇文档执行连续滑动窗口。
+        # 这里需要掌握的核心业务逻辑是：每遇到一个章节标题，就对前一个章节进行独立切分，而不是直接对整篇文档执行连续滑动窗口。(各章节独立执行滑动窗口切分，重叠范围仅限当前章节内部，不跨越章节边界。)
         chunks.extend(
             split_section(
                 text[start:heading_start],

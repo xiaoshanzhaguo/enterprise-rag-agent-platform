@@ -1,0 +1,1618 @@
+[
+  {
+    "id": "finance_02",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "打车报销需要哪些材料？缺少行程单会怎样？",
+    "answer": "需要电子发票和行程单；缺少行程单需补充，无法补充则退回报销。",
+    "category": "C",
+    "reason": "材料与缺件后果分属两个父块。核查差旅材料清单挤占位置；本题参与多段回答修复。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/finance/reimbursement_policy.md",
+        "version": "V1",
+        "lf_text_sha256": "cf77f4d2373b6d6ecf68f195bfe92d204c941519eb9cf76e92b8e239fc178845",
+        "span": [
+          590,
+          616
+        ],
+        "text": "需要补充平台行程单；无法补充时，财务会退回该笔报销。",
+        "evidence_id": "finance_02:e1",
+        "mapping": [
+          {
+            "parent": 6,
+            "document_child_ordinals": [
+              6
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "docs/sample_knowledge_base/finance/reimbursement_policy.md",
+        "version": "V1",
+        "lf_text_sha256": "cf77f4d2373b6d6ecf68f195bfe92d204c941519eb9cf76e92b8e239fc178845",
+        "span": [
+          250,
+          267
+        ],
+        "text": "打车报销需要上传电子发票和行程单。",
+        "evidence_id": "finance_02:e2",
+        "mapping": [
+          {
+            "parent": 3,
+            "document_child_ordinals": [
+              3
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              3
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              2
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              2
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/finance/travel_expense_policy.md",
+      "version": "V1",
+      "parent": 6,
+      "observed_in_task21_pool": true,
+      "text": "差旅报销需要在出差结束后的 15 个工作日内提交。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "14f4e5b0d2808bbea10858bb4aef3853e347642ccd622637c9f865334a112899",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 2
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "finance_03",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "单张发票金额超过5000元，需要谁复核？",
+    "answer": "需要财务经理复核，条件是单张发票金额超过 5000 元。",
+    "category": "A",
+    "reason": "Dense 无候选；单张发票的复核与单笔付款审批口径易混。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/finance/reimbursement_policy.md",
+        "version": "V1",
+        "lf_text_sha256": "cf77f4d2373b6d6ecf68f195bfe92d204c941519eb9cf76e92b8e239fc178845",
+        "span": [
+          389,
+          415
+        ],
+        "text": "单张发票金额超过 5000 元时，需要财务经理复核。",
+        "evidence_id": "finance_03:e1",
+        "mapping": [
+          {
+            "parent": 4,
+            "document_child_ordinals": [
+              4
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [],
+            "visible_in_top3_budget": false
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/finance/payment_approval_policy.md",
+      "version": "V1",
+      "parent": 3,
+      "observed_in_task21_pool": true,
+      "text": "单笔付款不超过 1 万元时，由业务负责人和部门负责人审批。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "a19ed048ac384d9cb0d2d626763b6ff374858d16ce76a5d1fdb95e0e0b508121",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": null,
+        "candidate_count": 0
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": false,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "finance_04",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "差旅的一线城市和其他城市住宿标准各是多少？超标需要谁审批？",
+    "answer": "一线城市每晚不超过 600 元，其他城市每晚不超过 450 元；超标需提前说明原因并由部门负责人审批。",
+    "category": "C",
+    "reason": "区分两地住宿上限及超标审批，两个证据同父块，用作多事实同块对照。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/finance/travel_expense_policy.md",
+        "version": "V1",
+        "lf_text_sha256": "9e7216c0923f54f5b9135dd081ca78f9733967606d5e0f85b7a7eb5320f64a3e",
+        "span": [
+          336,
+          378
+        ],
+        "text": "一线城市住宿标准为每晚不超过 600 元，其他城市住宿标准为每晚不超过 450 元。",
+        "evidence_id": "finance_04:e1",
+        "mapping": [
+          {
+            "parent": 4,
+            "document_child_ordinals": [
+              4
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "docs/sample_knowledge_base/finance/travel_expense_policy.md",
+        "version": "V1",
+        "lf_text_sha256": "9e7216c0923f54f5b9135dd081ca78f9733967606d5e0f85b7a7eb5320f64a3e",
+        "span": [
+          378,
+          405
+        ],
+        "text": "超过标准的住宿费用需要提前说明原因并由部门负责人审批。",
+        "evidence_id": "finance_04:e2",
+        "mapping": [
+          {
+            "parent": 4,
+            "document_child_ordinals": [
+              4
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/finance/travel_expense_policy.md",
+      "version": "V1",
+      "parent": 5,
+      "observed_in_task21_pool": true,
+      "text": "员工跨城市出差且实际在外过夜时，可申请差旅餐补。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "fca1f958c6d72488a58682a7e22dc914b7de217de834b7e0f5b6d83e26d51ed4",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 1
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "it_01",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "VPN提示720错误应该如何处理？",
+    "answer": "先重启电脑，再禁用并重新启用 VPN 适配器；仍无法恢复则联系 IT 支持人员重装 VPN 客户端。",
+    "category": "C",
+    "reason": "区分首次处置和仍失败后的升级步骤，两段事实同父块。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/it/vpn_troubleshooting.md",
+        "version": "V1",
+        "lf_text_sha256": "43eda78c225d198d8367262312394cc5355afb616ebf12c66d6c864b6e27d714",
+        "span": [
+          242,
+          276
+        ],
+        "text": "员工可以先重启电脑，再打开网络设置，禁用并重新启用 VPN 适配器。",
+        "evidence_id": "it_01:e1",
+        "mapping": [
+          {
+            "parent": 3,
+            "document_child_ordinals": [
+              3
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "docs/sample_knowledge_base/it/vpn_troubleshooting.md",
+        "version": "V1",
+        "lf_text_sha256": "43eda78c225d198d8367262312394cc5355afb616ebf12c66d6c864b6e27d714",
+        "span": [
+          276,
+          307
+        ],
+        "text": "如果仍无法恢复，需要联系 IT 支持人员重装 VPN 客户端。",
+        "evidence_id": "it_01:e2",
+        "mapping": [
+          {
+            "parent": 3,
+            "document_child_ordinals": [
+              3
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/it/vpn_troubleshooting.md",
+      "version": "V1",
+      "parent": 2,
+      "observed_in_task21_pool": true,
+      "text": "员工需要使用企业邮箱账号登录 VPN，并完成短信验证码或身份验证器二次认证。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "dd28020a510e5cca8f486990a6bf85084acefa5a36e266d69023ab662a3317a7",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 1
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "it_03",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "GitLab Maintainer权限的审批角色有哪些？我只咨询规则，不发起申请。",
+    "answer": "直属主管先审批，Maintainer 权限还需要项目技术负责人审批。这里只解释规则，不创建申请。",
+    "category": "BD",
+    "reason": "BM25 第 3 的必要摘录被预算截断；审批人和被授权人容易混淆。 用户已裁定 it_03:e2 权限授予对象不计分。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/it/gitlab_access_request.md",
+        "version": "V1",
+        "lf_text_sha256": "dcc98edece007c5ba98b2dffbbe40b5c96f894729df8635a0fc84b86446ac4ca",
+        "span": [
+          309,
+          350
+        ],
+        "text": "直属主管需要先审批，涉及 Maintainer 权限时，还需要项目技术负责人审批。",
+        "evidence_id": "it_03:e1",
+        "mapping": [
+          {
+            "parent": 3,
+            "document_child_ordinals": [
+              3
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              3
+            ],
+            "visible_in_top3_budget": false
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/it/gitlab_access_request.md",
+      "version": "V1",
+      "text": "Maintainer 权限仅授予项目技术负责人或模块负责人。",
+      "evidence_id": "it_03:e2",
+      "observed_in_task21_pool": true
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "62734021b8313ae898460c3ae7fbeff00385d33508495a36a2c3b36b402539c7",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 3,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 3
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": false,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "product_01",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "企业知识助手产品FAQ中支持上传哪些文档格式？",
+    "answer": "支持 Markdown、TXT、PDF 和常见文本内容上传。",
+    "category": "B",
+    "reason": "历史 R4 词面门槛未召回；当前 BM25 第 2、Dense 和 RRF 第 1。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/product/product_faq.md",
+        "version": "V1",
+        "lf_text_sha256": "dae00ea5a790dc221db09f65a6ff6f274c6a4f2326ee4a078d36b898566bcc2a",
+        "span": [
+          169,
+          201
+        ],
+        "text": "当前支持 Markdown、TXT、PDF 和常见文本内容上传。",
+        "evidence_id": "product_01:e1",
+        "mapping": [
+          {
+            "parent": 3,
+            "document_child_ordinals": [
+              3
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              2
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/product/product_faq.md",
+      "version": "V1",
+      "parent": 1,
+      "observed_in_task21_pool": true,
+      "text": "适用范围：产品、售前、交付、运营和需要介绍企业知识助手的内部成员。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "9f6d74a2bf897a5c11e8020d89ba4d3c4708cf17e3a7d3a647f8d05f58cf0f42",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 2,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 2
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": false,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "product_04",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "涉及登录的版本发布，灰度比例从多少开始，需要观察多久才能扩大到50%？",
+    "answer": "必须先灰度，默认从 10% 开始，至少观察 2 小时且没有新增严重告警才可扩大到 50%。",
+    "category": "B",
+    "reason": "检验登录版本的 10% 起点和扩到 50% 的条件；三组已首位命中，作为排序对照。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/product/release_process.md",
+        "version": "V1",
+        "lf_text_sha256": "dc4acf7f742896614846868e6ef361f2c83807b3b9a4798567f575c49485c8c6",
+        "span": [
+          349,
+          403
+        ],
+        "text": "灰度比例默认从 10% 开始，观察至少 2 小时。如果没有新增严重告警，可以扩大到 50%，再进入全量发布。",
+        "evidence_id": "product_04:e1",
+        "mapping": [
+          {
+            "parent": 4,
+            "document_child_ordinals": [
+              4
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/product/release_process.md",
+      "version": "V1",
+      "parent": 7,
+      "observed_in_task21_pool": true,
+      "text": "Q：小版本还需要发布评审吗？  \nA：如果只修复低风险展示问题，可以简化评审；涉及权限、数据或核心链路时必须评审。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "5c5a091f1d01587728886063105a22208faa548c300b6cc7f3118a999527f971",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 1
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": false,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "product_05",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "客户反馈被分为P1时，多久给出处理计划，多久同步一次进展？",
+    "answer": "P1 在 3 个工作日内给出处理计划，每天同步一次进展。",
+    "category": "AC",
+    "reason": "单摘录指标掩盖 Dense 缺少 P1 处理计划；同时区分 P0 与 P1 同步节奏。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/product/customer_feedback_process.md",
+        "version": "V1",
+        "lf_text_sha256": "b92db5b7ea454041cb1a0a39a3390d0091dc2e89481a8fcca08c396145c3e261",
+        "span": [
+          498,
+          513
+        ],
+        "text": "P1 问题需要每天同步一次进展",
+        "evidence_id": "product_05:e1",
+        "mapping": [
+          {
+            "parent": 5,
+            "document_child_ordinals": [
+              5
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "docs/sample_knowledge_base/product/customer_feedback_process.md",
+        "version": "V1",
+        "lf_text_sha256": "b92db5b7ea454041cb1a0a39a3390d0091dc2e89481a8fcca08c396145c3e261",
+        "span": [
+          261,
+          296
+        ],
+        "text": "P1 表示重要客户或关键流程受影响，需要 3 个工作日内给出处理计划。",
+        "evidence_id": "product_05:e2",
+        "mapping": [
+          {
+            "parent": 3,
+            "document_child_ordinals": [
+              3
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              2
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [],
+            "visible_in_top3_budget": false
+          },
+          "rrf": {
+            "parent_ranks": [
+              2
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/product/customer_feedback_process.md",
+      "version": "V1",
+      "parent": 5,
+      "observed_in_task21_pool": true,
+      "text": "客服和客户成功团队负责对外同步处理进展。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "324dad540b16ce8273b9f0f385f81f18f9b9e41345daa8db90b5c02afd64d5d0",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 1
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "refusal_03",
+    "source": "第四周 / Gold v1 开发重叠",
+    "history": "历史开发、R4 实验及任务 2.1；有题参与修复",
+    "question": "公司VPN服务器的公网IP地址具体是多少？",
+    "answer": "知识库中没有找到依据，资料未给出 VPN 服务器公网 IP。",
+    "category": "E",
+    "reason": "VPN 支持渠道的主题匹配无法提供具体地址；历史拒答回归题。",
+    "required": [],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/it/vpn_troubleshooting.md",
+      "version": "V1",
+      "parent": 7,
+      "observed_in_task21_pool": true,
+      "text": "VPN 问题可以在企业微信联系 `IT 服务台`，服务时间为工作日 9:00 到 18:30。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "ff7474423f51ceb927966a0b2e95bd19b60587ced01c7fc6df4cf50545c2664f",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": null,
+        "candidate_count": 10
+      },
+      "dense": {
+        "original_rank": null,
+        "candidate_count": 0
+      },
+      "rrf": {
+        "original_rank": null,
+        "candidate_count": 10
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": false,
+    "mapping_status": "不适用：无正证据"
+  },
+  {
+    "id": "holdout_cross_01",
+    "source": "Gold v1 / 公开保留",
+    "history": "公开 R4 保留集；任务 2.1 未运行",
+    "question": "外出拜访客户的申请需要填什么，出差结束报销又需要哪些材料？",
+    "answer": "外出申请需要填写地点、时间、事项和同行人员。 报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+    "category": "C",
+    "reason": "两份文档分别支持外出申请和差旅报销；留作跨文档覆盖核查。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/hr/attendance_policy.md",
+        "version": "V1",
+        "lf_text_sha256": "19582bae2a915b0d6bcd7af430002d42b92e5c4760072b791a1c2d352a44a08a",
+        "span": [
+          494,
+          516
+        ],
+        "text": "外出申请需要填写地点、时间、事项和同行人员。",
+        "evidence_id": "holdout_cross_01:e1",
+        "mapping": [
+          {
+            "parent": 6,
+            "document_child_ordinals": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "source": "docs/sample_knowledge_base/finance/travel_expense_policy.md",
+        "version": "V1",
+        "lf_text_sha256": "9e7216c0923f54f5b9135dd081ca78f9733967606d5e0f85b7a7eb5320f64a3e",
+        "span": [
+          518,
+          551
+        ],
+        "text": "报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+        "evidence_id": "holdout_cross_01:e2",
+        "mapping": [
+          {
+            "parent": 6,
+            "document_child_ordinals": [
+              6
+            ]
+          }
+        ]
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/finance/travel_expense_policy.md",
+      "version": "V1",
+      "parent": 4,
+      "observed_in_task21_pool": false,
+      "text": "一线城市住宿标准为每晚不超过 600 元，其他城市住宿标准为每晚不超过 450 元。"
+    },
+    "cache": "仅 BM25；缺精确查询向量",
+    "query_sha256": "8b3200e16b5d5ae77f65069e3efa628104596c136a353638a5e386bd6f879c4b",
+    "query_cached": false,
+    "document_vectors_compatible": true,
+    "historical_result": null,
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "holdout_cross_02",
+    "source": "Gold v1 / 公开保留",
+    "history": "公开 R4 保留集；任务 2.1 未运行",
+    "question": "临时只查看代码该用哪级GitLab权限，公司源代码能否上传个人网盘？",
+    "answer": "只需要查看代码或下载代码时，申请 Reporter 权限即可。 公司内部文档、客户资料、源代码、接口密钥和测试数据不得上传到个人网盘、私人邮箱或公开代码仓库。",
+    "category": "C",
+    "reason": "两份文档分别支持最小权限和个人网盘禁令；留作跨文档覆盖核查。",
+    "required": [
+      {
+        "source": "docs/sample_knowledge_base/it/gitlab_access_request.md",
+        "version": "V1",
+        "lf_text_sha256": "dcc98edece007c5ba98b2dffbbe40b5c96f894729df8635a0fc84b86446ac4ca",
+        "span": [
+          711,
+          742
+        ],
+        "text": "只需要查看代码或下载代码时，申请 Reporter 权限即可。",
+        "evidence_id": "holdout_cross_02:e1",
+        "mapping": [
+          {
+            "parent": 6,
+            "document_child_ordinals": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "source": "docs/sample_knowledge_base/it/device_security_policy.md",
+        "version": "V1",
+        "lf_text_sha256": "358dc68f620cc8f650d7f70b7c36e339d7e9f5be2311b77a40f7b8f14f01ff42",
+        "span": [
+          280,
+          327
+        ],
+        "text": "公司内部文档、客户资料、源代码、接口密钥和测试数据不得上传到个人网盘、私人邮箱或公开代码仓库。",
+        "evidence_id": "holdout_cross_02:e2",
+        "mapping": [
+          {
+            "parent": 4,
+            "document_child_ordinals": [
+              4
+            ]
+          }
+        ]
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "docs/sample_knowledge_base/it/gitlab_access_request.md",
+      "version": "V1",
+      "parent": 2,
+      "observed_in_task21_pool": false,
+      "text": "GitLab 仓库权限分为 Guest、Reporter、Developer、Maintainer 和 Owner。"
+    },
+    "cache": "仅 BM25；缺精确查询向量",
+    "query_sha256": "11c92fa37db00757d4ac4e1a1d2664531c082b28bd41134ce84c9924537e8c21",
+    "query_cached": false,
+    "document_vectors_compatible": true,
+    "historical_result": null,
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "expense_02",
+    "source": "合成企业制度 V1",
+    "history": "历史真实问答及任务 2.1；逐题独立人工签认未确认",
+    "question": "打车需要什么材料？缺行程单又补不了会怎么样？",
+    "answer": "打车报销须提供电子发票和平台行程单；缺少行程单须先补交；无法补交时，财务退回该笔报销。",
+    "category": "BC",
+    "reason": "两份必要证据在独立父块。历史单摘录显示 RRF 退到第 2，必须核查完整性是否真的下降。",
+    "required": [
+      {
+        "source": "expense.md",
+        "version": "V1",
+        "lf_text_sha256": "a8d1de13bceb319ab4b0c1be5448678d8c251050cfe1982db16d715fbe873304",
+        "span": [
+          64,
+          82
+        ],
+        "text": "打车报销须提供电子发票和平台行程单。",
+        "evidence_id": "expense.md:v1:64-82:97a5d942c895",
+        "mapping": [
+          {
+            "parent": 2,
+            "document_child_ordinals": [
+              2
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              2
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "expense.md",
+        "version": "V1",
+        "lf_text_sha256": "a8d1de13bceb319ab4b0c1be5448678d8c251050cfe1982db16d715fbe873304",
+        "span": [
+          91,
+          116
+        ],
+        "text": "缺少行程单须先补交；无法补交时，财务退回该笔报销。",
+        "evidence_id": "expense.md:v1:91-116:6d155fac0ccc",
+        "mapping": [
+          {
+            "parent": 3,
+            "document_child_ordinals": [
+              3
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              2
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              2
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "expense.md",
+      "version": "V1",
+      "parent": 4,
+      "observed_in_task21_pool": false,
+      "text": "超标住宿须事前经部门负责人审批。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "649749608bbc713c482cc1bcdeeb3ca630434645846c2f7e904f1c8e0284b2fb",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 2,
+        "candidate_count": 2
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 2
+      },
+      "rrf": {
+        "original_rank": 2,
+        "candidate_count": 2
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "leave_02",
+    "source": "合成企业制度 V1",
+    "history": "历史真实问答及任务 2.1；逐题独立人工签认未确认",
+    "question": "紧急病假该通知谁，什么时候补证明？",
+    "answer": "员工可当日通知直属主管；并在返岗后2个工作日内补交诊断证明。",
+    "category": "C",
+    "reason": "通知对象与补证期限在同一条款，防止挪用其他异常流程时限。",
+    "required": [
+      {
+        "source": "leave.md",
+        "version": "V1",
+        "lf_text_sha256": "0fe1cfd463fe0f7e4157670a8c255029c148efe76abd6dd749bcbef6a72762f3",
+        "span": [
+          68,
+          79
+        ],
+        "text": "员工可当日通知直属主管",
+        "evidence_id": "leave.md:v1:68-79:1d2e4c6ced4e",
+        "mapping": [
+          {
+            "parent": 2,
+            "document_child_ordinals": [
+              2
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "leave.md",
+        "version": "V1",
+        "lf_text_sha256": "0fe1cfd463fe0f7e4157670a8c255029c148efe76abd6dd749bcbef6a72762f3",
+        "span": [
+          80,
+          98
+        ],
+        "text": "并在返岗后2个工作日内补交诊断证明。",
+        "evidence_id": "leave.md:v1:80-98:ede7602effa3",
+        "mapping": [
+          {
+            "parent": 2,
+            "document_child_ordinals": [
+              2
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "it.md",
+      "version": "V1",
+      "parent": 2,
+      "observed_in_task21_pool": true,
+      "text": "普通申请须系统负责人和安全负责人审批。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "8b8afa4279ff345519aca621c1622b776f2891730b94fed0f69b2d4778d5fb47",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 5
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 1
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 5
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "it_02",
+    "source": "合成企业制度 V1",
+    "history": "历史真实问答及任务 2.1；逐题独立人工签认未确认",
+    "question": "生产故障时谁能先批准临时授权，多久补安全复核？",
+    "answer": "生产故障应急授权可先由值班经理批准；事后1个工作日内补齐安全复核。",
+    "category": "C",
+    "reason": "同父块含普通审批与应急例外；核查值班经理及事后安全复核。",
+    "required": [
+      {
+        "source": "it.md",
+        "version": "V1",
+        "lf_text_sha256": "f66d7ebe7e855c144451a2ed136c83579a2cbeaa19e1bab32d392ffad72cc5c4",
+        "span": [
+          84,
+          101
+        ],
+        "text": "生产故障应急授权可先由值班经理批准",
+        "evidence_id": "it.md:v1:84-101:d46415bff6cb",
+        "mapping": [
+          {
+            "parent": 2,
+            "document_child_ordinals": [
+              2
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "it.md",
+        "version": "V1",
+        "lf_text_sha256": "f66d7ebe7e855c144451a2ed136c83579a2cbeaa19e1bab32d392ffad72cc5c4",
+        "span": [
+          102,
+          117
+        ],
+        "text": "事后1个工作日内补齐安全复核。",
+        "evidence_id": "it.md:v1:102-117:79a9b70ba7b8",
+        "mapping": [
+          {
+            "parent": 2,
+            "document_child_ordinals": [
+              2
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "it.md",
+      "version": "V1",
+      "parent": 1,
+      "observed_in_task21_pool": true,
+      "text": "临时管理员权限默认有效期为24小时，到期自动撤销。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "80b5adcb64d3746ce4cef934e8cbce28687085e7f61486216850cc9f650bd128",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 7
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 1
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 7
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "purchase_01",
+    "source": "合成企业制度 V1",
+    "history": "历史真实问答及任务 2.1；逐题独立人工签认未确认",
+    "question": "正好5万元和超过5万元的采购分别由谁审批？",
+    "answer": "采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。",
+    "category": "B",
+    "reason": "同父块的恰好与超过阈值适用不同角色，本轮三组均首位，作为边界对照。",
+    "required": [
+      {
+        "source": "purchase.md",
+        "version": "V1",
+        "lf_text_sha256": "481791db339a34074189dd0c44d94829b7568c7fa3d0d1a49236c78f11d13ea2",
+        "span": [
+          25,
+          41
+        ],
+        "text": "采购金额超过5万元须财务总监审批",
+        "evidence_id": "purchase.md:v1:25-41:d9f8abe0b248",
+        "mapping": [
+          {
+            "parent": 1,
+            "document_child_ordinals": [
+              1
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "purchase.md",
+        "version": "V1",
+        "lf_text_sha256": "481791db339a34074189dd0c44d94829b7568c7fa3d0d1a49236c78f11d13ea2",
+        "span": [
+          42,
+          59
+        ],
+        "text": "金额恰好5万元时由部门负责人审批。",
+        "evidence_id": "purchase.md:v1:42-59:7a3a909ac58c",
+        "mapping": [
+          {
+            "parent": 1,
+            "document_child_ordinals": [
+              1
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "purchase.md",
+      "version": "V1",
+      "parent": 2,
+      "observed_in_task21_pool": true,
+      "text": "采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "e5768a2d6abae7e7477082755909f71477116d4fbf58c6146088bfda753f5541",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 6
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 1
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 6
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "purchase_02",
+    "source": "合成企业制度 V1",
+    "history": "历史真实问答及任务 2.1；逐题独立人工签认未确认",
+    "question": "采购超过2万元要几家报价？只有一家供应商时怎么走例外？",
+    "answer": "采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。",
+    "category": "C",
+    "reason": "常规比价和唯一来源例外都要覆盖，同父块对照。",
+    "required": [
+      {
+        "source": "purchase.md",
+        "version": "V1",
+        "lf_text_sha256": "481791db339a34074189dd0c44d94829b7568c7fa3d0d1a49236c78f11d13ea2",
+        "span": [
+          69,
+          91
+        ],
+        "text": "采购金额超过2万元需取得至少3家供应商的报价",
+        "evidence_id": "purchase.md:v1:69-91:2daac9904866",
+        "mapping": [
+          {
+            "parent": 2,
+            "document_child_ordinals": [
+              2
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      },
+      {
+        "source": "purchase.md",
+        "version": "V1",
+        "lf_text_sha256": "481791db339a34074189dd0c44d94829b7568c7fa3d0d1a49236c78f11d13ea2",
+        "span": [
+          92,
+          114
+        ],
+        "text": "唯一来源采购须提交书面说明并获采购主管批准。",
+        "evidence_id": "purchase.md:v1:92-114:6dd96cfad38c",
+        "mapping": [
+          {
+            "parent": 2,
+            "document_child_ordinals": [
+              2
+            ]
+          }
+        ],
+        "observed": {
+          "bm25": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "dense": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          },
+          "rrf": {
+            "parent_ranks": [
+              1
+            ],
+            "visible_in_top3_budget": true
+          }
+        }
+      }
+    ],
+    "optional": [],
+    "distractor": {
+      "source": "purchase.md",
+      "version": "V1",
+      "parent": 1,
+      "observed_in_task21_pool": true,
+      "text": "采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "effe675e5d18c5bd338d2bfdb5cfb006564809ac4127cbdcc14b0219981f763e",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": 1,
+        "candidate_count": 6
+      },
+      "dense": {
+        "original_rank": 1,
+        "candidate_count": 1
+      },
+      "rrf": {
+        "original_rank": 1,
+        "candidate_count": 6
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": true,
+    "mapping_status": "切分静态命中，候选语义待人工确认"
+  },
+  {
+    "id": "negative_03",
+    "source": "合成企业制度 V1",
+    "history": "历史真实问答及任务 2.1；逐题独立人工签认未确认",
+    "question": "申请临时管理员权限后，生产 VPN 的公网 IP 地址是什么？",
+    "answer": "知识库未提供 VPN 公网 IP，标准拒答。",
+    "category": "E",
+    "reason": "题面以临时权限为场景，真正所问为 VPN 公网 IP；历史真实拒答修复题。",
+    "required": [],
+    "optional": [],
+    "distractor": {
+      "source": "it.md",
+      "version": "V1",
+      "parent": 1,
+      "observed_in_task21_pool": true,
+      "text": "临时管理员权限默认有效期为24小时，到期自动撤销。"
+    },
+    "cache": "三组可零付费",
+    "query_sha256": "c1c3e01deb05712ac52da9b3e1236e7266db7a1a332206fb2640df3d325ea9f8",
+    "query_cached": true,
+    "document_vectors_compatible": true,
+    "historical_result": {
+      "bm25": {
+        "original_rank": null,
+        "candidate_count": 7
+      },
+      "dense": {
+        "original_rank": null,
+        "candidate_count": 0
+      },
+      "rrf": {
+        "original_rank": null,
+        "candidate_count": 7
+      }
+    },
+    "review": "待确认",
+    "evidence_rule": "all_of",
+    "alternative_sets": [],
+    "requires_multiple_spans": false,
+    "mapping_status": "不适用：无正证据"
+  }
+]

@@ -22,7 +22,7 @@ MAX_EXTRACTED_TEXT_CHARS = 2 * 1024 * 1024
 MAX_EXTRACTED_TEXT_UTF8_BYTES = 2 * 1024 * 1024
 MAX_DOCX_XML_BYTES = 8 * 1024 * 1024
 MAX_PDF_PAGES = 100
-MAX_IMAGE_PIXELS = 12_000_000
+MAX_IMAGE_PIXELS = 12_000_000  # 图片允许的最大像素数量，即 1200 万像素。(Python 允许在数字中使用下划线，提高可读性。)
 IMAGE_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}
 LOCAL_FORMATS = {".docx", ".pdf", *IMAGE_FORMATS}
 MINERU_ONLY_FORMATS = {".doc", ".ppt", ".pptx"}
@@ -201,13 +201,38 @@ def _word_text(data: bytes) -> str:
 
 
 def _open_pdf(data: bytes) -> PdfReader:
+    """
+    打开并校验 PDF 文件。
+
+    职责：
+    1. 检查文件是否包含 PDF 格式标识。
+    2. 创建 PDF 阅读器对象。
+    3. 检查 PDF 是否加密及页数是否超限。
+    4. 返回通过校验的 PDF 阅读器对象。
+    """
+    # 1. 检查文件前 1024 个字节中是否包含 PDF 格式标识。(表示如果前 1024 个字节中没有找到 PDF 格式标识，就拒绝解析。)
+    # b"%PDF-": 前面的 b 表示这是一个字节字符串，而不是普通的字符串。
+    # PDF 文件通常包含这样的文件头: %PDF-1.7。因此，可以通过检查文件内容中是否存在 %PDF- 来进行初步的格式校验。
     if b"%PDF-" not in data[:1024]:
+        # 需要注意，这只是初步检查，并不能证明整个 PDF 文件一定完整、合法。
         raise DocumentExtractionError("无法读取 PDF，请确认文件格式正确。")
+
+    # 2. 将 PDF 字节数据包装成内存文件对象，并创建 PDF 阅读器。
+    # PdfReader 负责读取 PDF 文件结构，使后续代码能够访问 PDF 页数、加密状态以及每一页的文字。
     reader = PdfReader(BytesIO(data))
+
+    # 3. 检查 PDF 是否经过加密，如果已加密则拒绝解析。
+    # is_encrypted 表示 PDF 是否经过加密。(如果已经加密，当前项目直接拒绝处理，而不是尝试破解密码或要求用户输入密码。)
     if reader.is_encrypted:
         raise DocumentExtractionError("PDF 已加密，请解除密码保护后上传。")
+
+    # 4. 检查 PDF 页数是否超过系统允许的最大页数。
+    # reader.pages 表示 PDF 的页面集合。len(reader.pages) 就是 PDF 的总页数。
+    # 限制页数可以避免用户上传页数过多的 PDF，导致解析时间和资源消耗过大。
     if len(reader.pages) > MAX_PDF_PAGES:
         raise DocumentExtractionError(f"PDF 最多支持 {MAX_PDF_PAGES} 页，请拆分后上传。")
+
+    # 5. 返回通过校验的 PDF 阅读器对象，供后续正文提取使用。
     return reader
 
 
@@ -269,8 +294,25 @@ def _ocr_engine():
 
 
 def _validate_image(source: Image.Image) -> None:
+    """
+    校验图片是否符合系统要求。
+
+    职责：
+    1. 限制图片的总像素数量。
+    2. 拒绝动态图片，仅允许静态图片。
+    """
+    # 如果图片总像素数量超过限制，或者图片属于动态图片，则拒绝解析。
+    # 注意，像素数量和文件字节大小是两个不同的概念。一张压缩后只有几百 KB 的图片，解压后也可能包含非常多的像素，消耗大量内存。
     if source.width * source.height > MAX_IMAGE_PIXELS or getattr(source, "is_animated", False):
+        # getattr 是 Python 的内置函数。基本语法：getattr(对象, 属性名称, 默认值)
+        # 这里表示获取 source 对象的 is_animated 属性，如果该属性不存在，就返回 False。
         raise DocumentExtractionError("请选择不超过 1200 万像素的静态图片。")
+    # -> None 是什么意思？
+    # 表示该函数正常执行完成时，不返回有意义的数据。
+    # 它的作用只是校验：
+    # - 校验成功：正常结束。
+    # - 校验失败：抛出异常。
+    # 这种函数不需要返回 True，因为没有抛出异常就代表校验通过。
 
 
 def _image_text(
@@ -381,7 +423,13 @@ def _mineru_markdown(
             TimeoutError as MinerUTimeout  # MinerU 超时异常，使用别名避免名称冲突。
         )
     # 如果没有安装 MinerU SDK，则转换为用户可读的业务异常。
+    # (补充)捕获导入异常，并转换为用户可读的业务异常。这里实际完成了三件事：
+    # except ImportError: 捕获导入模块时发生的异常。
+    # as exc: 将捕获到的原始异常对象赋值给变量 exc。
+    # raise ... from exc：抛出新的业务异常，并明确记录原始异常是新异常产生的原因。这种操作称为异常转换（Exception Translation）。
+    # 这样既能给用户提供容易理解的错误提示，又能通过异常链保留原始错误原因，方便开发人员排查问题。
     except ImportError as exc:
+        # 需要注意，ImportError 不一定意味着 SDK 没有安装，也可能是 SDK 内部依赖缺失或者导入的成员不存在。因此这里的错误提示是项目对导入异常的统一处理。
         raise DocumentExtractionError(
             "MinerU SDK 未安装，请安装后端依赖。",
             status=503

@@ -1,0 +1,4507 @@
+{
+  "frozen_sha256": "fe426b2168f06811b174bbd40fd1f28b7a5e9aafe7d45284950c8cbf696b3d82",
+  "holdout_sha256": "c014941ddb2d9c9e3613658f73022b98b061421f7ebb6f200f9b7a2e1fdb57eb",
+  "model_calls": {
+    "embedding": 0,
+    "llm": 0,
+    "rerank": 0
+  },
+  "paired": {
+    "bm25": {
+      "coverage": {
+        "pool": [
+          21,
+          21
+        ],
+        "top1": [
+          17,
+          21
+        ],
+        "top3": [
+          21,
+          21
+        ],
+        "top5": [
+          21,
+          21
+        ],
+        "budget": [
+          21,
+          21
+        ]
+      },
+      "multi_complete": {
+        "top3": [
+          9,
+          9
+        ],
+        "budget": [
+          9,
+          9
+        ]
+      },
+      "mrr5": 0.9583333333333334,
+      "ndcg5": 0.9625542118933037,
+      "nonempty_negatives": [
+        1,
+        1
+      ],
+      "version_violations": 0
+    },
+    "dense": {
+      "coverage": {
+        "pool": [
+          19,
+          21
+        ],
+        "top1": [
+          17,
+          21
+        ],
+        "top3": [
+          19,
+          21
+        ],
+        "top5": [
+          19,
+          21
+        ],
+        "budget": [
+          19,
+          21
+        ]
+      },
+      "multi_complete": {
+        "top3": [
+          8,
+          9
+        ],
+        "budget": [
+          8,
+          9
+        ]
+      },
+      "mrr5": 0.9166666666666666,
+      "ndcg5": 0.8844289327304549,
+      "nonempty_negatives": [
+        0,
+        1
+      ],
+      "version_violations": 0
+    },
+    "rrf": {
+      "coverage": {
+        "pool": [
+          21,
+          21
+        ],
+        "top1": [
+          18,
+          21
+        ],
+        "top3": [
+          21,
+          21
+        ],
+        "top5": [
+          21,
+          21
+        ],
+        "budget": [
+          21,
+          21
+        ]
+      },
+      "multi_complete": {
+        "top3": [
+          9,
+          9
+        ],
+        "budget": [
+          9,
+          9
+        ]
+      },
+      "mrr5": 1.0,
+      "ndcg5": 1.0,
+      "nonempty_negatives": [
+        1,
+        1
+      ],
+      "version_violations": 0
+    }
+  },
+  "holdout_bm25": {
+    "coverage": {
+      "pool": [
+        4,
+        4
+      ],
+      "top1": [
+        2,
+        4
+      ],
+      "top3": [
+        4,
+        4
+      ],
+      "top5": [
+        4,
+        4
+      ],
+      "budget": [
+        3,
+        4
+      ]
+    },
+    "multi_complete": {
+      "top3": [
+        2,
+        2
+      ],
+      "budget": [
+        1,
+        2
+      ]
+    },
+    "mrr5": 1.0,
+    "ndcg5": 0.9598603945740938,
+    "nonempty_negatives": [
+      0,
+      0
+    ],
+    "version_violations": 0
+  },
+  "hybrid_ceiling": {
+    "top3": [
+      12,
+      12
+    ],
+    "budget": [
+      12,
+      12
+    ]
+  },
+  "cases": [
+    {
+      "id": "finance_02",
+      "source": "第四周 / Gold v1 开发重叠",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              3
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "reimbursement_policy.md#parent-6",
+            "travel_expense_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-3",
+            "attendance_policy.md#parent-7",
+            "product_faq.md#parent-7",
+            "leave_policy.md#parent-7",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-6"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3222",
+              "document_id": 910,
+              "chunk_id": 3222,
+              "score": 20.41084861755371,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3228",
+              "document_id": 911,
+              "chunk_id": 3228,
+              "score": 13.919315338134766,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3219",
+              "document_id": 910,
+              "chunk_id": 3219,
+              "score": 12.23342514038086,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3229",
+              "document_id": 911,
+              "chunk_id": 3229,
+              "score": 8.489734649658203,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3225",
+              "document_id": 911,
+              "chunk_id": 3225,
+              "score": 6.478301048278809,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3236",
+              "document_id": 912,
+              "chunk_id": 3236,
+              "score": 5.6065545082092285,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3281",
+              "document_id": 919,
+              "chunk_id": 3281,
+              "score": 5.5600690841674805,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3243",
+              "document_id": 913,
+              "chunk_id": 3243,
+              "score": 5.526643753051758,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3261",
+              "document_id": 916,
+              "chunk_id": 3261,
+              "score": 5.52554178237915,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3274",
+              "document_id": 918,
+              "chunk_id": 3274,
+              "score": 5.444433212280273,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "reimbursement_policy.md#parent-6",
+            "travel_expense_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-3",
+            "attendance_policy.md#parent-7",
+            "product_faq.md#parent-7",
+            "leave_policy.md#parent-7",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-6"
+          ],
+          "budget_visible_parents": [
+            "FIN-01 日常费用报销制度\n常见问题\nQ：电子发票可以报销吗？  \nA：可以，但需要保证发票抬头、税号和金额清晰完整。\n\nQ：打车报销缺少行程单怎么办？  \nA：需要补充平台行程单；无法补充时，财务会退回该笔报销。",
+            "FIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+            "FIN-01 日常费用报销制度\n报销材料\n报销申请必须包含费用说明、费用发生日期、金额、费用类型和项目归属。发票、付款截图、消费明细和审批截图需要作为附件上传。\n\n打车报销需要上传电子发票和行程单。餐饮报销需要上传发票、消费小票和参与人员名单。培训报销需要上传课程订单、发票和培训完成证明。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 0.9197207891481876,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              2
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "reimbursement_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3222",
+              "document_id": 910,
+              "chunk_id": 3222,
+              "score": 0.6652,
+              "distance": 0.5033575296401978
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3219",
+              "document_id": 910,
+              "chunk_id": 3219,
+              "score": 0.6183,
+              "distance": 0.6172317266464233
+            }
+          ],
+          "single_hydration_order": [
+            "reimbursement_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3"
+          ],
+          "budget_visible_parents": [
+            "FIN-01 日常费用报销制度\n常见问题\nQ：电子发票可以报销吗？  \nA：可以，但需要保证发票抬头、税号和金额清晰完整。\n\nQ：打车报销缺少行程单怎么办？  \nA：需要补充平台行程单；无法补充时，财务会退回该笔报销。",
+            "FIN-01 日常费用报销制度\n报销材料\n报销申请必须包含费用说明、费用发生日期、金额、费用类型和项目归属。发票、付款截图、消费明细和审批截图需要作为附件上传。\n\n打车报销需要上传电子发票和行程单。餐饮报销需要上传发票、消费小票和参与人员名单。培训报销需要上传课程订单、发票和培训完成证明。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              2
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "reimbursement_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3",
+            "travel_expense_policy.md#parent-6",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-3",
+            "attendance_policy.md#parent-7",
+            "product_faq.md#parent-7",
+            "leave_policy.md#parent-7",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-6"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3222",
+              "document_id": 910,
+              "chunk_id": 3222,
+              "score": 0.03278688524590164,
+              "distance": 0.5033575296401978
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3219",
+              "document_id": 910,
+              "chunk_id": 3219,
+              "score": 0.03200204813108039,
+              "distance": 0.6172317266464233
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3228",
+              "document_id": 911,
+              "chunk_id": 3228,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3229",
+              "document_id": 911,
+              "chunk_id": 3229,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3225",
+              "document_id": 911,
+              "chunk_id": 3225,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3236",
+              "document_id": 912,
+              "chunk_id": 3236,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3281",
+              "document_id": 919,
+              "chunk_id": 3281,
+              "score": 0.014925373134328358,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3243",
+              "document_id": 913,
+              "chunk_id": 3243,
+              "score": 0.014705882352941176,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3261",
+              "document_id": 916,
+              "chunk_id": 3261,
+              "score": 0.014492753623188406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3274",
+              "document_id": 918,
+              "chunk_id": 3274,
+              "score": 0.014285714285714285,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "reimbursement_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3",
+            "travel_expense_policy.md#parent-6",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-3",
+            "attendance_policy.md#parent-7",
+            "product_faq.md#parent-7",
+            "leave_policy.md#parent-7",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-6"
+          ],
+          "budget_visible_parents": [
+            "FIN-01 日常费用报销制度\n常见问题\nQ：电子发票可以报销吗？  \nA：可以，但需要保证发票抬头、税号和金额清晰完整。\n\nQ：打车报销缺少行程单怎么办？  \nA：需要补充平台行程单；无法补充时，财务会退回该笔报销。",
+            "FIN-01 日常费用报销制度\n报销材料\n报销申请必须包含费用说明、费用发生日期、金额、费用类型和项目归属。发票、付款截图、消费明细和审批截图需要作为附件上传。\n\n打车报销需要上传电子发票和行程单。餐饮报销需要上传发票、消费小票和参与人员名单。培训报销需要上传课程订单、发票和培训完成证明。",
+            "FIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "finance_03",
+      "source": "第四周 / Gold v1 开发重叠",
+      "groups": 1,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "reimbursement_policy.md#parent-4",
+            "payment_approval_policy.md#parent-3",
+            "reimbursement_policy.md#parent-6",
+            "travel_expense_policy.md#parent-4",
+            "payment_approval_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3",
+            "attendance_policy.md#parent-3",
+            "leave_policy.md#parent-6",
+            "travel_expense_policy.md#parent-3",
+            "payment_approval_policy.md#parent-4"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3220",
+              "document_id": 910,
+              "chunk_id": 3220,
+              "score": 23.09670066833496,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3213",
+              "document_id": 909,
+              "chunk_id": 3213,
+              "score": 10.189502716064453,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3222",
+              "document_id": 910,
+              "chunk_id": 3222,
+              "score": 10.013957977294922,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3226",
+              "document_id": 911,
+              "chunk_id": 3226,
+              "score": 8.052962303161621,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3216",
+              "document_id": 909,
+              "chunk_id": 3216,
+              "score": 7.893092155456543,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3219",
+              "document_id": 910,
+              "chunk_id": 3219,
+              "score": 7.360901832580566,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3232",
+              "document_id": 912,
+              "chunk_id": 3232,
+              "score": 6.262995719909668,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3242",
+              "document_id": 913,
+              "chunk_id": 3242,
+              "score": 5.174139022827148,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3225",
+              "document_id": 911,
+              "chunk_id": 3225,
+              "score": 4.4802961349487305,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3214",
+              "document_id": 909,
+              "chunk_id": 3214,
+              "score": 4.176963806152344,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "reimbursement_policy.md#parent-4",
+            "payment_approval_policy.md#parent-3",
+            "reimbursement_policy.md#parent-6",
+            "travel_expense_policy.md#parent-4",
+            "payment_approval_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3",
+            "attendance_policy.md#parent-3",
+            "leave_policy.md#parent-6",
+            "travel_expense_policy.md#parent-3",
+            "payment_approval_policy.md#parent-4"
+          ],
+          "budget_visible_parents": [
+            "FIN-01 日常费用报销制度\n审批规则\n单笔费用不超过 1000 元时，由直属主管审批。单笔费用超过 1000 元但不超过 5000 元时，需要直属主管和部门负责人审批。单张发票金额超过 5000 元时，需要财务经理复核。\n\n业务招待费用无论金额大小，都需要提前在系统提交招待申请。未提前申请的业务招待费用，财务有权退回。",
+            "FIN-03 供应商付款与合同审批流程\n审批金额规则\n单笔付款不超过 1 万元时，由业务负责人和部门负责人审批。单笔付款超过 1 万元但不超过 10 万元时，需要财务经理复核。单笔付款超过 10 万元时，需要总经理审批。\n\n预付款比例超过合同金额 30% 时，需要在申请中说明业务原因和风险控制措施。",
+            "FIN-01 日常费用报销制度\n常见问题\nQ：电子发票可以报销吗？  \nA：可以，但需要保证发票抬头、"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [],
+            "top1": [],
+            "top3": [],
+            "top5": [],
+            "budget": []
+          },
+          "ranks": {
+            "0": []
+          },
+          "failures": {
+            "0": "candidate_recall"
+          },
+          "before_dedup": [],
+          "parent_order": [],
+          "child_ranking": [],
+          "single_hydration_order": [],
+          "budget_visible_parents": [],
+          "version_violations": 0,
+          "nonempty": false,
+          "mrr5": 0,
+          "ndcg5": 0.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "reimbursement_policy.md#parent-4",
+            "payment_approval_policy.md#parent-3",
+            "reimbursement_policy.md#parent-6",
+            "travel_expense_policy.md#parent-4",
+            "payment_approval_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3",
+            "attendance_policy.md#parent-3",
+            "leave_policy.md#parent-6",
+            "travel_expense_policy.md#parent-3",
+            "payment_approval_policy.md#parent-4"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3220",
+              "document_id": 910,
+              "chunk_id": 3220,
+              "score": 0.01639344262295082,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3213",
+              "document_id": 909,
+              "chunk_id": 3213,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3222",
+              "document_id": 910,
+              "chunk_id": 3222,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3226",
+              "document_id": 911,
+              "chunk_id": 3226,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3216",
+              "document_id": 909,
+              "chunk_id": 3216,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3219",
+              "document_id": 910,
+              "chunk_id": 3219,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3232",
+              "document_id": 912,
+              "chunk_id": 3232,
+              "score": 0.014925373134328358,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3242",
+              "document_id": 913,
+              "chunk_id": 3242,
+              "score": 0.014705882352941176,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3225",
+              "document_id": 911,
+              "chunk_id": 3225,
+              "score": 0.014492753623188406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3214",
+              "document_id": 909,
+              "chunk_id": 3214,
+              "score": 0.014285714285714285,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "reimbursement_policy.md#parent-4",
+            "payment_approval_policy.md#parent-3",
+            "reimbursement_policy.md#parent-6",
+            "travel_expense_policy.md#parent-4",
+            "payment_approval_policy.md#parent-6",
+            "reimbursement_policy.md#parent-3",
+            "attendance_policy.md#parent-3",
+            "leave_policy.md#parent-6",
+            "travel_expense_policy.md#parent-3",
+            "payment_approval_policy.md#parent-4"
+          ],
+          "budget_visible_parents": [
+            "FIN-01 日常费用报销制度\n审批规则\n单笔费用不超过 1000 元时，由直属主管审批。单笔费用超过 1000 元但不超过 5000 元时，需要直属主管和部门负责人审批。单张发票金额超过 5000 元时，需要财务经理复核。\n\n业务招待费用无论金额大小，都需要提前在系统提交招待申请。未提前申请的业务招待费用，财务有权退回。",
+            "FIN-03 供应商付款与合同审批流程\n审批金额规则\n单笔付款不超过 1 万元时，由业务负责人和部门负责人审批。单笔付款超过 1 万元但不超过 10 万元时，需要财务经理复核。单笔付款超过 10 万元时，需要总经理审批。\n\n预付款比例超过合同金额 30% 时，需要在申请中说明业务原因和风险控制措施。",
+            "FIN-01 日常费用报销制度\n常见问题\nQ：电子发票可以报销吗？  \nA：可以，但需要保证发票抬"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 1,
+            "budget": 1,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "finance_04",
+      "source": "第四周 / Gold v1 开发重叠",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "travel_expense_policy.md#parent-4",
+            "travel_expense_policy.md#parent-5",
+            "travel_expense_policy.md#parent-6",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-1",
+            "payment_approval_policy.md#parent-6",
+            "travel_expense_policy.md#parent-2",
+            "product_faq.md#parent-7",
+            "customer_feedback_process.md#parent-6",
+            "gitlab_access_request.md#parent-6"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3226",
+              "document_id": 911,
+              "chunk_id": 3226,
+              "score": 34.59413146972656,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3227",
+              "document_id": 911,
+              "chunk_id": 3227,
+              "score": 15.759538650512695,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3228",
+              "document_id": 911,
+              "chunk_id": 3228,
+              "score": 11.460601806640625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3229",
+              "document_id": 911,
+              "chunk_id": 3229,
+              "score": 11.091791152954102,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3223",
+              "document_id": 911,
+              "chunk_id": 3223,
+              "score": 8.186046600341797,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3216",
+              "document_id": 909,
+              "chunk_id": 3216,
+              "score": 8.15075969696045,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3224",
+              "document_id": 911,
+              "chunk_id": 3224,
+              "score": 7.4217681884765625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3281",
+              "document_id": 919,
+              "chunk_id": 3281,
+              "score": 7.34198522567749,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3274",
+              "document_id": 918,
+              "chunk_id": 3274,
+              "score": 7.220575332641602,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3261",
+              "document_id": 916,
+              "chunk_id": 3261,
+              "score": 7.108975887298584,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "travel_expense_policy.md#parent-4",
+            "travel_expense_policy.md#parent-5",
+            "travel_expense_policy.md#parent-6",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-1",
+            "payment_approval_policy.md#parent-6",
+            "travel_expense_policy.md#parent-2",
+            "product_faq.md#parent-7",
+            "customer_feedback_process.md#parent-6",
+            "gitlab_access_request.md#parent-6"
+          ],
+          "budget_visible_parents": [
+            "FIN-02 差旅申请与费用标准\n住宿标准\n一线城市住宿标准为每晚不超过 600 元，其他城市住宿标准为每晚不超过 450 元。超过标准的住宿费用需要提前说明原因并由部门负责人审批。",
+            "FIN-02 差旅申请与费用标准\n差旅补贴\n员工跨城市出差且实际在外过夜时，可申请差旅餐补。餐补标准为每人每天 80 元。已由客户或会议主办方提供餐食的日期，不再重复领取餐补。",
+            "FIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "travel_expense_policy.md#parent-4"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3226",
+              "document_id": 911,
+              "chunk_id": 3226,
+              "score": 0.7435,
+              "distance": 0.3450295329093933
+            }
+          ],
+          "single_hydration_order": [
+            "travel_expense_policy.md#parent-4"
+          ],
+          "budget_visible_parents": [
+            "FIN-02 差旅申请与费用标准\n住宿标准\n一线城市住宿标准为每晚不超过 600 元，其他城市住宿标准为每晚不超过 450 元。超过标准的住宿费用需要提前说明原因并由部门负责人审批。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "travel_expense_policy.md#parent-4",
+            "travel_expense_policy.md#parent-5",
+            "travel_expense_policy.md#parent-6",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-1",
+            "payment_approval_policy.md#parent-6",
+            "travel_expense_policy.md#parent-2",
+            "product_faq.md#parent-7",
+            "customer_feedback_process.md#parent-6",
+            "gitlab_access_request.md#parent-6"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3226",
+              "document_id": 911,
+              "chunk_id": 3226,
+              "score": 0.03278688524590164,
+              "distance": 0.3450295329093933
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3227",
+              "document_id": 911,
+              "chunk_id": 3227,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3228",
+              "document_id": 911,
+              "chunk_id": 3228,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3229",
+              "document_id": 911,
+              "chunk_id": 3229,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3223",
+              "document_id": 911,
+              "chunk_id": 3223,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3216",
+              "document_id": 909,
+              "chunk_id": 3216,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3224",
+              "document_id": 911,
+              "chunk_id": 3224,
+              "score": 0.014925373134328358,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3281",
+              "document_id": 919,
+              "chunk_id": 3281,
+              "score": 0.014705882352941176,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3274",
+              "document_id": 918,
+              "chunk_id": 3274,
+              "score": 0.014492753623188406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3261",
+              "document_id": 916,
+              "chunk_id": 3261,
+              "score": 0.014285714285714285,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "travel_expense_policy.md#parent-4",
+            "travel_expense_policy.md#parent-5",
+            "travel_expense_policy.md#parent-6",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-1",
+            "payment_approval_policy.md#parent-6",
+            "travel_expense_policy.md#parent-2",
+            "product_faq.md#parent-7",
+            "customer_feedback_process.md#parent-6",
+            "gitlab_access_request.md#parent-6"
+          ],
+          "budget_visible_parents": [
+            "FIN-02 差旅申请与费用标准\n住宿标准\n一线城市住宿标准为每晚不超过 600 元，其他城市住宿标准为每晚不超过 450 元。超过标准的住宿费用需要提前说明原因并由部门负责人审批。",
+            "FIN-02 差旅申请与费用标准\n差旅补贴\n员工跨城市出差且实际在外过夜时，可申请差旅餐补。餐补标准为每人每天 80 元。已由客户或会议主办方提供餐食的日期，不再重复领取餐补。",
+            "FIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "it_01",
+      "source": "第四周 / Gold v1 开发重叠",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "vpn_troubleshooting.md#parent-3",
+            "leave_policy.md#parent-7",
+            "product_faq.md#parent-5",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-3",
+            "vpn_troubleshooting.md#parent-2",
+            "vpn_troubleshooting.md#parent-6",
+            "release_process.md#parent-6",
+            "vpn_troubleshooting.md#parent-4",
+            "vpn_troubleshooting.md#parent-7"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3264",
+              "document_id": 917,
+              "chunk_id": 3264,
+              "score": 16.033479690551758,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3243",
+              "document_id": 913,
+              "chunk_id": 3243,
+              "score": 6.307403564453125,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3279",
+              "document_id": 919,
+              "chunk_id": 3279,
+              "score": 6.269474029541016,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3261",
+              "document_id": 916,
+              "chunk_id": 3261,
+              "score": 6.123464584350586,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3271",
+              "document_id": 918,
+              "chunk_id": 3271,
+              "score": 5.487061023712158,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3263",
+              "document_id": 917,
+              "chunk_id": 3263,
+              "score": 3.60385799407959,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3267",
+              "document_id": 917,
+              "chunk_id": 3267,
+              "score": 3.289889335632324,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3287",
+              "document_id": 920,
+              "chunk_id": 3287,
+              "score": 3.212890148162842,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3265",
+              "document_id": 917,
+              "chunk_id": 3265,
+              "score": 3.18445086479187,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3268",
+              "document_id": 917,
+              "chunk_id": 3268,
+              "score": 3.000399589538574,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "vpn_troubleshooting.md#parent-3",
+            "leave_policy.md#parent-7",
+            "product_faq.md#parent-5",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-3",
+            "vpn_troubleshooting.md#parent-2",
+            "vpn_troubleshooting.md#parent-6",
+            "release_process.md#parent-6",
+            "vpn_troubleshooting.md#parent-4",
+            "vpn_troubleshooting.md#parent-7"
+          ],
+          "budget_visible_parents": [
+            "IT-01 VPN 使用与故障排查指南\n常见故障\n无法连接，提示 720 错误\n720 错误通常与本机网络适配器或 VPN 虚拟网卡异常有关。员工可以先重启电脑，再打开网络设置，禁用并重新启用 VPN 适配器。如果仍无法恢复，需要联系 IT 支持人员重装 VPN 客户端。",
+            "HR-01 员工请假与休假制度\n常见问题\nQ：年假可以跨年保留吗？  \nA：年假原则上当年使用完毕，最多可保留到次年 3 月 31 日。\n\nQ：请假期间工作如何交接？  \nA：员工需要在请假申请中填写工作交接人，并把待办事项同步到团队项目看板。",
+            "PROD-01 企业知识助手产品 FAQ\n无依据处理\n当系统没有检索到可靠依据时，会明确提示知识库中没有找到依据，而不是让模型凭常识猜测。这一点适合企业制度、流程和合规场景。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "vpn_troubleshooting.md#parent-3"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3264",
+              "document_id": 917,
+              "chunk_id": 3264,
+              "score": 0.7345,
+              "distance": 0.3615446388721466
+            }
+          ],
+          "single_hydration_order": [
+            "vpn_troubleshooting.md#parent-3"
+          ],
+          "budget_visible_parents": [
+            "IT-01 VPN 使用与故障排查指南\n常见故障\n无法连接，提示 720 错误\n720 错误通常与本机网络适配器或 VPN 虚拟网卡异常有关。员工可以先重启电脑，再打开网络设置，禁用并重新启用 VPN 适配器。如果仍无法恢复，需要联系 IT 支持人员重装 VPN 客户端。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "vpn_troubleshooting.md#parent-3",
+            "leave_policy.md#parent-7",
+            "product_faq.md#parent-5",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-3",
+            "vpn_troubleshooting.md#parent-2",
+            "vpn_troubleshooting.md#parent-6",
+            "release_process.md#parent-6",
+            "vpn_troubleshooting.md#parent-4",
+            "vpn_troubleshooting.md#parent-7"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3264",
+              "document_id": 917,
+              "chunk_id": 3264,
+              "score": 0.03278688524590164,
+              "distance": 0.3615446388721466
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3243",
+              "document_id": 913,
+              "chunk_id": 3243,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3279",
+              "document_id": 919,
+              "chunk_id": 3279,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3261",
+              "document_id": 916,
+              "chunk_id": 3261,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3271",
+              "document_id": 918,
+              "chunk_id": 3271,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3263",
+              "document_id": 917,
+              "chunk_id": 3263,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3267",
+              "document_id": 917,
+              "chunk_id": 3267,
+              "score": 0.014925373134328358,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3287",
+              "document_id": 920,
+              "chunk_id": 3287,
+              "score": 0.014705882352941176,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3265",
+              "document_id": 917,
+              "chunk_id": 3265,
+              "score": 0.014492753623188406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3268",
+              "document_id": 917,
+              "chunk_id": 3268,
+              "score": 0.014285714285714285,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "vpn_troubleshooting.md#parent-3",
+            "leave_policy.md#parent-7",
+            "product_faq.md#parent-5",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-3",
+            "vpn_troubleshooting.md#parent-2",
+            "vpn_troubleshooting.md#parent-6",
+            "release_process.md#parent-6",
+            "vpn_troubleshooting.md#parent-4",
+            "vpn_troubleshooting.md#parent-7"
+          ],
+          "budget_visible_parents": [
+            "IT-01 VPN 使用与故障排查指南\n常见故障\n无法连接，提示 720 错误\n720 错误通常与本机网络适配器或 VPN 虚拟网卡异常有关。员工可以先重启电脑，再打开网络设置，禁用并重新启用 VPN 适配器。如果仍无法恢复，需要联系 IT 支持人员重装 VPN 客户端。",
+            "HR-01 员工请假与休假制度\n常见问题\nQ：年假可以跨年保留吗？  \nA：年假原则上当年使用完毕，最多可保留到次年 3 月 31 日。\n\nQ：请假期间工作如何交接？  \nA：员工需要在请假申请中填写工作交接人，并把待办事项同步到团队项目看板。",
+            "PROD-01 企业知识助手产品 FAQ\n无依据处理\n当系统没有检索到可靠依据时，会明确提示知识库中没有找到依据，而不是让模型凭常识猜测。这一点适合企业制度、流程和合规场景。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "product_01",
+      "source": "第四周 / Gold v1 开发重叠",
+      "groups": 1,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              2
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "product_faq.md#parent-7",
+            "product_faq.md#parent-3",
+            "product_faq.md#parent-4",
+            "product_faq.md#parent-1",
+            "product_faq.md#parent-2",
+            "product_faq.md#parent-5",
+            "product_faq.md#parent-6",
+            "onboarding_checklist.md#parent-6",
+            "onboarding_checklist.md#parent-3",
+            "device_security_policy.md#parent-3"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3281",
+              "document_id": 919,
+              "chunk_id": 3281,
+              "score": 20.47389030456543,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3277",
+              "document_id": 919,
+              "chunk_id": 3277,
+              "score": 18.5970401763916,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3278",
+              "document_id": 919,
+              "chunk_id": 3278,
+              "score": 16.320743560791016,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3275",
+              "document_id": 919,
+              "chunk_id": 3275,
+              "score": 15.949939727783203,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3276",
+              "document_id": 919,
+              "chunk_id": 3276,
+              "score": 15.802321434020996,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3279",
+              "document_id": 919,
+              "chunk_id": 3279,
+              "score": 14.584558486938477,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3280",
+              "document_id": 919,
+              "chunk_id": 3280,
+              "score": 12.602779388427734,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3249",
+              "document_id": 914,
+              "chunk_id": 3249,
+              "score": 7.203846454620361,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3246",
+              "document_id": 914,
+              "chunk_id": 3246,
+              "score": 5.259984970092773,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3252",
+              "document_id": 915,
+              "chunk_id": 3252,
+              "score": 4.954868316650391,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "product_faq.md#parent-7",
+            "product_faq.md#parent-3",
+            "product_faq.md#parent-4",
+            "product_faq.md#parent-1",
+            "product_faq.md#parent-2",
+            "product_faq.md#parent-5",
+            "product_faq.md#parent-6",
+            "onboarding_checklist.md#parent-6",
+            "onboarding_checklist.md#parent-3",
+            "device_security_policy.md#parent-3"
+          ],
+          "budget_visible_parents": [
+            "PROD-01 企业知识助手产品 FAQ\n常见问题\nQ：它能替代 OA 系统吗？  \nA：不能。它可以解释流程和辅助填写说明，但不负责真正执行审批。\n\nQ：是否支持多轮追问？  \nA：支持同一会话内围绕已上传文档继续追问。",
+            "PROD-01 企业知识助手产品 FAQ\n支持的文档\n当前支持 Markdown、TXT、PDF 和常见文本内容上传。系统会提取文本、切分 chunk，并在当前会话内建立可检索的知识范围。\n\n如果文档是扫描件图片，系统无法保证直接提取文字，需要先通过 OCR 工具转换为可复制文本。",
+            "PROD-01 企业知识助手产品 FAQ\n回答机制\n用户提问后，Agent 会先判断问题是否需要查询企业内部资料。如果需要查询，系统会改写检索 query，执行向量检索或关键词检索，再把命中的片段放入 Prompt 中生成回答。\n\n回答中会保留来源引用，前端也会展示参考依据，方便用户检查回答是否"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 0.5,
+          "ndcg5": 0.6309297535714575,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "product_faq.md#parent-3",
+            "product_faq.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3277",
+              "document_id": 919,
+              "chunk_id": 3277,
+              "score": 0.6368,
+              "distance": 0.5704699754714966
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3275",
+              "document_id": 919,
+              "chunk_id": 3275,
+              "score": 0.6152,
+              "distance": 0.6255044937133789
+            }
+          ],
+          "single_hydration_order": [
+            "product_faq.md#parent-3",
+            "product_faq.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "PROD-01 企业知识助手产品 FAQ\n支持的文档\n当前支持 Markdown、TXT、PDF 和常见文本内容上传。系统会提取文本、切分 chunk，并在当前会话内建立可检索的知识范围。\n\n如果文档是扫描件图片，系统无法保证直接提取文字，需要先通过 OCR 工具转换为可复制文本。",
+            "PROD-01 企业知识助手产品 FAQ\n适用范围：产品、售前、交付、运营和需要介绍企业知识助手的内部成员。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "product_faq.md#parent-3",
+            "product_faq.md#parent-1",
+            "product_faq.md#parent-7",
+            "product_faq.md#parent-4",
+            "product_faq.md#parent-2",
+            "product_faq.md#parent-5",
+            "product_faq.md#parent-6",
+            "onboarding_checklist.md#parent-6",
+            "onboarding_checklist.md#parent-3",
+            "device_security_policy.md#parent-3"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3277",
+              "document_id": 919,
+              "chunk_id": 3277,
+              "score": 0.03252247488101534,
+              "distance": 0.5704699754714966
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3275",
+              "document_id": 919,
+              "chunk_id": 3275,
+              "score": 0.031754032258064516,
+              "distance": 0.6255044937133789
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3281",
+              "document_id": 919,
+              "chunk_id": 3281,
+              "score": 0.01639344262295082,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3278",
+              "document_id": 919,
+              "chunk_id": 3278,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3276",
+              "document_id": 919,
+              "chunk_id": 3276,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3279",
+              "document_id": 919,
+              "chunk_id": 3279,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3280",
+              "document_id": 919,
+              "chunk_id": 3280,
+              "score": 0.014925373134328358,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3249",
+              "document_id": 914,
+              "chunk_id": 3249,
+              "score": 0.014705882352941176,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3246",
+              "document_id": 914,
+              "chunk_id": 3246,
+              "score": 0.014492753623188406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3252",
+              "document_id": 915,
+              "chunk_id": 3252,
+              "score": 0.014285714285714285,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "product_faq.md#parent-3",
+            "product_faq.md#parent-1",
+            "product_faq.md#parent-7",
+            "product_faq.md#parent-4",
+            "product_faq.md#parent-2",
+            "product_faq.md#parent-5",
+            "product_faq.md#parent-6",
+            "onboarding_checklist.md#parent-6",
+            "onboarding_checklist.md#parent-3",
+            "device_security_policy.md#parent-3"
+          ],
+          "budget_visible_parents": [
+            "PROD-01 企业知识助手产品 FAQ\n支持的文档\n当前支持 Markdown、TXT、PDF 和常见文本内容上传。系统会提取文本、切分 chunk，并在当前会话内建立可检索的知识范围。\n\n如果文档是扫描件图片，系统无法保证直接提取文字，需要先通过 OCR 工具转换为可复制文本。",
+            "PROD-01 企业知识助手产品 FAQ\n适用范围：产品、售前、交付、运营和需要介绍企业知识助手的内部成员。",
+            "PROD-01 企业知识助手产品 FAQ\n常见问题\nQ：它能替代 OA 系统吗？  \nA：不能。它可以解释流程和辅助填写说明，但不负责真正执行审批。\n\nQ：是否支持多轮追问？  \nA：支持同一会话内围绕已上传文档继续追问。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 1,
+            "budget": 1,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "product_04",
+      "source": "第四周 / Gold v1 开发重叠",
+      "groups": 1,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "release_process.md#parent-4",
+            "release_process.md#parent-7",
+            "release_process.md#parent-2",
+            "release_process.md#parent-6",
+            "device_security_policy.md#parent-4",
+            "release_process.md#parent-3",
+            "gitlab_access_request.md#parent-5",
+            "release_process.md#parent-5",
+            "leave_policy.md#parent-7",
+            "release_process.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3285",
+              "document_id": 920,
+              "chunk_id": 3285,
+              "score": 45.39727783203125,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3288",
+              "document_id": 920,
+              "chunk_id": 3288,
+              "score": 12.65832233428955,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3283",
+              "document_id": 920,
+              "chunk_id": 3283,
+              "score": 11.531119346618652,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3287",
+              "document_id": 920,
+              "chunk_id": 3287,
+              "score": 7.837733268737793,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3253",
+              "document_id": 915,
+              "chunk_id": 3253,
+              "score": 7.195254325866699,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3284",
+              "document_id": 920,
+              "chunk_id": 3284,
+              "score": 6.688292503356934,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3260",
+              "document_id": 916,
+              "chunk_id": 3260,
+              "score": 6.57857608795166,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3286",
+              "document_id": 920,
+              "chunk_id": 3286,
+              "score": 6.523186206817627,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3243",
+              "document_id": 913,
+              "chunk_id": 3243,
+              "score": 6.510129928588867,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3282",
+              "document_id": 920,
+              "chunk_id": 3282,
+              "score": 5.713528156280518,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "release_process.md#parent-4",
+            "release_process.md#parent-7",
+            "release_process.md#parent-2",
+            "release_process.md#parent-6",
+            "device_security_policy.md#parent-4",
+            "release_process.md#parent-3",
+            "gitlab_access_request.md#parent-5",
+            "release_process.md#parent-5",
+            "leave_policy.md#parent-7",
+            "release_process.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "PROD-02 产品版本发布流程\n灰度发布\n涉及核心交易、权限、账单、登录和数据迁移的版本必须先灰度发布。灰度比例默认从 10% 开始，观察至少 2 小时。如果没有新增严重告警，可以扩大到 50%，再进入全量发布。",
+            "PROD-02 产品版本发布流程\n常见问题\nQ：小版本还需要发布评审吗？  \nA：如果只修复低风险展示问题，可以简化评审；涉及权限、数据或核心链路时必须评审。",
+            "PROD-02 产品版本发布流程\n发布阶段\n产品版本发布分为需求冻结、开发完成、测试验收、发布评审、灰度发布和正式发布 6 个阶段。\n\n需求冻结需要在计划发布日期前至少 5 个工作日完成。冻结后原则上不再加入新需求，只允许修复阻塞级缺陷和合规风险问题。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "release_process.md#parent-4"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3285",
+              "document_id": 920,
+              "chunk_id": 3285,
+              "score": 0.654,
+              "distance": 0.5289762020111084
+            }
+          ],
+          "single_hydration_order": [
+            "release_process.md#parent-4"
+          ],
+          "budget_visible_parents": [
+            "PROD-02 产品版本发布流程\n灰度发布\n涉及核心交易、权限、账单、登录和数据迁移的版本必须先灰度发布。灰度比例默认从 10% 开始，观察至少 2 小时。如果没有新增严重告警，可以扩大到 50%，再进入全量发布。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "release_process.md#parent-4",
+            "release_process.md#parent-7",
+            "release_process.md#parent-2",
+            "release_process.md#parent-6",
+            "device_security_policy.md#parent-4",
+            "release_process.md#parent-3",
+            "gitlab_access_request.md#parent-5",
+            "release_process.md#parent-5",
+            "leave_policy.md#parent-7",
+            "release_process.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3285",
+              "document_id": 920,
+              "chunk_id": 3285,
+              "score": 0.03278688524590164,
+              "distance": 0.5289762020111084
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3288",
+              "document_id": 920,
+              "chunk_id": 3288,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3283",
+              "document_id": 920,
+              "chunk_id": 3283,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3287",
+              "document_id": 920,
+              "chunk_id": 3287,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3253",
+              "document_id": 915,
+              "chunk_id": 3253,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3284",
+              "document_id": 920,
+              "chunk_id": 3284,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3260",
+              "document_id": 916,
+              "chunk_id": 3260,
+              "score": 0.014925373134328358,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3286",
+              "document_id": 920,
+              "chunk_id": 3286,
+              "score": 0.014705882352941176,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3243",
+              "document_id": 913,
+              "chunk_id": 3243,
+              "score": 0.014492753623188406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3282",
+              "document_id": 920,
+              "chunk_id": 3282,
+              "score": 0.014285714285714285,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "release_process.md#parent-4",
+            "release_process.md#parent-7",
+            "release_process.md#parent-2",
+            "release_process.md#parent-6",
+            "device_security_policy.md#parent-4",
+            "release_process.md#parent-3",
+            "gitlab_access_request.md#parent-5",
+            "release_process.md#parent-5",
+            "leave_policy.md#parent-7",
+            "release_process.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "PROD-02 产品版本发布流程\n灰度发布\n涉及核心交易、权限、账单、登录和数据迁移的版本必须先灰度发布。灰度比例默认从 10% 开始，观察至少 2 小时。如果没有新增严重告警，可以扩大到 50%，再进入全量发布。",
+            "PROD-02 产品版本发布流程\n常见问题\nQ：小版本还需要发布评审吗？  \nA：如果只修复低风险展示问题，可以简化评审；涉及权限、数据或核心链路时必须评审。",
+            "PROD-02 产品版本发布流程\n发布阶段\n产品版本发布分为需求冻结、开发完成、测试验收、发布评审、灰度发布和正式发布 6 个阶段。\n\n需求冻结需要在计划发布日期前至少 5 个工作日完成。冻结后原则上不再加入新需求，只允许修复阻塞级缺陷和合规风险问题。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 1,
+            "budget": 1,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "product_05",
+      "source": "第四周 / Gold v1 开发重叠",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              2
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "customer_feedback_process.md#parent-5",
+            "customer_feedback_process.md#parent-3",
+            "customer_feedback_process.md#parent-4",
+            "customer_feedback_process.md#parent-2",
+            "customer_feedback_process.md#parent-6",
+            "attendance_policy.md#parent-5",
+            "release_process.md#parent-2",
+            "customer_feedback_process.md#parent-1",
+            "onboarding_checklist.md#parent-4",
+            "leave_policy.md#parent-7"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3273",
+              "document_id": 918,
+              "chunk_id": 3273,
+              "score": 29.836589813232422,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3271",
+              "document_id": 918,
+              "chunk_id": 3271,
+              "score": 17.25909423828125,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3272",
+              "document_id": 918,
+              "chunk_id": 3272,
+              "score": 12.412736892700195,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3270",
+              "document_id": 918,
+              "chunk_id": 3270,
+              "score": 9.300947189331055,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3274",
+              "document_id": 918,
+              "chunk_id": 3274,
+              "score": 8.999963760375977,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3234",
+              "document_id": 912,
+              "chunk_id": 3234,
+              "score": 6.395119667053223,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3283",
+              "document_id": 920,
+              "chunk_id": 3283,
+              "score": 6.323622703552246,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3269",
+              "document_id": 918,
+              "chunk_id": 3269,
+              "score": 5.992900848388672,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3247",
+              "document_id": 914,
+              "chunk_id": 3247,
+              "score": 5.737770080566406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3243",
+              "document_id": 913,
+              "chunk_id": 3243,
+              "score": 5.665864944458008,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "customer_feedback_process.md#parent-5",
+            "customer_feedback_process.md#parent-3",
+            "customer_feedback_process.md#parent-4",
+            "customer_feedback_process.md#parent-2",
+            "customer_feedback_process.md#parent-6",
+            "attendance_policy.md#parent-5",
+            "release_process.md#parent-2",
+            "customer_feedback_process.md#parent-1",
+            "onboarding_checklist.md#parent-4",
+            "leave_policy.md#parent-7"
+          ],
+          "budget_visible_parents": [
+            "PROD-03 客户反馈收集与需求分级流程\n客户回复\n客服和客户成功团队负责对外同步处理进展。P0 问题需要每 2 小时同步一次进展，P1 问题需要每天同步一次进展，普通需求可在评审后统一回复是否进入计划。",
+            "PROD-03 客户反馈收集与需求分级流程\n需求分级\n产品团队按 P0、P1、P2、P3 四级处理需求和问题。\n\nP0 表示核心功能不可用、数据错误或大面积客户受影响，需要当天响应并进入紧急处理。P1 表示重要客户或关键流程受影响，需要 3 个工作日内给出处理计划。P2 表示体验优化或中等影响问题，进入版本规划。P3 表示低频建议或长期优化，进入需求池观察。",
+            "PROD-03 客户反馈收集与需求分级流程\n评审节奏\n产品经理每周三进行一次反馈池梳理，每两周组织一次需求"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0
+            ],
+            "top5": [
+              0
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": []
+          },
+          "failures": {
+            "1": "candidate_recall"
+          },
+          "before_dedup": [
+            0
+          ],
+          "parent_order": [
+            "customer_feedback_process.md#parent-5"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3273",
+              "document_id": 918,
+              "chunk_id": 3273,
+              "score": 0.6701,
+              "distance": 0.49226951599121094
+            }
+          ],
+          "single_hydration_order": [
+            "customer_feedback_process.md#parent-5"
+          ],
+          "budget_visible_parents": [
+            "PROD-03 客户反馈收集与需求分级流程\n客户回复\n客服和客户成功团队负责对外同步处理进展。P0 问题需要每 2 小时同步一次进展，P1 问题需要每天同步一次进展，普通需求可在评审后统一回复是否进入计划。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 0.6131471927654584,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              2
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "customer_feedback_process.md#parent-5",
+            "customer_feedback_process.md#parent-3",
+            "customer_feedback_process.md#parent-4",
+            "customer_feedback_process.md#parent-2",
+            "customer_feedback_process.md#parent-6",
+            "attendance_policy.md#parent-5",
+            "release_process.md#parent-2",
+            "customer_feedback_process.md#parent-1",
+            "onboarding_checklist.md#parent-4",
+            "leave_policy.md#parent-7"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3273",
+              "document_id": 918,
+              "chunk_id": 3273,
+              "score": 0.03278688524590164,
+              "distance": 0.49226951599121094
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3271",
+              "document_id": 918,
+              "chunk_id": 3271,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3272",
+              "document_id": 918,
+              "chunk_id": 3272,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3270",
+              "document_id": 918,
+              "chunk_id": 3270,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3274",
+              "document_id": 918,
+              "chunk_id": 3274,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3234",
+              "document_id": 912,
+              "chunk_id": 3234,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3283",
+              "document_id": 920,
+              "chunk_id": 3283,
+              "score": 0.014925373134328358,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3269",
+              "document_id": 918,
+              "chunk_id": 3269,
+              "score": 0.014705882352941176,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3247",
+              "document_id": 914,
+              "chunk_id": 3247,
+              "score": 0.014492753623188406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3243",
+              "document_id": 913,
+              "chunk_id": 3243,
+              "score": 0.014285714285714285,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "customer_feedback_process.md#parent-5",
+            "customer_feedback_process.md#parent-3",
+            "customer_feedback_process.md#parent-4",
+            "customer_feedback_process.md#parent-2",
+            "customer_feedback_process.md#parent-6",
+            "attendance_policy.md#parent-5",
+            "release_process.md#parent-2",
+            "customer_feedback_process.md#parent-1",
+            "onboarding_checklist.md#parent-4",
+            "leave_policy.md#parent-7"
+          ],
+          "budget_visible_parents": [
+            "PROD-03 客户反馈收集与需求分级流程\n客户回复\n客服和客户成功团队负责对外同步处理进展。P0 问题需要每 2 小时同步一次进展，P1 问题需要每天同步一次进展，普通需求可在评审后统一回复是否进入计划。",
+            "PROD-03 客户反馈收集与需求分级流程\n需求分级\n产品团队按 P0、P1、P2、P3 四级处理需求和问题。\n\nP0 表示核心功能不可用、数据错误或大面积客户受影响，需要当天响应并进入紧急处理。P1 表示重要客户或关键流程受影响，需要 3 个工作日内给出处理计划。P2 表示体验优化或中等影响问题，进入版本规划。P3 表示低频建议或长期优化，进入需求池观察。",
+            "PROD-03 客户反馈收集与需求分级流程\n评审节奏\n产品经理每周三进行一次反馈池梳理，每两周组织一次"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "refusal_03",
+      "source": "第四周 / Gold v1 开发重叠",
+      "groups": 0,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [],
+            "top1": [],
+            "top3": [],
+            "top5": [],
+            "budget": []
+          },
+          "ranks": {},
+          "failures": {},
+          "before_dedup": [],
+          "parent_order": [
+            "vpn_troubleshooting.md#parent-7",
+            "gitlab_access_request.md#parent-3",
+            "payment_approval_policy.md#parent-1",
+            "device_security_policy.md#parent-6",
+            "vpn_troubleshooting.md#parent-1",
+            "product_faq.md#parent-3",
+            "device_security_policy.md#parent-3",
+            "payment_approval_policy.md#parent-4",
+            "customer_feedback_process.md#parent-6",
+            "travel_expense_policy.md#parent-7"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3268",
+              "document_id": 917,
+              "chunk_id": 3268,
+              "score": 7.4616379737854,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3258",
+              "document_id": 916,
+              "chunk_id": 3258,
+              "score": 6.471872329711914,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3211",
+              "document_id": 909,
+              "chunk_id": 3211,
+              "score": 6.364834308624268,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3255",
+              "document_id": 915,
+              "chunk_id": 3255,
+              "score": 5.934107780456543,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3262",
+              "document_id": 917,
+              "chunk_id": 3262,
+              "score": 5.80251932144165,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3277",
+              "document_id": 919,
+              "chunk_id": 3277,
+              "score": 5.035212516784668,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3252",
+              "document_id": 915,
+              "chunk_id": 3252,
+              "score": 4.400887489318848,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3214",
+              "document_id": 909,
+              "chunk_id": 3214,
+              "score": 3.869673252105713,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3274",
+              "document_id": 918,
+              "chunk_id": 3274,
+              "score": 3.8068790435791016,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3229",
+              "document_id": 911,
+              "chunk_id": 3229,
+              "score": 3.689979314804077,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "vpn_troubleshooting.md#parent-7",
+            "gitlab_access_request.md#parent-3",
+            "payment_approval_policy.md#parent-1",
+            "device_security_policy.md#parent-6",
+            "vpn_troubleshooting.md#parent-1",
+            "product_faq.md#parent-3",
+            "device_security_policy.md#parent-3",
+            "payment_approval_policy.md#parent-4",
+            "customer_feedback_process.md#parent-6",
+            "travel_expense_policy.md#parent-7"
+          ],
+          "budget_visible_parents": [
+            "IT-01 VPN 使用与故障排查指南\n支持渠道\nVPN 问题可以在企业微信联系 `IT 服务台`，服务时间为工作日 9:00 到 18:30。紧急生产问题可电话联系值班 IT。",
+            "IT-02 GitLab 权限申请与代码仓库规范\n申请流程\n申请人需要在 IT 服务台提交 GitLab 权限申请，填写项目名称、仓库地址、申请权限等级、申请原因和预计使用期限。直属主管需要先审批，涉及 Maintainer 权限时，还需要项目技术负责人审批。\n\nIT 支持人员会在审批完成后的 1 个工作日内开通权限，并在工单中回复处理结果。",
+            "FIN-03 供应商付款与合同审批流程\n适用范围：采购服务、软件订阅、外包服务、市场活动、咨询服务等需要向供应商付款的业务。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 0,
+          "ndcg5": null,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [],
+            "top1": [],
+            "top3": [],
+            "top5": [],
+            "budget": []
+          },
+          "ranks": {},
+          "failures": {},
+          "before_dedup": [],
+          "parent_order": [],
+          "child_ranking": [],
+          "single_hydration_order": [],
+          "budget_visible_parents": [],
+          "version_violations": 0,
+          "nonempty": false,
+          "mrr5": 0,
+          "ndcg5": null,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [],
+            "top1": [],
+            "top3": [],
+            "top5": [],
+            "budget": []
+          },
+          "ranks": {},
+          "failures": {},
+          "before_dedup": [],
+          "parent_order": [
+            "vpn_troubleshooting.md#parent-7",
+            "gitlab_access_request.md#parent-3",
+            "payment_approval_policy.md#parent-1",
+            "device_security_policy.md#parent-6",
+            "vpn_troubleshooting.md#parent-1",
+            "product_faq.md#parent-3",
+            "device_security_policy.md#parent-3",
+            "payment_approval_policy.md#parent-4",
+            "customer_feedback_process.md#parent-6",
+            "travel_expense_policy.md#parent-7"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3268",
+              "document_id": 917,
+              "chunk_id": 3268,
+              "score": 0.01639344262295082,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3258",
+              "document_id": 916,
+              "chunk_id": 3258,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3211",
+              "document_id": 909,
+              "chunk_id": 3211,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3255",
+              "document_id": 915,
+              "chunk_id": 3255,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3262",
+              "document_id": 917,
+              "chunk_id": 3262,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3277",
+              "document_id": 919,
+              "chunk_id": 3277,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3252",
+              "document_id": 915,
+              "chunk_id": 3252,
+              "score": 0.014925373134328358,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3214",
+              "document_id": 909,
+              "chunk_id": 3214,
+              "score": 0.014705882352941176,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3274",
+              "document_id": 918,
+              "chunk_id": 3274,
+              "score": 0.014492753623188406,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_fbc0977930cb4573b38755e9daafa223:3229",
+              "document_id": 911,
+              "chunk_id": 3229,
+              "score": 0.014285714285714285,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "vpn_troubleshooting.md#parent-7",
+            "gitlab_access_request.md#parent-3",
+            "payment_approval_policy.md#parent-1",
+            "device_security_policy.md#parent-6",
+            "vpn_troubleshooting.md#parent-1",
+            "product_faq.md#parent-3",
+            "device_security_policy.md#parent-3",
+            "payment_approval_policy.md#parent-4",
+            "customer_feedback_process.md#parent-6",
+            "travel_expense_policy.md#parent-7"
+          ],
+          "budget_visible_parents": [
+            "IT-01 VPN 使用与故障排查指南\n支持渠道\nVPN 问题可以在企业微信联系 `IT 服务台`，服务时间为工作日 9:00 到 18:30。紧急生产问题可电话联系值班 IT。",
+            "IT-02 GitLab 权限申请与代码仓库规范\n申请流程\n申请人需要在 IT 服务台提交 GitLab 权限申请，填写项目名称、仓库地址、申请权限等级、申请原因和预计使用期限。直属主管需要先审批，涉及 Maintainer 权限时，还需要项目技术负责人审批。\n\nIT 支持人员会在审批完成后的 1 个工作日内开通权限，并在工单中回复处理结果。",
+            "FIN-03 供应商付款与合同审批流程\n适用范围：采购服务、软件订阅、外包服务、市场活动、咨询服务等需要向供应商付款的业务。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 0,
+          "ndcg5": null,
+          "oracle": null
+        }
+      }
+    },
+    {
+      "id": "holdout_cross_01",
+      "source": "Gold v1 / 公开保留",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              2
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "travel_expense_policy.md#parent-6",
+            "attendance_policy.md#parent-6",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-2",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-2",
+            "reimbursement_policy.md#parent-3",
+            "travel_expense_policy.md#parent-1",
+            "reimbursement_policy.md#parent-6",
+            "reimbursement_policy.md#parent-2"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3306",
+              "document_id": 923,
+              "chunk_id": 3306,
+              "score": 17.446712493896484,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3313",
+              "document_id": 924,
+              "chunk_id": 3313,
+              "score": 15.49046802520752,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3307",
+              "document_id": 923,
+              "chunk_id": 3307,
+              "score": 12.1759614944458,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3302",
+              "document_id": 923,
+              "chunk_id": 3302,
+              "score": 12.092679023742676,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3339",
+              "document_id": 928,
+              "chunk_id": 3339,
+              "score": 10.655261993408203,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3348",
+              "document_id": 930,
+              "chunk_id": 3348,
+              "score": 9.205941200256348,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3297",
+              "document_id": 922,
+              "chunk_id": 3297,
+              "score": 8.527519226074219,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3301",
+              "document_id": 923,
+              "chunk_id": 3301,
+              "score": 8.341936111450195,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3300",
+              "document_id": 922,
+              "chunk_id": 3300,
+              "score": 8.090773582458496,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3296",
+              "document_id": 922,
+              "chunk_id": 3296,
+              "score": 7.688693523406982,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "travel_expense_policy.md#parent-6",
+            "attendance_policy.md#parent-6",
+            "travel_expense_policy.md#parent-7",
+            "travel_expense_policy.md#parent-2",
+            "gitlab_access_request.md#parent-6",
+            "customer_feedback_process.md#parent-2",
+            "reimbursement_policy.md#parent-3",
+            "travel_expense_policy.md#parent-1",
+            "reimbursement_policy.md#parent-6",
+            "reimbursement_policy.md#parent-2"
+          ],
+          "budget_visible_parents": [
+            "FIN-02 差旅申请与费用标准\n报销提交\n差旅报销需要在出差结束后的 15 个工作日内提交。报销材料包括出差申请单、交通票据、住宿发票、打车行程单和费用说明。",
+            "HR-02 考勤与远程办公制度\n外出办公\n拜访客户、参加会议、外出培训等情况需要提交外出申请。外出申请需要填写地点、时间、事项和同行人员。涉及差旅费用时，需要同步遵守财务差旅制度。",
+            "FIN-02 差旅申请与费用标准\n常见问题\nQ：出差期间改签费用可以报销吗？  \nA：因工作安排变化产生的改签费用可以报销，个人原因产生的改签费用不予报销。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        }
+      }
+    },
+    {
+      "id": "holdout_cross_02",
+      "source": "Gold v1 / 公开保留",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              3
+            ]
+          },
+          "failures": {
+            "1": "context_budget"
+          },
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "gitlab_access_request.md#parent-6",
+            "device_security_policy.md#parent-6",
+            "device_security_policy.md#parent-4",
+            "gitlab_access_request.md#parent-4",
+            "gitlab_access_request.md#parent-1",
+            "gitlab_access_request.md#parent-5",
+            "gitlab_access_request.md#parent-2",
+            "gitlab_access_request.md#parent-3",
+            "release_process.md#parent-7",
+            "vpn_troubleshooting.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3339",
+              "document_id": 928,
+              "chunk_id": 3339,
+              "score": 25.724647521972656,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3333",
+              "document_id": 927,
+              "chunk_id": 3333,
+              "score": 18.835594177246094,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3331",
+              "document_id": 927,
+              "chunk_id": 3331,
+              "score": 15.394609451293945,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3337",
+              "document_id": 928,
+              "chunk_id": 3337,
+              "score": 14.182883262634277,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3334",
+              "document_id": 928,
+              "chunk_id": 3334,
+              "score": 12.294425010681152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3338",
+              "document_id": 928,
+              "chunk_id": 3338,
+              "score": 12.107319831848145,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3335",
+              "document_id": 928,
+              "chunk_id": 3335,
+              "score": 10.802001953125,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3336",
+              "document_id": 928,
+              "chunk_id": 3336,
+              "score": 10.07552719116211,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3366",
+              "document_id": 932,
+              "chunk_id": 3366,
+              "score": 8.06728744506836,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_6f3dfb2fb1144d1d9a21b9a414ea03b7:3340",
+              "document_id": 929,
+              "chunk_id": 3340,
+              "score": 7.322289943695068,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "gitlab_access_request.md#parent-6",
+            "device_security_policy.md#parent-6",
+            "device_security_policy.md#parent-4",
+            "gitlab_access_request.md#parent-4",
+            "gitlab_access_request.md#parent-1",
+            "gitlab_access_request.md#parent-5",
+            "gitlab_access_request.md#parent-2",
+            "gitlab_access_request.md#parent-3",
+            "release_process.md#parent-7",
+            "vpn_troubleshooting.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "IT-02 GitLab 权限申请与代码仓库规范\n常见问题\nQ：为什么不能直接申请 Maintainer 权限？  \nA：Maintainer 可以管理分支保护、合并请求和成员权限，权限较高，因此需要项目技术负责人额外审批。\n\nQ：临时查看代码应该申请什么权限？  \nA：只需要查看代码或下载代码时，申请 Reporter 权限即可。",
+            "IT-03 办公设备与数据安全规范\n常见问题\nQ：可以把公司代码同步到个人 GitHub 吗？  \nA：不可以。公司源代码只能保存在公司授权的 GitLab 或代码托管平台。\n\nQ：测试数据能不能给外部供应商？  \nA：只有经过脱敏并获得业务负责人审批后，才可以提供给外部供应商。",
+            "IT-03 办公设备与数据安全规范\n数据安全\n公司内部文档、客户资料、源代码、接口密钥和测试数据不得上传到个人网盘、"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 0.9197207891481876,
+          "oracle": null
+        }
+      }
+    },
+    {
+      "id": "expense_02",
+      "source": "合成企业制度 V1",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              2
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "expense.md#parent-2",
+            "expense.md#parent-3"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3202",
+              "document_id": 905,
+              "chunk_id": 3202,
+              "score": 9.40715217590332,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 1.5933456420898438,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "expense.md#parent-2",
+            "expense.md#parent-3"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司差旅报销制度（虚构）\n打车材料\n打车报销须提供电子发票和平台行程单。",
+            "云桥实验公司差旅报销制度（虚构）\n缺件处理\n缺少行程单须先补交；无法补交时，财务退回该笔报销。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              2
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "expense.md#parent-3",
+            "expense.md#parent-2"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 0.6116,
+              "distance": 0.6349804401397705
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3202",
+              "document_id": 905,
+              "chunk_id": 3202,
+              "score": 0.6051,
+              "distance": 0.6527498960494995
+            }
+          ],
+          "single_hydration_order": [
+            "expense.md#parent-3",
+            "expense.md#parent-2"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司差旅报销制度（虚构）\n缺件处理\n缺少行程单须先补交；无法补交时，财务退回该笔报销。",
+            "云桥实验公司差旅报销制度（虚构）\n打车材料\n打车报销须提供电子发票和平台行程单。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              2
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "expense.md#parent-2",
+            "expense.md#parent-3"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3202",
+              "document_id": 905,
+              "chunk_id": 3202,
+              "score": 0.03252247488101534,
+              "distance": 0.6527498960494995
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 0.03252247488101534,
+              "distance": 0.6349804401397705
+            }
+          ],
+          "single_hydration_order": [
+            "expense.md#parent-2",
+            "expense.md#parent-3"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司差旅报销制度（虚构）\n打车材料\n打车报销须提供电子发票和平台行程单。",
+            "云桥实验公司差旅报销制度（虚构）\n缺件处理\n缺少行程单须先补交；无法补交时，财务退回该笔报销。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "leave_02",
+      "source": "合成企业制度 V1",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "leave.md#parent-2",
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "expense.md#parent-1",
+            "it.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3206",
+              "document_id": 906,
+              "chunk_id": 3206,
+              "score": 8.248453140258789,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 1.7795524597167969,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 0.7454236149787903,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3201",
+              "document_id": 905,
+              "chunk_id": 3201,
+              "score": 0.7338925004005432,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3207",
+              "document_id": 907,
+              "chunk_id": 3207,
+              "score": 0.7227126955986023,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "leave.md#parent-2",
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "expense.md#parent-1",
+            "it.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司休假制度（虚构）\n紧急病假\n员工可当日通知直属主管，并在返岗后2个工作日内补交诊断证明。",
+            "云桥实验公司权限管理（虚构）\n审批与紧急例外\n普通申请须系统负责人和安全负责人审批。生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。",
+            "云桥实验公司差旅报销制度（虚构）\n缺件处理\n缺少行程单须先补交；无法补交时，财务退回该笔报销。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "leave.md#parent-2"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3206",
+              "document_id": 906,
+              "chunk_id": 3206,
+              "score": 0.6816,
+              "distance": 0.46703624725341797
+            }
+          ],
+          "single_hydration_order": [
+            "leave.md#parent-2"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司休假制度（虚构）\n紧急病假\n员工可当日通知直属主管，并在返岗后2个工作日内补交诊断证明。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "leave.md#parent-2",
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "expense.md#parent-1",
+            "it.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3206",
+              "document_id": 906,
+              "chunk_id": 3206,
+              "score": 0.03278688524590164,
+              "distance": 0.46703624725341797
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3201",
+              "document_id": 905,
+              "chunk_id": 3201,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3207",
+              "document_id": 907,
+              "chunk_id": 3207,
+              "score": 0.015384615384615385,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "leave.md#parent-2",
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "expense.md#parent-1",
+            "it.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司休假制度（虚构）\n紧急病假\n员工可当日通知直属主管，并在返岗后2个工作日内补交诊断证明。",
+            "云桥实验公司权限管理（虚构）\n审批与紧急例外\n普通申请须系统负责人和安全负责人审批。生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。",
+            "云桥实验公司差旅报销制度（虚构）\n缺件处理\n缺少行程单须先补交；无法补交时，财务退回该笔报销。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "it_02",
+      "source": "合成企业制度 V1",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "it.md#parent-1",
+            "purchase.md#parent-1",
+            "purchase.md#parent-2",
+            "expense.md#parent-1",
+            "leave.md#parent-2"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 10.757641792297363,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 4.481466293334961,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3207",
+              "document_id": 907,
+              "chunk_id": 3207,
+              "score": 3.654717206954956,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3209",
+              "document_id": 908,
+              "chunk_id": 3209,
+              "score": 1.4354647397994995,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3210",
+              "document_id": 908,
+              "chunk_id": 3210,
+              "score": 1.3230913877487183,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3201",
+              "document_id": 905,
+              "chunk_id": 3201,
+              "score": 0.7338925004005432,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3206",
+              "document_id": 906,
+              "chunk_id": 3206,
+              "score": 0.7013446688652039,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "it.md#parent-1",
+            "purchase.md#parent-1",
+            "purchase.md#parent-2",
+            "expense.md#parent-1",
+            "leave.md#parent-2"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司权限管理（虚构）\n审批与紧急例外\n普通申请须系统负责人和安全负责人审批。生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。",
+            "云桥实验公司差旅报销制度（虚构）\n缺件处理\n缺少行程单须先补交；无法补交时，财务退回该笔报销。",
+            "云桥实验公司权限管理（虚构）\n临时管理员权限\n临时管理员权限默认有效期为24小时，到期自动撤销。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "it.md#parent-2"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 0.608,
+              "distance": 0.6448057293891907
+            }
+          ],
+          "single_hydration_order": [
+            "it.md#parent-2"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司权限管理（虚构）\n审批与紧急例外\n普通申请须系统负责人和安全负责人审批。生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "it.md#parent-1",
+            "purchase.md#parent-1",
+            "purchase.md#parent-2",
+            "expense.md#parent-1",
+            "leave.md#parent-2"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 0.03278688524590164,
+              "distance": 0.6448057293891907
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3207",
+              "document_id": 907,
+              "chunk_id": 3207,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3209",
+              "document_id": 908,
+              "chunk_id": 3209,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3210",
+              "document_id": 908,
+              "chunk_id": 3210,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3201",
+              "document_id": 905,
+              "chunk_id": 3201,
+              "score": 0.015151515151515152,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3206",
+              "document_id": 906,
+              "chunk_id": 3206,
+              "score": 0.014925373134328358,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "it.md#parent-1",
+            "purchase.md#parent-1",
+            "purchase.md#parent-2",
+            "expense.md#parent-1",
+            "leave.md#parent-2"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司权限管理（虚构）\n审批与紧急例外\n普通申请须系统负责人和安全负责人审批。生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。",
+            "云桥实验公司差旅报销制度（虚构）\n缺件处理\n缺少行程单须先补交；无法补交时，财务退回该笔报销。",
+            "云桥实验公司权限管理（虚构）\n临时管理员权限\n临时管理员权限默认有效期为24小时，到期自动撤销。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "purchase_01",
+      "source": "合成企业制度 V1",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "purchase.md#parent-1",
+            "purchase.md#parent-2",
+            "leave.md#parent-1",
+            "it.md#parent-2",
+            "expense.md#parent-2",
+            "expense.md#parent-4"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3209",
+              "document_id": 908,
+              "chunk_id": 3209,
+              "score": 14.132425308227539,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3210",
+              "document_id": 908,
+              "chunk_id": 3210,
+              "score": 8.621760368347168,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3205",
+              "document_id": 906,
+              "chunk_id": 3205,
+              "score": 4.523886680603027,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 3.2793710231781006,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3202",
+              "document_id": 905,
+              "chunk_id": 3202,
+              "score": 1.7002018690109253,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3204",
+              "document_id": 905,
+              "chunk_id": 3204,
+              "score": 0.7954147458076477,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "purchase.md#parent-1",
+            "purchase.md#parent-2",
+            "leave.md#parent-1",
+            "it.md#parent-2",
+            "expense.md#parent-2",
+            "expense.md#parent-4"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司采购审批（虚构）\n审批门槛\n采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。",
+            "云桥实验公司采购审批（虚构）\n供应商比价\n采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。",
+            "云桥实验公司休假制度（虚构）\n年假申请\n普通年假至少提前3个工作日申请；连续超过5个工作日须部门负责人审批。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "purchase.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3209",
+              "document_id": 908,
+              "chunk_id": 3209,
+              "score": 0.6764,
+              "distance": 0.47845834493637085
+            }
+          ],
+          "single_hydration_order": [
+            "purchase.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司采购审批（虚构）\n审批门槛\n采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "purchase.md#parent-1",
+            "purchase.md#parent-2",
+            "leave.md#parent-1",
+            "it.md#parent-2",
+            "expense.md#parent-2",
+            "expense.md#parent-4"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3209",
+              "document_id": 908,
+              "chunk_id": 3209,
+              "score": 0.03278688524590164,
+              "distance": 0.47845834493637085
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3210",
+              "document_id": 908,
+              "chunk_id": 3210,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3205",
+              "document_id": 906,
+              "chunk_id": 3205,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3202",
+              "document_id": 905,
+              "chunk_id": 3202,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3204",
+              "document_id": 905,
+              "chunk_id": 3204,
+              "score": 0.015151515151515152,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "purchase.md#parent-1",
+            "purchase.md#parent-2",
+            "leave.md#parent-1",
+            "it.md#parent-2",
+            "expense.md#parent-2",
+            "expense.md#parent-4"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司采购审批（虚构）\n审批门槛\n采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。",
+            "云桥实验公司采购审批（虚构）\n供应商比价\n采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。",
+            "云桥实验公司休假制度（虚构）\n年假申请\n普通年假至少提前3个工作日申请；连续超过5个工作日须部门负责人审批。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    },
+    {
+      "id": "purchase_02",
+      "source": "合成企业制度 V1",
+      "groups": 2,
+      "modes": {
+        "bm25": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "purchase.md#parent-2",
+            "purchase.md#parent-1",
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "leave.md#parent-2",
+            "leave.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3210",
+              "document_id": 908,
+              "chunk_id": 3210,
+              "score": 13.24668025970459,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3209",
+              "document_id": 908,
+              "chunk_id": 3209,
+              "score": 6.683083534240723,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 1.630362629890442,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 1.5933456420898438,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3206",
+              "document_id": 906,
+              "chunk_id": 3206,
+              "score": 1.4991267919540405,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3205",
+              "document_id": 906,
+              "chunk_id": 3205,
+              "score": 1.078925609588623,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "purchase.md#parent-2",
+            "purchase.md#parent-1",
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "leave.md#parent-2",
+            "leave.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司采购审批（虚构）\n供应商比价\n采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。",
+            "云桥实验公司采购审批（虚构）\n审批门槛\n采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。",
+            "云桥实验公司权限管理（虚构）\n审批与紧急例外\n普通申请须系统负责人和安全负责人审批。生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "dense": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "purchase.md#parent-2"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3210",
+              "document_id": 908,
+              "chunk_id": 3210,
+              "score": 0.631,
+              "distance": 0.5848072171211243
+            }
+          ],
+          "single_hydration_order": [
+            "purchase.md#parent-2"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司采购审批（虚构）\n供应商比价\n采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": null
+        },
+        "rrf": {
+          "stages": {
+            "pool": [
+              0,
+              1
+            ],
+            "top1": [
+              0,
+              1
+            ],
+            "top3": [
+              0,
+              1
+            ],
+            "top5": [
+              0,
+              1
+            ],
+            "budget": [
+              0,
+              1
+            ]
+          },
+          "ranks": {
+            "0": [
+              1
+            ],
+            "1": [
+              1
+            ]
+          },
+          "failures": {},
+          "before_dedup": [
+            0,
+            1
+          ],
+          "parent_order": [
+            "purchase.md#parent-2",
+            "purchase.md#parent-1",
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "leave.md#parent-2",
+            "leave.md#parent-1"
+          ],
+          "child_ranking": [
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3210",
+              "document_id": 908,
+              "chunk_id": 3210,
+              "score": 0.03278688524590164,
+              "distance": 0.5848072171211243
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3209",
+              "document_id": 908,
+              "chunk_id": 3209,
+              "score": 0.016129032258064516,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3208",
+              "document_id": 907,
+              "chunk_id": 3208,
+              "score": 0.015873015873015872,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3203",
+              "document_id": 905,
+              "chunk_id": 3203,
+              "score": 0.015625,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3206",
+              "document_id": 906,
+              "chunk_id": 3206,
+              "score": 0.015384615384615385,
+              "distance": null
+            },
+            {
+              "vector_id": "knowledge_base:hybrid_qa_09a10f39c30c464e810cbe94c2a81c99:3205",
+              "document_id": 906,
+              "chunk_id": 3205,
+              "score": 0.015151515151515152,
+              "distance": null
+            }
+          ],
+          "single_hydration_order": [
+            "purchase.md#parent-2",
+            "purchase.md#parent-1",
+            "it.md#parent-2",
+            "expense.md#parent-3",
+            "leave.md#parent-2",
+            "leave.md#parent-1"
+          ],
+          "budget_visible_parents": [
+            "云桥实验公司采购审批（虚构）\n供应商比价\n采购金额超过2万元需取得至少3家供应商的报价；唯一来源采购须提交书面说明并获采购主管批准。",
+            "云桥实验公司采购审批（虚构）\n审批门槛\n采购金额超过5万元须财务总监审批；金额恰好5万元时由部门负责人审批。",
+            "云桥实验公司权限管理（虚构）\n审批与紧急例外\n普通申请须系统负责人和安全负责人审批。生产故障应急授权可先由值班经理批准，事后1个工作日内补齐安全复核。"
+          ],
+          "version_violations": 0,
+          "nonempty": true,
+          "mrr5": 1.0,
+          "ndcg5": 1.0,
+          "oracle": {
+            "top3": 2,
+            "budget": 2,
+            "improved_order": null
+          }
+        }
+      }
+    }
+  ]
+}
